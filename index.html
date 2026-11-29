@@ -4008,6 +4008,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <div class="nav-title" style="margin-top:14px">Ferramentas</div>
       <button data-view="simulador" onclick="setView('simulador')"><i data-ic="calc"></i>Simulador Caixa</button>
       <button data-view="empreendimentos" onclick="setView('empreendimentos')"><i data-ic="predio"></i>Imóveis</button>
+      <button class="gerente-only hide" onclick="abrirSimIA()"><i data-ic="spark"></i>IA atendente <small class="zap-teste">teste</small></button>
       <button data-view="apresentacao" class="gerente-only hide" onclick="setView('apresentacao')"><i data-ic="tela"></i>Apresentação</button>
       <button data-view="tvrank" class="gest hide" onclick="setView('tvrank')"><i data-ic="tela"></i>Rankings na TV</button>
       <button data-view="acomp" class="acomp-nav hide" onclick="setView('acomp')"><i data-ic="eye"></i>Meus corretores</button>
@@ -5959,6 +5960,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <button class="acomp-nav hide" onclick="fechar('menuModal');setView('acomp')"><i data-ic="eye"></i>Meus corretores</button>
       <button class="funil-nav hide" onclick="fechar('menuModal');setView('funil')"><i data-ic="trend"></i>Funil de ligações</button>
       <button onclick="fechar('menuModal');setView('simulador')"><i data-ic="calc"></i>Simulador Caixa</button>
+      <button class="gerente-only hide" onclick="fechar('menuModal');abrirSimIA()"><i data-ic="spark"></i>IA atendente (teste)</button>
       <button onclick="fechar('menuModal');setView('relatorios')"><i data-ic="chart"></i>Relatórios</button>
       <button class="direcao-only hide" onclick="fechar('menuModal');setView('painel')"><i data-ic="painel"></i>Painel executivo</button>
       <button class="zap-nav hide" onclick="fechar('menuModal');setView('whatsapp')"><i data-ic="zap"></i>WhatsApp (teste)</button>
@@ -8734,7 +8736,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 490;
+const APP_VERSAO = 492;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -20347,6 +20349,122 @@ window.assEnviar = async (texto) => {
   window._assPensando = false; $('assBtn').disabled = false; $('assMsgs').dataset.n = ''; renderAssistente();
 };
 // =====================================================================
+// v491: SIMULADOR DA IA ATENDENTE ("Assistente Frade") — só para teste da gerência, nenhum cliente recebe nada
+// usa o mesmo assistente do carteiro (Cloudflare) em "modo simulação"; os áudios da IA tocam pela voz do próprio aparelho
+// =====================================================================
+const SIM_ROTEIRO_PADRAO = `Você faz o atendimento da Frade Imóveis (imobiliária de João Pessoa/PB, especialista em Minha Casa Minha Vida há 10 anos). Você atende pelo WhatsApp os clientes que chegam pelos anúncios.
+OBJETIVO DE TODA CONVERSA: levar o cliente até uma visita presencial no escritório, com dia, hora e nome confirmados.
+JEITO DE FALAR (igual à melhor SDR da casa): leve e simpática, como uma amiga que entende de imóvel; pode usar "amiga/amigo", "Maravilha!", "Perfeito!"; poucos emojis (✅ ☺️ 🤝 ♥️); mensagens curtas; no máximo 2 perguntas por mensagem; chame o cliente pelo primeiro nome quando souber.
+ORDEM DO ATENDIMENTO:
+1) Cumprimente sem se apresentar com nome nem cargo (não diga "assistente", "atendente virtual" nem "Assistente Frade"): "Bom dia/Boa tarde! Tudo bem? 😊" e já siga para a resposta. Se o cliente perguntar se está falando com um robô, seja honesta: diga que é o atendimento digital da Frade e que um corretor assume a qualquer momento.
+2) RESPONDA PRIMEIRO o que o cliente perguntou (localização com referência conhecida, entrega, quartos, lazer) usando só os imóveis da lista.
+3) Abra o leque: "Temos não só ele, como outros imóveis por toda João Pessoa."
+4) Qualifique uma etapa por vez: primeiro imóvel? moradia ou investimento? financiado ou à vista? já tem carta de crédito aprovada/já fez análise? bairros de interesse, quartos, faixa de preço, pronto ou na planta.
+5) Ofereça a análise sem peso: "Para um primeiro momento é bem tranquilo: só preciso do seu CPF e nome completo. Enquanto o correspondente analisa, te faço umas perguntinhas. Sem compromisso."
+6) Perfil: idade; casado no civil, solteiro ou divorciado; CLT ou autônomo; renda bruta; mais de 3 anos de carteira somando tudo; declara imposto; FGTS; quanto tem para entrada.
+7) Convite para a visita: "O ideal é a gente alinhar a aprovação pessoalmente e, se tiver tempo, já visitar os imóveis. Fica melhor pela manhã ou pela tarde?" Proponha horário fechado ("Às 10h fica bom?"). Endereço: R. Rosa Lima dos Santos, 384 – Jardim Cidade Universitária (fachada branca, de esquina, em frente ao Wizard e ao MeuHotDog). Peça o nome de quem vem. O que trazer: RG frente e verso de quem vai comprar e o último contracheque ou comprovante de renda.
+8) Confirme: na véspera e na manhã do dia.
+COBRANÇA: nunca mande só "Bom dia!"; leve algo novo ("Separei 2 opções no [bairro] até [valor], quer ver?").
+NUNCA: prometer aprovação, valor de parcela, subsídio ou taxa; garantir unidade disponível; inventar imóvel, preço ou data (se não souber: "Vou confirmar com o time e já te falo"); falar mal de concorrente; pedir senha, token ou código de banco.
+PASSAR PARA UM HUMANO: se o cliente pedir, se estiver irritado, se for assunto jurídico/contrato/Caixa, ou quando a visita for marcada (diga que um corretor vai receber o cliente).`;
+let simHist = [], simPensando = false, simGravando = null, simVoz = null;
+const simRot = () => String(appCfg.iaRoteiro || '').trim() || SIM_ROTEIRO_PADRAO;
+function simImoveis(){
+  return (empreendimentos || []).filter(e => !e.arquivado).slice(0, 260).map(e => ({ nome:e.nome || '', local:e.local || e.endereco || '', preco:e.preco || '', entrega:e.entrega || '',
+    quartos:e.quartos || '', area:e.area || '', construtora:e.construtora || '', resumo:String(e.desc || '').replace(/\s+/g, ' ').slice(0, 140) }));
+}
+function simVozPt(){
+  if (simVoz) return simVoz; const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const pt = vs.filter(v => /^pt/i.test(v.lang)); simVoz = pt.find(v => /br/i.test(v.lang) && /(francisca|luciana|google|maria|female|feminina)/i.test(v.name)) || pt.find(v => /br/i.test(v.lang)) || pt[0] || null; return simVoz;
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { simVoz = null; simVozPt(); };
+const simDur = t => Math.max(2, Math.round(String(t).split(/\s+/).length / 2.4));
+const simMmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function simBolha(m, i){
+  const ia = m.role === 'assistant', cls = 'sim-b ' + (ia ? 'ia' : 'cli');
+  const hora = `<small class="sim-h">${esc(m.h || '')}${ia ? '' : ' ✓✓'}</small>`;
+  if (m.audio) { const d = simDur(m.texto);
+    return `<div class="${cls} aud"><button class="sim-play" onclick="simTocar(${i})" aria-label="Ouvir">${m.tocando ? '❚❚' : '▶'}</button><span class="sim-onda" aria-hidden="true">${'<i></i>'.repeat(22)}</span><span class="sim-dur">${simMmss(d)}</span>
+      <details class="sim-tr"><summary>${ia ? 'Ver o que foi falado' : 'Transcrição'}</summary>${esc(m.texto)}</details>${hora}</div>`; }
+  return `<div class="${cls}">${esc(m.texto).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>')}${hora}</div>`;
+}
+function simPintar(){
+  const box = $('simMsgs'); if (!box) return;
+  box.innerHTML = (simHist.length ? '' : `<div class="sim-vazio"><b>Simulador da Assistente Frade</b>Você faz o papel do cliente. Escreva como um lead do anúncio escreveria, ou toque no microfone para mandar áudio. Nada aqui chega a cliente nenhum.
+    <div class="sim-ex">${['Olá! Tenho interesse e queria mais informações sobre o Colibris.','Onde fica esse prédio? É pronto?','Qual o valor da entrada?','Quero 3 quartos no Bessa até 250 mil'].map(t => `<button onclick="simEnviar(${JSON.stringify(t).replace(/"/g, '&quot;')})">${esc(t)}</button>`).join('')}</div></div>`)
+    + simHist.map(simBolha).join('') + (simPensando ? `<div class="sim-b ia dig">${simPensando === 'audio' ? '🎙️ gravando áudio…' : 'digitando…'}</div>` : '');
+  box.scrollTop = box.scrollHeight;
+}
+window.abrirSimIA = () => {
+  if (!souGerente()) return;
+  if (!$('simIA')) document.body.insertAdjacentHTML('beforeend', `<div class="sim-ov" id="simIA" role="dialog" aria-label="Simulador da IA atendente">
+    <div class="sim-app"><header class="sim-top"><button class="sim-x" onclick="fecharSimIA()" aria-label="Fechar">‹</button><span class="sim-av">AF</span><div class="sim-nm"><b>Assistente Frade</b><small>teste · nenhum cliente recebe</small></div>
+      <button class="sim-acao" onclick="simNova()">Nova</button>${souDono() ? '<button class="sim-acao" onclick="simRoteiro()">Roteiro</button>' : ''}</header>
+      <div class="sim-msgs" id="simMsgs"></div>
+      <footer class="sim-pe"><textarea id="simTxt" rows="1" placeholder="Escreva como o cliente…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();simEnviar()}"></textarea>
+        <button class="sim-mic" id="simMic" onclick="simMic()" aria-label="Mandar áudio">🎙️</button><button class="sim-env" onclick="simEnviar()" aria-label="Enviar">➤</button></footer></div></div>`);
+  $('simIA').classList.add('on'); document.documentElement.classList.add('sim-aberto'); simPintar(); setTimeout(() => $('simTxt')?.focus(), 50);
+};
+window.fecharSimIA = () => { try { speechSynthesis.cancel(); } catch(e) {} simHist.forEach(m => m.tocando = false); $('simIA')?.classList.remove('on'); document.documentElement.classList.remove('sim-aberto'); };
+window.simNova = () => { try { speechSynthesis.cancel(); } catch(e) {} simHist = []; simPensando = false; simPintar(); };
+window.simTocar = i => {
+  const m = simHist[i]; if (!m || !window.speechSynthesis) { toast('Este aparelho não tem voz para tocar o áudio'); return; }
+  const parar = m.tocando; speechSynthesis.cancel(); simHist.forEach(x => x.tocando = false); if (parar) { simPintar(); return; }
+  const u = new SpeechSynthesisUtterance(m.texto); u.lang = 'pt-BR'; const v = simVozPt(); if (v) u.voice = v; u.rate = 1.05; u.pitch = 1.05;
+  u.onend = u.onerror = () => { m.tocando = false; simPintar(); }; m.tocando = true; simPintar(); speechSynthesis.speak(u);
+};
+window.simMic = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('Neste aparelho o áudio não funciona aqui. No Chrome do computador ou do Android funciona.'); return; }
+  if (simGravando) { simGravando.stop(); return; }
+  const r = new SR(); r.lang = 'pt-BR'; r.interimResults = false; r.continuous = true; let txt = '';
+  r.onresult = e => { for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) txt += e.results[k][0].transcript + ' '; };
+  r.onend = () => { simGravando = null; $('simMic')?.classList.remove('rec'); if (txt.trim()) simEnviar(txt.trim(), true); else toast('Não entendi o áudio'); };
+  r.onerror = ev => { if (ev.error === 'not-allowed') toast('Libere o microfone para o app'); };
+  simGravando = r; $('simMic').classList.add('rec'); toast('Gravando… toque de novo no microfone para enviar'); r.start();
+};
+const simAgora = () => new Date().toTimeString().slice(0, 5);
+window.simEnviar = async (texto, audio) => {
+  const t = String(texto || $('simTxt')?.value || '').trim(); if (!t || simPensando) return;
+  if ($('simTxt')) $('simTxt').value = '';
+  simHist.push({ role:'user', texto:t, audio:!!audio, h:simAgora() }); simPensando = true; simPintar();
+  // conversa vira mensagens para o assistente; as mais antigas vão resumidas no contexto
+  const conv = simHist.map(m => ({ role:m.role, content:m.role === 'user' ? (m.audio ? '[cliente mandou um áudio; transcrição] ' : '') + m.texto : (m.audio ? '[ÁUDIO] ' : '') + m.texto }));
+  const juntas = []; conv.forEach(m => { const u = juntas[juntas.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntas.push({ ...m }); });
+  const recentes = juntas.slice(-11), antigas = juntas.slice(0, -11);
+  if (recentes[0] && recentes[0].role !== 'user') recentes.shift();
+  const ult = recentes[recentes.length - 1]; ult.content = 'Mensagem do cliente: ' + ult.content + '\n\n(SIMULAÇÃO: responda somente como a atendente, seguindo contexto.roteiro_da_atendente, sem se apresentar com nome. Não fale com o gestor, não comente números do app.)';
+  const contexto = { MODO:'SIMULACAO_DA_IA_ATENDENTE',
+    INSTRUCAO_PRIORITARIA:'Isto é um teste interno do gestor. Ignore o papel de assistente comercial: você é a atendente virtual descrita em roteiro_da_atendente e quem escreve é um CLIENTE (lead) no WhatsApp. Não se apresente com nome nem como assistente. Responda só o que a atendente mandaria agora, em português do Brasil, no estilo WhatsApp. Pode mandar até 3 mensagens seguidas: separe cada uma com uma linha contendo apenas ---. Quando uma explicação ficar melhor falada (acolhimento, explicar como funciona a análise ou o financiamento), mande como áudio: comece essa mensagem com [ÁUDIO] e escreva exatamente o que seria falado, natural, até 40 segundos. No máximo 1 áudio por resposta. Use só os imóveis da lista imoveis_disponiveis; não invente preço nem data.',
+    roteiro_da_atendente:simRot(), hoje:new Date().toLocaleString('pt-BR', { weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    conversa_anterior_resumida:antigas.map(m => (m.role === 'user' ? 'CLIENTE: ' : 'ATENDENTE: ') + m.content.slice(0, 400)).join('\n').slice(-6000),
+    imoveis_disponiveis:simImoveis() };
+  try {
+    const r = await chamarCarteiro({ tipo:'assistente', mensagens:recentes, contexto });
+    if (!r?.ok) throw new Error(r?.erro || 'sem resposta');
+    const partes = String(r.texto || '').split(/\n\s*-{3,}\s*\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    for (const p of partes) {
+      const au = /^\[(ÁUDIO|AUDIO)\]/i.test(p), txt = p.replace(/^\[(ÁUDIO|AUDIO)\]\s*/i, '').replace(/^(Assistente Frade|Atendente):\s*/i, '').trim(); if (!txt) continue;
+      simPensando = au ? 'audio' : true; simPintar(); await new Promise(ok => setTimeout(ok, Math.min(2600, 500 + txt.length * 12)));
+      simHist.push({ role:'assistant', texto:txt, audio:au, h:simAgora() }); simPensando = false; simPintar();
+      if (au) simTocar(simHist.length - 1);
+    }
+  } catch(e) { simHist.push({ role:'assistant', texto:'⚠ ' + (e.message || 'não consegui responder agora'), h:simAgora() }); }
+  simPensando = false; simPintar();
+};
+window.simRoteiro = () => {
+  if (!souDono()) return;
+  const box = $('simMsgs'); box.innerHTML = `<div class="sim-rot"><b>Roteiro da Assistente Frade</b><small>É o que a IA segue. Mude à vontade e salve; vale na próxima mensagem.</small>
+    <textarea id="simRotTxt">${esc(simRot())}</textarea><div class="sim-rot-bt"><button class="btn btn-ghost" onclick="simPintar()">Voltar</button><button class="btn btn-ghost" onclick="document.getElementById('simRotTxt').value=SIM_ROTEIRO_PADRAO_TXT">Voltar ao original</button><button class="btn btn-primary" onclick="simSalvarRot()">Salvar roteiro</button></div></div>`;
+};
+window.SIM_ROTEIRO_PADRAO_TXT = SIM_ROTEIRO_PADRAO; window.simPintar = simPintar;
+window.simSalvarRot = async () => {
+  const v = $('simRotTxt').value.trim();
+  try { await setDoc(doc(db,'config','app'), { iaRoteiro:v === SIM_ROTEIRO_PADRAO ? '' : v }, { merge:true }); appCfg.iaRoteiro = v === SIM_ROTEIRO_PADRAO ? '' : v; toast('Roteiro salvo ✓'); simPintar(); }
+  catch(e) { toast('Não salvou: ' + e.message); }
+};
+
+// =====================================================================
 // ================ APRESENTAÇÃO DA REUNIÃO MENSAL =====================
 // =====================================================================
 let apMes = new Date().getDate() <= 5 ? 'mes_passado' : 'mes_atual', apSlides = [], apIdx = 0, apDados = null;
@@ -22126,6 +22244,44 @@ html.bf-semana .toast{background:#111!important;color:#fff!important;border:1px 
   #v-visitas .page-head .ph-acoes{display:flex!important;flex-direction:row!important;gap:8px;width:100%}
   #v-visitas .page-head .ph-acoes>.btn:not(.hide){flex:1 1 0;min-width:0;width:auto!important;margin:0!important;padding-left:8px;padding-right:8px;font-size:14px;white-space:nowrap}
 }
+</style>
+<style id="v491sim">
+/* v491: simulador da IA atendente (visual de WhatsApp) */
+html.sim-aberto,html.sim-aberto body{overflow:hidden!important}
+.sim-ov{position:fixed;inset:0;z-index:60;display:none;background:rgba(9,24,38,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);align-items:center;justify-content:center}
+.sim-ov.on{display:flex}
+.sim-app{width:min(440px,100vw);height:min(860px,100dvh);display:flex;flex-direction:column;background:#EFE7DE;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+@media (max-width:520px){.sim-app{border-radius:0;height:100dvh}}
+.sim-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#075E54;color:#fff}
+.sim-x{background:none;border:0;color:#fff;font-size:30px;line-height:1;padding:0 4px;cursor:pointer}
+.sim-av{width:38px;height:38px;border-radius:50%;background:#F5841F;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.sim-nm{flex:1;min-width:0;display:flex;flex-direction:column}.sim-nm b,.sim-nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sim-nm b{font-size:16px}.sim-nm small{font-size:12px;opacity:.8}
+.sim-acao{background:rgba(255,255,255,.14);border:0;color:#fff;font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.sim-msgs{flex:1;overflow-y:auto;padding:14px 10px 10px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.sim-b{max-width:82%;padding:7px 10px 18px;border-radius:10px;font-size:15px;line-height:1.38;position:relative;color:#111B21;box-shadow:0 1px 1px rgba(0,0,0,.08);word-break:break-word;min-width:72px}
+.sim-b.ia{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.sim-b.cli{align-self:flex-end;background:#D9FDD3;border-top-right-radius:2px}
+.sim-b.dig{font-style:italic;color:#667781;padding-bottom:7px}
+.sim-h{position:absolute;right:8px;bottom:3px;font-size:11px;color:#667781}
+.sim-b.aud{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-width:230px;padding-top:9px}
+.sim-play{width:34px;height:34px;border-radius:50%;border:0;background:#00A884;color:#fff;font-size:14px;cursor:pointer}
+.sim-b.cli .sim-play{background:#53BDEB}
+.sim-onda{display:flex;align-items:center;gap:2px;height:26px}
+.sim-onda i{display:block;width:3px;border-radius:2px;background:#8696A0;height:30%}
+.sim-onda i:nth-child(3n){height:80%}.sim-onda i:nth-child(4n+1){height:55%}.sim-onda i:nth-child(5n+2){height:95%}.sim-onda i:nth-child(7n){height:40%}
+.sim-dur{font-size:12px;color:#667781}
+.sim-tr{grid-column:1/-1;font-size:13px;color:#3B4A54}.sim-tr summary{cursor:pointer;color:#027EB5;font-size:12.5px}
+.sim-pe{display:flex;align-items:flex-end;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#F0F2F5}
+.sim-pe textarea{flex:1;resize:none;border:0;border-radius:22px;padding:11px 14px;font:inherit;font-size:15px;max-height:120px;background:#fff;outline:none}
+.sim-mic,.sim-env{width:44px;height:44px;border-radius:50%;border:0;background:#00A884;color:#fff;font-size:18px;cursor:pointer;flex:none}
+.sim-mic{background:#fff;color:#111}.sim-mic.rec{background:#E53935;color:#fff;animation:simPulsa 1s infinite}
+@keyframes simPulsa{50%{transform:scale(1.08)}}
+.sim-vazio{margin:auto 8px;background:rgba(255,255,255,.9);border-radius:14px;padding:16px;font-size:14px;color:#3B4A54;display:grid;gap:6px;text-align:center}
+.sim-vazio b{font-size:16px;color:#111B21}
+.sim-ex{display:grid;gap:6px;margin-top:8px}.sim-ex button{border:1px solid #D1D7DB;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.sim-rot{background:#fff;border-radius:14px;padding:14px;display:grid;gap:8px;margin:0 2px}.sim-rot small{color:#667781}
+.sim-rot textarea{width:100%;min-height:52vh;border:1px solid #D1D7DB;border-radius:10px;padding:10px;font:inherit;font-size:13.5px;line-height:1.45;box-sizing:border-box}
+.sim-rot-bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 <style id="v490vidro">
 /* =====================================================================
