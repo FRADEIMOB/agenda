@@ -3869,8 +3869,11 @@ window.__natalResto = function(){
  if (!window.NATAL) return; if (!document.getElementById('ntEstilo')) window.__natalEntrada(null);
  try { var f='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -120 600 650"><g transform="translate(132 -44) rotate(-4 300 300) scale(.45)">'+gorroSVG('f')+'</g></svg>';
   var b='<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 600 470">'+gorroSVG('b')+'</svg>';
-  document.documentElement.style.setProperty('--nt-gorro-f','url("data:image/svg+xml,'+encodeURIComponent(f)+'")');
-  document.documentElement.style.setProperty('--nt-gorro-b','url("data:image/svg+xml,'+encodeURIComponent(b)+'")'); } catch(e) {}
+  /* v489: o gorro vira um endereço curto (blob) em vez de 260 KB de texto numa variável do <html>, que todo elemento herdava e deixava o app pesado */
+  var _u=function(t){ try { return URL.createObjectURL(new Blob([t],{type:'image/svg+xml'})); } catch(e) { return 'data:image/svg+xml,'+encodeURIComponent(t); } };
+  if (!window.__ntGorroU) window.__ntGorroU={ f:_u(f), b:_u(b) };
+  document.documentElement.style.setProperty('--nt-gorro-f','url("'+window.__ntGorroU.f+'")');
+  document.documentElement.style.setProperty('--nt-gorro-b','url("'+window.__ntGorroU.b+'")'); } catch(e) {}
  var lp=document.querySelector('.login-pn'); if(lp && !lp.dataset.nt){ lp.dataset.nt=1; var l2=lp.querySelector('.lp-logo'); __ntNeve(lp,40,'#FFFFFF',[1.6,4]); __ntLuzes(lp,11);
   if(l2) window.__natalNoel().then(function(d){ if(d) __noelPoe(l2, null, true, d); }); }
 };
@@ -4045,20 +4048,19 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
         <div class="page-head"><div><h1 id="saudacao"></h1><div class="sub" id="hojeData"></div></div><button class="btn btn-ghost gest hide" id="btAvisoHoje" onclick="novoAviso()">Publicar aviso</button></div>
         <div id="dzHojeFaixa"></div>
         <div id="bfHojeFaixa"></div>
-        <div id="avisosHoje"></div>
+        <details class="avx hide" id="avxBox"><summary class="avx-s"><span class="avx-n" id="avxN">0</span><span class="avx-t"><b id="avxTit">Avisos</b><small id="avxSub"></small></span><span class="avx-seta" aria-hidden="true">›</span></summary>
+          <div class="avx-c"><div id="avisosHoje"></div><div id="anjoTopoHoje"></div><div id="conviteNotif"></div></div></details><!-- v489: avisos juntos num bloco que abre ao tocar -->
         <div class="hoje-topo">
           <div id="checkinHoje"></div>
           <div id="poupHoje"></div>
           <div id="meuDiaHoje"></div>
         </div>
-        <div id="anjoTopoHoje"></div>
         <div class="hoje-avisos">
           <div id="bannerHoje"></div>
           <div id="alertasHoje"></div>
           <div id="mdHoje"></div>
           <div id="acoesHoje"></div>
           <div id="mkHoje"></div>
-          <div id="conviteNotif"></div>
           <div id="relDiaHoje"></div>
           <div class="mural" id="mural"></div>
           <div id="aulasHoje"></div>
@@ -4191,9 +4193,10 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
               <select id="rEquipe" onchange="rankEquipe=this.value;render()"></select><select id="rMesPts" class="hide" aria-label="Mês do ranking" onchange="rankMesPts=this.value;render()"></select>
             </div>
             <div class="janela" id="janelaRank"></div>
-            <div id="sorteiosRank"></div><div id="podio"></div><div class="battle" id="battle"></div>
+            <div id="podio"></div><div class="battle" id="battle"></div>
             <div class="card"><div class="card-head"><h2 id="rankTit">Ranking de corretores</h2><button class="link gest hide" onclick="if(String(rankTipo).startsWith('rk:'))tvModo=rankTipo;else if(String(tvModo).startsWith('rk:'))tvModo='mes';setView('tvrank')">Ver todos na TV</button></div><div id="rankLista"></div>
               <details class="info-tog" style="margin-top:12px"><summary>ⓘ Como é contado</summary><div class="hint" style="margin-top:6px" id="rankNota"></div></details></div>
+            <div id="sorteiosRank" style="margin-top:14px"></div><!-- v489: sorteios depois do pódio e da lista -->
           </div>
         </div>
       </section>
@@ -8731,7 +8734,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 488;
+const APP_VERSAO = 490;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -21933,7 +21936,8 @@ function renderSdrHoje(){
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js" defer></script>
 <script>
 window.addEventListener('load', function(){
-  if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* v489: no celular/tablet (toque) o Lenis não liga: lá a rolagem já é nativa e ele só atrapalhava o menu de baixo no iPhone */
+  if (!window.Lenis || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: none) and (pointer: coarse)').matches) return;
   var dentro = '.ia-painel,.sidebar,.sheet-body,.sheet,.modal,.busca-res,.ass-msgs,#apresent,.tabela-wrap,.table-wrap,.zap-msgs,.zap-lista,.zap-det,.fin-tab-wrap,select,textarea,[data-lenis-prevent]';
   var lenis = new Lenis({
     lerp: 0.12, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true, anchors: true,
@@ -22091,5 +22095,119 @@ html.bf-semana[data-theme="dark"] .card,html.bf-semana[data-theme="dark"] .stat,
 html[data-theme="dark"] .toast{color:#fff!important}
 html.bf-semana .toast{background:#111!important;color:#fff!important;border:1px solid #2c2c2c;box-shadow:0 12px 30px rgba(0,0,0,.6)!important}
 </style>
+<style id="v489avisos">
+/* v489: bloco de avisos da tela Hoje */
+.avx{margin:0 0 12px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 26%,var(--border));overflow:hidden}
+.avx-s{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.avx-s::-webkit-details-marker{display:none}
+.avx-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:15px}
+.avx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.avx-t b{font-size:15.5px;font-weight:800;color:var(--text)}
+.avx-t small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avx-seta{flex:none;font-size:24px;line-height:1;color:var(--muted);transition:transform .2s}
+.avx[open] .avx-seta{transform:rotate(90deg)}
+.avx[open] .avx-t small{white-space:normal}
+.avx-c{display:grid;gap:10px;padding:0 12px 12px}
+.avx-c>div:empty{display:none}
+.avx-c #avisosHoje{display:grid;gap:10px}
+.avx-c .av-hoje,.avx-c .av-lembra,.avx-c .banner{margin:0!important}
+.av-lembra{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.av-lembra>span{flex:1 1 220px}
+@media (max-width:760px){
+  #conviteNotif .banner{flex-wrap:wrap;row-gap:10px}
+  #conviteNotif .banner>span{flex:1 1 calc(100% - 90px)!important;min-width:0}
+  #conviteNotif .banner>svg{flex:0 0 auto}
+  #conviteNotif .banner .btn-primary{flex:1}
+}
+.hoje-topo:not(:has(>div:not(:empty))){display:none}
+/* v489: abas de ranking especial no mesmo padrão das outras (não tudo em maiúsculas) */
+.seg .rkn-tab{text-transform:lowercase!important;letter-spacing:0!important}.seg .rkn-tab::first-letter{text-transform:uppercase}
+/* v489: Visitas — "Relatório" e "Confirmar amanhã" lado a lado no celular */
+@media (max-width:760px){
+  #v-visitas .page-head .ph-acoes{display:flex!important;flex-direction:row!important;gap:8px;width:100%}
+  #v-visitas .page-head .ph-acoes>.btn:not(.hide){flex:1 1 0;min-width:0;width:auto!important;margin:0!important;padding-left:8px;padding-right:8px;font-size:14px;white-space:nowrap}
+}
+</style>
+<style id="v490vidro">
+/* =====================================================================
+   v490 · transparência (pedido do Allan, 29/11)
+   Fundo com as cores da marca bem suaves; cartões em branco translúcido (sem desfoque, não pesa no celular);
+   vidro de verdade (desfoque) só em poucas peças: topo, menu de baixo (fora do iPhone), menu lateral e janelas.
+   No iPhone o topo e o menu de baixo continuam sem desfoque (o desfoque em peça fixa faz o menu "andar" na rolagem).
+   ===================================================================== */
+html:not([data-theme="dark"]) body:has(#app:not(.hide)){--vn-bg:#F1F3F6;--v-cartao:rgba(255,255,255,.74);--v-borda:rgba(255,255,255,.95)}
+html:not([data-theme="dark"]) body:has(#app:not(.hide))::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(75% 40% at 0% 0%,rgba(42,170,225,.26),transparent 72%),
+    radial-gradient(65% 36% at 100% 20%,rgba(245,132,31,.18),transparent 72%),
+    radial-gradient(85% 42% at 25% 100%,rgba(28,95,142,.16),transparent 72%),
+    #F1F3F6}
+
+/* cartões: branco translúcido com borda de luz e sombra macia */
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) :is(.card,.stat,.pd-kpi,.ap-op,.ah-card){background:var(--v-cartao)!important;border:1px solid var(--v-borda)!important;box-shadow:0 1px 2px rgba(19,41,61,.04),0 14px 34px -18px rgba(19,41,61,.22)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) .vcard{background:var(--v-cartao)!important;border:1px solid var(--v-borda)!important;box-shadow:0 10px 26px -18px rgba(19,41,61,.25)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) :is(.btn-ghost,.seg){background-color:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.95)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) select:not([multiple]){background-color:rgba(255,255,255,.72)}
+
+/* topo de vidro */
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) .topbar{background:rgba(241,243,246,.8)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8)!important;backdrop-filter:blur(20px) saturate(1.8)!important;border-bottom:1px solid rgba(255,255,255,.75)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) .topbar .icon-btn{background:rgba(255,255,255,.55)}
+
+/* menu de baixo de vidro (fora do iPhone) */
+@supports not (-webkit-touch-callout:none){
+  @media (max-width:760px){
+    html:not([data-theme="dark"]) body:has(#app:not(.hide)) .mobilebar{background:rgba(255,255,255,.8)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;box-shadow:0 -1px 0 rgba(255,255,255,.95),0 -12px 30px -14px rgba(19,41,61,.2)!important}
+  }
+}
+/* iPhone: topo sem desfoque, quase sólido */
+@supports (-webkit-touch-callout:none){
+  html:not([data-theme="dark"]) body:has(#app:not(.hide)) .topbar{background:rgba(241,243,246,.95)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* janelas e menu lateral: fundo escurecido com desfoque, folha de vidro */
+html body:has(#app:not(.hide)) .modal.open{background:rgba(9,24,38,.34)!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) .modal .sheet{background:rgba(255,255,255,.88)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7)!important;backdrop-filter:blur(26px) saturate(1.7)!important;border:1px solid rgba(255,255,255,.95)!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) #menuModal.modal>.sheet{background:rgba(255,255,255,.84)!important}
+
+/* tela Hoje: sem buraco quando os blocos do topo estão vazios; avisos com o mesmo respiro */
+.hoje-topo:not(:has(>div:not(:empty))){display:none}
+#avisosHoje:not(:empty),#anjoTopoHoje:not(:empty){margin-bottom:12px}
+.av-hoje,.av-lembra{border-radius:18px!important}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) :is(.av-hoje,.av-lembra){background:rgba(255,244,237,.8)!important;border:1px solid rgba(232,116,59,.28)!important;box-shadow:0 12px 28px -18px rgba(200,64,47,.4)!important}
+.av-lembra{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.av-lembra>span{flex:1 1 220px}
+/* aviso de notificação: ícone e texto em cima, botão embaixo no celular */
+@media (max-width:760px){
+  #conviteNotif .banner{flex-wrap:wrap;row-gap:10px}
+  #conviteNotif .banner>span{flex:1 1 calc(100% - 90px)!important;min-width:0}
+  #conviteNotif .banner>svg{flex:0 0 auto}
+  #conviteNotif .banner .btn-primary{flex:1}
+}
+
+/* abas do ranking: nomes de ranking especial no mesmo padrão das outras abas (não tudo em maiúsculas) */
+.seg .rkn-tab{text-transform:lowercase!important;letter-spacing:0!important}.seg .rkn-tab::first-letter{text-transform:uppercase}
+html:not([data-theme="dark"]) body:has(#app:not(.hide)) .avx{background:rgba(255,255,255,.74)!important;border:1px solid rgba(232,116,59,.26)!important;box-shadow:0 14px 34px -20px rgba(200,64,47,.35)}
+</style>
+<script>
+/* v489: bloco "Avisos" da tela Hoje — conta o que tem dentro (reservas paradas, anjos, notificações) e some quando não tem nada */
+(function(){
+  function itens(){
+    var l=[], a=document.getElementById('avisosHoje'), b=document.getElementById('anjoTopoHoje'), c=document.getElementById('conviteNotif');
+    if(a) a.querySelectorAll('.av-hoje').forEach(function(e){ var t=e.querySelector('b'); l.push(t?t.textContent.trim():'Aviso'); });
+    if(b && b.textContent.trim()){ var t2=b.querySelector('b'); l.push(t2?t2.textContent.trim().replace(/\.$/,''):'Anjos'); }
+    if(c && c.textContent.trim()) l.push('Notificações bloqueadas neste aparelho');
+    return l;
+  }
+  function pinta(){
+    var box=document.getElementById('avxBox'); if(!box) return; var l=itens();
+    box.classList.toggle('hide', !l.length); if(!l.length) return;
+    document.getElementById('avxN').textContent=l.length;
+    document.getElementById('avxTit').textContent=l.length===1?'1 aviso para você':l.length+' avisos para você';
+    document.getElementById('avxSub').textContent=l.join(' · ');
+  }
+  var mo=new MutationObserver(pinta);
+  function liga(){ ['avisosHoje','anjoTopoHoje','conviteNotif'].forEach(function(id){ var e=document.getElementById(id); if(e) mo.observe(e,{childList:true,subtree:true,characterData:true}); }); pinta(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',liga); else liga();
+})();
+</script>
 </body>
 </html>
