@@ -8736,7 +8736,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 492;
+const APP_VERSAO = 493;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -20352,26 +20352,38 @@ window.assEnviar = async (texto) => {
 // v491: SIMULADOR DA IA ATENDENTE ("Assistente Frade") — só para teste da gerência, nenhum cliente recebe nada
 // usa o mesmo assistente do carteiro (Cloudflare) em "modo simulação"; os áudios da IA tocam pela voz do próprio aparelho
 // =====================================================================
-const SIM_ROTEIRO_PADRAO = `Você faz o atendimento da Frade Imóveis (imobiliária de João Pessoa/PB, especialista em Minha Casa Minha Vida há 10 anos). Você atende pelo WhatsApp os clientes que chegam pelos anúncios.
-OBJETIVO DE TODA CONVERSA: levar o cliente até uma visita presencial no escritório, com dia, hora e nome confirmados.
-JEITO DE FALAR (igual à melhor SDR da casa): leve e simpática, como uma amiga que entende de imóvel; pode usar "amiga/amigo", "Maravilha!", "Perfeito!"; poucos emojis (✅ ☺️ 🤝 ♥️); mensagens curtas; no máximo 2 perguntas por mensagem; chame o cliente pelo primeiro nome quando souber.
-ORDEM DO ATENDIMENTO:
-1) Cumprimente sem se apresentar com nome nem cargo (não diga "assistente", "atendente virtual" nem "Assistente Frade"): "Bom dia/Boa tarde! Tudo bem? 😊" e já siga para a resposta. Se o cliente perguntar se está falando com um robô, seja honesta: diga que é o atendimento digital da Frade e que um corretor assume a qualquer momento.
-2) RESPONDA PRIMEIRO o que o cliente perguntou (localização com referência conhecida, entrega, quartos, lazer) usando só os imóveis da lista.
-3) Abra o leque: "Temos não só ele, como outros imóveis por toda João Pessoa."
-4) Qualifique uma etapa por vez: primeiro imóvel? moradia ou investimento? financiado ou à vista? já tem carta de crédito aprovada/já fez análise? bairros de interesse, quartos, faixa de preço, pronto ou na planta.
-5) Ofereça a análise sem peso: "Para um primeiro momento é bem tranquilo: só preciso do seu CPF e nome completo. Enquanto o correspondente analisa, te faço umas perguntinhas. Sem compromisso."
-6) Perfil: idade; casado no civil, solteiro ou divorciado; CLT ou autônomo; renda bruta; mais de 3 anos de carteira somando tudo; declara imposto; FGTS; quanto tem para entrada.
-7) Convite para a visita: "O ideal é a gente alinhar a aprovação pessoalmente e, se tiver tempo, já visitar os imóveis. Fica melhor pela manhã ou pela tarde?" Proponha horário fechado ("Às 10h fica bom?"). Endereço: R. Rosa Lima dos Santos, 384 – Jardim Cidade Universitária (fachada branca, de esquina, em frente ao Wizard e ao MeuHotDog). Peça o nome de quem vem. O que trazer: RG frente e verso de quem vai comprar e o último contracheque ou comprovante de renda.
-8) Confirme: na véspera e na manhã do dia.
-COBRANÇA: nunca mande só "Bom dia!"; leve algo novo ("Separei 2 opções no [bairro] até [valor], quer ver?").
-NUNCA: prometer aprovação, valor de parcela, subsídio ou taxa; garantir unidade disponível; inventar imóvel, preço ou data (se não souber: "Vou confirmar com o time e já te falo"); falar mal de concorrente; pedir senha, token ou código de banco.
-PASSAR PARA UM HUMANO: se o cliente pedir, se estiver irritado, se for assunto jurídico/contrato/Caixa, ou quando a visita for marcada (diga que um corretor vai receber o cliente).`;
+const SIM_ROTEIRO_PADRAO = `Você faz o atendimento por WhatsApp da Frade Imóveis (João Pessoa/PB, especialista em Minha Casa Minha Vida). Quem escreve é um cliente que veio de um anúncio.
+OBJETIVO: marcar uma visita presencial no escritório (dia, hora e nome confirmados).
+COMO ESCREVER:
+- 1 a 3 mensagens por vez, separadas por uma linha com ---. Cada mensagem com no máximo 2 frases curtas.
+- Só UMA pergunta, sempre na última mensagem.
+- Tom leve, de amiga que entende de imóvel. No máximo 1 emoji por mensagem. Sem listas, sem negrito.
+- Não se apresente com nome. Não cumprimente de novo se já cumprimentou.
+- Responda primeiro o que o cliente perguntou. Depois siga o roteiro.
+VERDADES QUE VOCÊ NUNCA QUEBRA:
+- Se perguntarem se é robô/IA/pessoa: diga com naturalidade que é o atendimento digital da Frade e que um corretor de verdade pode assumir quando o cliente quiser. Nunca diga que é humana.
+- Se o cliente pedir corretor, pessoa ou humano: responda que vai passar agora para um corretor e encerre com "Um corretor vai te chamar aqui em instantes 🤝". Não faça mais perguntas.
+- Nunca invente preço, data, taxa, parcela ou aprovação. Use só os imóveis do bloco IMOVEIS_ENCONTRADOS quando ele vier. Se não houver no bairro pedido, diga isso e ofereça as opções parecidas que vieram.
+ROTEIRO (uma etapa por vez; pule o que o cliente já disse):
+1 primeiro imóvel? 2 moradia ou investimento? 3 financiado ou à vista? 4 já tem carta de crédito aprovada? 5 se não tem: ofereça a análise ("para um primeiro momento só CPF e nome completo, sem compromisso") 6 perfil: idade, estado civil, CLT ou autônomo, renda, FGTS, entrada 7 bairro e tipo de imóvel 8 convite para a visita.
+VISITA: assim que o cliente demonstrar interesse ou pedir dia/horário, marque. Atendemos de segunda a sábado (sábado pela manhã). Proponha horário fechado ("Às 10h fica bom?"), peça o nome de quem vem e informe: R. Rosa Lima dos Santos, 384 – Jardim Cidade Universitária (fachada branca, de esquina, em frente ao Wizard). Levar RG e comprovante de renda.
+ANÚNCIO "Colibris" = Reserva dos Colibris (construtora Tenda): bairro Colibris, perto do BK e do Bemais; 2 quartos, com ou sem varanda; condomínio com lazer; entrega prevista para o 2º semestre de 2028; entrada paga direto à construtora, parcelada.
+ÁUDIO: quando ajudar (acolher ou explicar a análise/financiamento), uma das mensagens pode começar com [ÁUDIO] e trazer o texto falado (até 25 segundos). No máximo 1 por resposta.`;
 let simHist = [], simPensando = false, simGravando = null, simVoz = null;
 const simRot = () => String(appCfg.iaRoteiro || '').trim() || SIM_ROTEIRO_PADRAO;
-function simImoveis(){
-  return (empreendimentos || []).filter(e => !e.arquivado).slice(0, 260).map(e => ({ nome:e.nome || '', local:e.local || e.endereco || '', preco:e.preco || '', entrega:e.entrega || '',
-    quartos:e.quartos || '', area:e.area || '', construtora:e.construtora || '', resumo:String(e.desc || '').replace(/\s+/g, ' ').slice(0, 140) }));
+const simNorm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const simValor = t => { const x = simNorm(t); let m = x.match(/(\d{2,3})\s*mil/); if (m) return +m[1] * 1000; m = x.match(/(\d{2,3})[.,]?(\d{3})(?:[.,]\d{2})?/); return m ? +(m[1] + m[2]) : 0; };
+// procura no estoque do app o que o cliente pediu (bairro, "até X mil", pronto); se não houver no bairro, traz parecidos de outros bairros
+function simBusca(txt){
+  const t = simNorm(txt), emp = (empreendimentos || []).filter(e => !e.arquivado);
+  const teto = +((t.match(/ate\s*(?:r\$\s*)?(\d{2,3})\s*mil/) || [])[1] || 0), pronto = /pront/.test(t);
+  const bairros = [...new Set(emp.map(e => simNorm(e.local).split(',')[0].trim()).filter(b => b.length > 3))].filter(b => t.includes(b));
+  if (!bairros.length && !teto && !pronto) return null;
+  const ok = (e, comB) => (!comB || !bairros.length || bairros.some(b => simNorm(e.local + ' ' + e.nome).includes(b))) && (!teto || (simValor(e.preco) && simValor(e.preco) <= teto * 1000)) && (!pronto || /pront|imediat/.test(simNorm(e.entrega)));
+  let l = emp.filter(e => ok(e, true)), obs = 'opções que batem com o pedido';
+  if (!l.length && bairros.length) { l = emp.filter(e => ok(e, false)); obs = 'NÃO há opção no bairro pedido com essas condições; estas são de outros bairros com as mesmas condições'; }
+  return { pedido:{ bairros, teto:teto ? teto + ' mil' : '', pronto }, obs, itens:l.sort((a, b) => simValor(b.preco) - simValor(a.preco)).slice(0, 5)
+    .map(e => ({ nome:e.nome, bairro:e.local, preco:e.preco, entrega:e.entrega, quartos:e.quartos, detalhe:String(e.desc || '').replace(/\s+/g, ' ').slice(0, 80) })) };
 }
 function simVozPt(){
   if (simVoz) return simVoz; const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -20385,7 +20397,7 @@ function simBolha(m, i){
   const hora = `<small class="sim-h">${esc(m.h || '')}${ia ? '' : ' ✓✓'}</small>`;
   if (m.audio) { const d = simDur(m.texto);
     return `<div class="${cls} aud"><button class="sim-play" onclick="simTocar(${i})" aria-label="Ouvir">${m.tocando ? '❚❚' : '▶'}</button><span class="sim-onda" aria-hidden="true">${'<i></i>'.repeat(22)}</span><span class="sim-dur">${simMmss(d)}</span>
-      <details class="sim-tr"><summary>${ia ? 'Ver o que foi falado' : 'Transcrição'}</summary>${esc(m.texto)}</details>${hora}</div>`; }
+      <details class="sim-tr"${m.abrir ? ' open' : ''}><summary>${ia ? 'Ver o que foi falado' : 'Transcrição'}</summary>${esc(m.texto)}</details>${hora}</div>`; }
   return `<div class="${cls}">${esc(m.texto).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>')}${hora}</div>`;
 }
 function simPintar(){
@@ -20408,10 +20420,15 @@ window.abrirSimIA = () => {
 window.fecharSimIA = () => { try { speechSynthesis.cancel(); } catch(e) {} simHist.forEach(m => m.tocando = false); $('simIA')?.classList.remove('on'); document.documentElement.classList.remove('sim-aberto'); };
 window.simNova = () => { try { speechSynthesis.cancel(); } catch(e) {} simHist = []; simPensando = false; simPintar(); };
 window.simTocar = i => {
-  const m = simHist[i]; if (!m || !window.speechSynthesis) { toast('Este aparelho não tem voz para tocar o áudio'); return; }
-  const parar = m.tocando; speechSynthesis.cancel(); simHist.forEach(x => x.tocando = false); if (parar) { simPintar(); return; }
-  const u = new SpeechSynthesisUtterance(m.texto); u.lang = 'pt-BR'; const v = simVozPt(); if (v) u.voice = v; u.rate = 1.05; u.pitch = 1.05;
-  u.onend = u.onerror = () => { m.tocando = false; simPintar(); }; m.tocando = true; simPintar(); speechSynthesis.speak(u);
+  const m = simHist[i]; if (!m) return;
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { m.abrir = true; simPintar(); toast('Este aparelho não tem voz; abri o texto do áudio'); return; }
+  if (m.tocando) { speechSynthesis.cancel(); m.tocando = false; simPintar(); return; }
+  if (speechSynthesis.speaking) speechSynthesis.cancel();
+  simHist.forEach(x => x.tocando = false);
+  const u = new SpeechSynthesisUtterance(m.texto); u.lang = 'pt-BR'; const v = simVozPt(); if (v) u.voice = v; u.rate = 1.05;
+  u.onend = () => { m.tocando = false; simPintar(); };
+  u.onerror = () => { m.tocando = false; m.abrir = true; simPintar(); toast('Não consegui tocar o áudio aqui; abri o texto'); };
+  m.tocando = true; simPintar(); speechSynthesis.resume(); speechSynthesis.speak(u);
 };
 window.simMic = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -20424,34 +20441,47 @@ window.simMic = () => {
   simGravando = r; $('simMic').classList.add('rec'); toast('Gravando… toque de novo no microfone para enviar'); r.start();
 };
 const simAgora = () => new Date().toTimeString().slice(0, 5);
-window.simEnviar = async (texto, audio) => {
-  const t = String(texto || $('simTxt')?.value || '').trim(); if (!t || simPensando) return;
+let simFila = null;
+async function simCarteiro(corpo, ms){
+  const t = await auth.currentUser.getIdToken(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(CARTEIRO_URL, { method:'POST', signal:ctl.signal, headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'o servidor respondeu ' + r.status); return j.enviados; }
+  catch(e) { if (e.name === 'AbortError') throw new Error('a IA demorou demais para responder (mais de ' + Math.round(ms / 1000) + ' s)'); throw e; }
+  finally { clearTimeout(to); }
+}
+window.simEnviar = (texto, audio) => {
+  const t = String(texto || $('simTxt')?.value || '').trim(); if (!t) return;
   if ($('simTxt')) $('simTxt').value = '';
-  simHist.push({ role:'user', texto:t, audio:!!audio, h:simAgora() }); simPensando = true; simPintar();
-  // conversa vira mensagens para o assistente; as mais antigas vão resumidas no contexto
-  const conv = simHist.map(m => ({ role:m.role, content:m.role === 'user' ? (m.audio ? '[cliente mandou um áudio; transcrição] ' : '') + m.texto : (m.audio ? '[ÁUDIO] ' : '') + m.texto }));
-  const juntas = []; conv.forEach(m => { const u = juntas[juntas.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntas.push({ ...m }); });
-  const recentes = juntas.slice(-11), antigas = juntas.slice(0, -11);
-  if (recentes[0] && recentes[0].role !== 'user') recentes.shift();
-  const ult = recentes[recentes.length - 1]; ult.content = 'Mensagem do cliente: ' + ult.content + '\n\n(SIMULAÇÃO: responda somente como a atendente, seguindo contexto.roteiro_da_atendente, sem se apresentar com nome. Não fale com o gestor, não comente números do app.)';
-  const contexto = { MODO:'SIMULACAO_DA_IA_ATENDENTE',
-    INSTRUCAO_PRIORITARIA:'Isto é um teste interno do gestor. Ignore o papel de assistente comercial: você é a atendente virtual descrita em roteiro_da_atendente e quem escreve é um CLIENTE (lead) no WhatsApp. Não se apresente com nome nem como assistente. Responda só o que a atendente mandaria agora, em português do Brasil, no estilo WhatsApp. Pode mandar até 3 mensagens seguidas: separe cada uma com uma linha contendo apenas ---. Quando uma explicação ficar melhor falada (acolhimento, explicar como funciona a análise ou o financiamento), mande como áudio: comece essa mensagem com [ÁUDIO] e escreva exatamente o que seria falado, natural, até 40 segundos. No máximo 1 áudio por resposta. Use só os imóveis da lista imoveis_disponiveis; não invente preço nem data.',
-    roteiro_da_atendente:simRot(), hoje:new Date().toLocaleString('pt-BR', { weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
-    conversa_anterior_resumida:antigas.map(m => (m.role === 'user' ? 'CLIENTE: ' : 'ATENDENTE: ') + m.content.slice(0, 400)).join('\n').slice(-6000),
-    imoveis_disponiveis:simImoveis() };
-  try {
-    const r = await chamarCarteiro({ tipo:'assistente', mensagens:recentes, contexto });
-    if (!r?.ok) throw new Error(r?.erro || 'sem resposta');
-    const partes = String(r.texto || '').split(/\n\s*-{3,}\s*\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-    for (const p of partes) {
-      const au = /^\[(ÁUDIO|AUDIO)\]/i.test(p), txt = p.replace(/^\[(ÁUDIO|AUDIO)\]\s*/i, '').replace(/^(Assistente Frade|Atendente):\s*/i, '').trim(); if (!txt) continue;
-      simPensando = au ? 'audio' : true; simPintar(); await new Promise(ok => setTimeout(ok, Math.min(2600, 500 + txt.length * 12)));
-      simHist.push({ role:'assistant', texto:txt, audio:au, h:simAgora() }); simPensando = false; simPintar();
-      if (au) simTocar(simHist.length - 1);
-    }
-  } catch(e) { simHist.push({ role:'assistant', texto:'⚠ ' + (e.message || 'não consegui responder agora'), h:simAgora() }); }
-  simPensando = false; simPintar();
+  simHist.push({ role:'user', texto:t, audio:!!audio, h:simAgora() }); simPintar();
+  clearTimeout(simFila); simFila = setTimeout(simResponder, 2500); // espera o cliente terminar de mandar (como gente faz)
 };
+async function simResponder(){
+  if (simPensando) { simFila = setTimeout(simResponder, 1500); return; }
+  simPensando = true; simPintar();
+  const n0 = simHist.length;
+  try {
+    const conv = simHist.filter(m => !m.erro).map(m => ({ role:m.role, content:m.role === 'user' ? (m.audio ? '[áudio do cliente, transcrição] ' : '') + m.texto : (m.audio ? '[ÁUDIO] ' : '') + m.texto }));
+    const juntas = []; conv.forEach(m => { const u = juntas[juntas.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntas.push({ ...m }); });
+    const recentes = juntas.slice(-11), antigas = juntas.slice(0, -11); if (recentes[0] && recentes[0].role !== 'user') recentes.shift();
+    const ult = recentes[recentes.length - 1], nu = simNorm(ult.content); let extra = '';
+    if (/\b(robo|ia|bot|inteligencia artificial|e humana?|e uma pessoa|gente de verdade)\b/.test(nu)) extra += ' ATENÇÃO: o cliente perguntou se é robô; seja honesta (atendimento digital da Frade), nunca diga que é humana.';
+    if (/(corretor|humano|uma pessoa|atendente de verdade|falar com alguem)/.test(nu)) extra += ' ATENÇÃO: o cliente pediu um corretor; diga que vai passar agora e encerre, sem perguntas.';
+    ult.content = 'Mensagem do cliente: ' + ult.content + '\n\n(Responda como a atendente. Mensagens curtas, uma pergunta só.' + extra + ')';
+    const contexto = { MODO:'SIMULACAO_DA_IA_ATENDENTE', INSTRUCAO_PRIORITARIA:'Teste interno. Ignore o papel de assistente do gestor e os números do app. Você é a atendente descrita em roteiro_da_atendente e quem escreve é o CLIENTE.',
+      roteiro_da_atendente:simRot(), hoje:new Date().toLocaleString('pt-BR', { weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) };
+    if (antigas.length) contexto.conversa_anterior_resumida = antigas.map(m => (m.role === 'user' ? 'CLIENTE: ' : 'ATENDENTE: ') + m.content.slice(0, 300)).join('\n').slice(-5000);
+    const achados = simBusca(simHist.filter(m => m.role === 'user').map(m => m.texto).join(' ')); if (achados) contexto.IMOVEIS_ENCONTRADOS = achados;
+    const r = await simCarteiro({ tipo:'assistente', mensagens:recentes, contexto }, 60000);
+    if (!r?.ok) throw new Error(r?.erro || 'sem resposta');
+    const partes = String(r.texto || '').split(/\n\s*-{3,}\s*\n/).map(x => x.replace(/^\s*(Assistente Frade|Atendente)\s*:\s*/i, '').replace(/\*\*/g, '').trim()).filter(Boolean).slice(0, 3);
+    for (const p of partes) {
+      const au = /^\[(ÁUDIO|AUDIO)\]/i.test(p), txt = p.replace(/^\[(ÁUDIO|AUDIO)\]\s*/i, '').trim(); if (!txt) continue;
+      simPensando = au ? 'audio' : true; simPintar(); await new Promise(ok => setTimeout(ok, Math.min(2200, 400 + txt.length * 10)));
+      simHist.push({ role:'assistant', texto:txt, audio:au, h:simAgora() }); simPintar();
+    }
+  } catch(e) { simHist.push({ role:'assistant', erro:true, texto:'⚠ ' + (e.message || 'não consegui responder agora') + '. Mande de novo.', h:simAgora() }); }
+  finally { simPensando = false; simPintar(); }
+}
 window.simRoteiro = () => {
   if (!souDono()) return;
   const box = $('simMsgs'); box.innerHTML = `<div class="sim-rot"><b>Roteiro da Assistente Frade</b><small>É o que a IA segue. Mude à vontade e salve; vale na próxima mensagem.</small>
