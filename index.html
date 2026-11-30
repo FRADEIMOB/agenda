@@ -8736,7 +8736,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 494;
+const APP_VERSAO = 495;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -9404,7 +9404,9 @@ function pontosDoMesBase(m, val, corte){
   // v193: corte = [de, até] para os rankings novos (só conta o que aconteceu entre essas datas)
   val = val || appCfg.pontos; const RK = pessoasRk;
   const [cDe, cAte] = corte || ['', '9999-12-31'], naFaixa = d => !corte || (d >= cDe && d <= cAte);
-  const cortaDias = r => { if (!corte) return r; const o = { ...r }; Object.keys(o).forEach(k => { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some(x => /^\d{4}-\d{2}-\d{2}$/.test(x))) o[k] = Object.fromEntries(Object.entries(v).filter(([d]) => naFaixa(d))); }); return o; };
+  // v495: ajuste do mês (ex.: mddoc.ajuste) não tem dia: só entra quando a faixa pega o mês inteiro (não aparece no "Hoje" nem na "Semana")
+  const mesTodo = !corte || (cDe <= m + '-01' && (cAte >= m + '-31' || cAte >= hojeISO()));
+  const cortaDias = r => { if (!corte) return r; const o = { ...r }; Object.keys(o).forEach(k => { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some(x => /^\d{4}-\d{2}-\d{2}$/.test(x) || x === 'ajuste')) o[k] = Object.fromEntries(Object.entries(v).filter(([d]) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? naFaixa(d) : mesTodo)); }); return o; };
   const ATV = corte ? rankingAtiv.filter(r => r.mes === m).map(cortaDias) : rankingAtiv;
   const n = k => Number(val[k]) || 0;
   const noMes = d => !!d && d.slice(0,7) === m && naFaixa(d);
