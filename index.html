@@ -8736,7 +8736,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 495;
+const APP_VERSAO = 496;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -19203,7 +19203,7 @@ function leadsEvDia(dia){
   if (!podeGerir() || dia >= hojeISO()) return [];
   const c = _leadsEvCache[dia]; if (c) return c.l;
   _leadsEvCache[dia] = { l:[] };
-  getDocs(souGerente() ? query(collection(db,'leads_ev'), where('dia','==',dia)) : query(collection(db,'leads_ev'), where('dia','==',dia), where('equipe','==',perfil.equipe || '-'))).then(sn => { _leadsEvCache[dia].l = sn.docs.map(d => d.data()); render(); }).catch(() => {});
+  _leadsEvCache[dia].p = getDocs(souGerente() ? query(collection(db,'leads_ev'), where('dia','==',dia)) : query(collection(db,'leads_ev'), where('dia','==',dia), where('equipe','==',perfil.equipe || '-'))).then(sn => { _leadsEvCache[dia].l = sn.docs.map(d => d.data()); render(); }).catch(() => {});
   return [];
 }
 window.ajustarLeads = async (chave) => {
@@ -20653,10 +20653,20 @@ window.abrirApresentacao = (qual) => {
   if (!souGerente()) return;
   apMes = qual === 'atual' ? 'mes_atual' : qual === 'passado' ? 'mes_passado' : (qual || apMes);
   apDados = dadosReuniao(apMes); apSlides = montarSlides(apDados); apIdx = 0;
+  apAtualizarDados(apMes);
   preencherSel('apMesSel', '<option value="mes_passado">Mês passado</option><option value="mes_atual">Este mês (até hoje)</option><option value="sem_passada">Semana passada</option><option value="sem_atual">Esta semana (até hoje)</option>', apMes, 'mes:');
   $('apresent').classList.add('open'); document.body.style.overflow = 'hidden'; window.lenis?.stop(); if (iaAberto) iaFechar(); iaBolhaVis();
   apDesenhar();
 };
+// v496: os leads dos dias passados chegam do servidor depois (um pedido por dia) e as outras listas podem ainda estar carregando:
+// busca tudo do período e da comparação, e remonta os slides quando chega (antes a semana saía com 3 leads e equipes zeradas)
+async function apAtualizarDados(qual){
+  const P = periodoReuniao(qual), h = hojeISO(), ps = [];
+  for (let d = P.dePrev; d <= P.ate && d < h; d = somaDias(d, 1)) { if (!leadsDias.some(x => x.dia === d)) { leadsEvDia(d); const c = _leadsEvCache[d]; if (c && c.p) ps.push(c.p); } }
+  const refaz = () => { if (apMes !== qual || !$('apresent').classList.contains('open')) return; const i = apIdx; apDados = dadosReuniao(apMes); apSlides = montarSlides(apDados); apIdx = Math.min(i, apSlides.length - 1); apDesenhar(); };
+  try { await Promise.all(ps); } catch(e) {}
+  refaz(); setTimeout(refaz, 4000); setTimeout(refaz, 10000);
+}
 window.fecharApresentacao = () => { $('apresent').classList.remove('open'); document.body.style.overflow = ''; window.lenis?.start(); iaBolhaVis(); if (document.fullscreenElement) document.exitFullscreen?.(); };
 window.apIr = d => { apIdx = Math.max(0, Math.min(apSlides.length - 1, apIdx + d)); apDesenhar(); };
 window.apTelaCheia = () => { const el = $('apresent'); if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); else document.exitFullscreen?.(); setTimeout(apEscala, 300); };
