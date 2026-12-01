@@ -1861,9 +1861,9 @@ html,body{overflow-x:clip;touch-action:manipulation}
 button.bg-card{cursor:pointer;transition:border-color .15s}button.bg-card:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
 .bg-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}.bg-h>b{font-size:15.5px}.bg-leg,.bg-ver{font-size:12px;color:var(--muted)}.bg-ver{color:var(--accent);font-weight:600}
 .bg-leg i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 8px}.bg-leg .le{background:var(--ok)}.bg-leg .ls{background:var(--danger)}
-.bg-saldo{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 16%,var(--card)),color-mix(in srgb,var(--accent) 5%,var(--card)));border-color:transparent;justify-content:center}
+.bg-saldo{min-width:0;overflow:hidden;justify-content:flex-start !important;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 16%,var(--card)),color-mix(in srgb,var(--accent) 5%,var(--card)));border-color:transparent;justify-content:center}
 .bg-saldo.neg{background:linear-gradient(150deg,color-mix(in srgb,var(--danger) 14%,var(--card)),color-mix(in srgb,var(--danger) 4%,var(--card)))}
-.bg-rot{font-size:13.5px;color:var(--text2);font-weight:600}.bg-big{font-size:38px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.bg-saldo.neg .bg-big{color:var(--danger)}
+.bg-rot{font-size:13.5px;color:var(--text2);font-weight:600}.bg-big{font-size:clamp(26px,6vw,38px);white-space:nowrap;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}.bg-saldo.neg .bg-big{color:var(--danger)}
 .bg-chips{display:grid;gap:8px;margin:10px 0 4px}.bg-chip{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.bg-chip small{font-weight:500;color:var(--muted);font-size:12px}
 .bg-chip i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px}.bg-chip.up i{background:var(--ok-soft);color:var(--ok)}.bg-chip.down i{background:var(--danger-soft);color:var(--danger)}
 .bg-nota{font-size:12.5px;color:var(--muted)}
@@ -2871,8 +2871,8 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .bfx .in{padding:14px 18px 0}
 .bfx .meta,.bfx .cond,.bfx .tag,.bfx .mc,.bfx .duelo .eq{border-radius:14px}
 .res-mes{display:flex;align-items:baseline;gap:10px;padding:16px 4px 6px;border-bottom:2px solid var(--border,#e3e5e8);position:sticky;top:0;background:var(--card,#fff);z-index:1}.res-mes b{font-size:16px}.res-mes span{font-size:12px;color:var(--muted)}
-.bg-real{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}.bg-real button{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;text-align:left;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.bg-real i{font-style:normal;grid-row:span 2;font-weight:800}.bg-real span{font-size:12px;color:var(--muted)}.bg-real b{font-size:17px;font-variant-numeric:tabular-nums}
-.bg-prev{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px dashed var(--border);padding-top:10px}.bg-prev>span{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--text2)}.bg-prev small{display:block;font-size:11px;color:var(--muted)}.bg-prev b{font-size:14px;font-variant-numeric:tabular-nums}.bg-conf{color:var(--warn,#b26a00)}
+.bg-real{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 10px}.bg-real button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.bg-real span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.bg-real i{font-style:normal;font-weight:800;color:var(--text2)}.bg-real b{font-size:15px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}.bg-real button{padding:10px}
+.bg-prev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;border-top:1px dashed var(--border);padding-top:10px}.bg-prev>span{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--text2)}.bg-prev>div{min-width:0}.bg-prev small{display:block;font-size:11px;color:var(--muted)}.bg-prev b{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.bg-conf{color:var(--warn,#b26a00)}
 .res-li-ed{cursor:pointer;border-radius:10px;transition:background .12s}.res-li-ed:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .bg-real button.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
 .bg-det{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 0 10px;padding:8px;max-height:340px;overflow:auto}.bg-det-cats{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px;border-bottom:1px solid var(--border)}.bg-det-cats span{font-size:11.5px;background:var(--card2);border-radius:99px;padding:3px 9px;color:var(--text2)}
@@ -8753,7 +8753,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 498;
+const APP_VERSAO = 500;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -16911,7 +16911,7 @@ function htmlFinGeral(l){
   /* v498: conta da imobiliária em primeiro (o que já entrou e saiu de verdade); a previsão vem embaixo */
   const real = p.entrou - p.pago;
   const saldo = `<div class="bg-card bg-saldo ${real >= 0 ? '' : 'neg'}"><span class="bg-rot">Conta da imobiliária em ${mN}</span><b class="bg-big">${brl2(real)}</b><small class="bg-nota">entrou menos o que já saiu</small>
-    <div class="bg-real"><button class="${window._bgDet === 'entrada' ? 'on' : ''}" onclick="window._bgDet=window._bgDet==='entrada'?'':'entrada';render()"><i>↗</i><span>Entrou ${window._bgDet === 'entrada' ? '▴' : '▾'}</span><b class="fin-pos">${brl2(p.entrou)}</b></button><button class="${window._bgDet === 'saida' ? 'on' : ''}" onclick="window._bgDet=window._bgDet==='saida'?'':'saida';render()"><i>↘</i><span>Saiu ${window._bgDet === 'saida' ? '▴' : '▾'}</span><b class="fin-neg">${brl2(p.pago)}</b></button></div>${(() => { /* v498: detalhe na própria tela */
+    <div class="bg-real"><button class="${window._bgDet === 'entrada' ? 'on' : ''}" onclick="window._bgDet=window._bgDet==='entrada'?'':'entrada';render()"><span><i>↗</i>Entrou ${window._bgDet === 'entrada' ? '▴' : '▾'}</span><b class="fin-pos">${brl2(p.entrou)}</b></button><button class="${window._bgDet === 'saida' ? 'on' : ''}" onclick="window._bgDet=window._bgDet==='saida'?'':'saida';render()"><span><i>↘</i>Saiu ${window._bgDet === 'saida' ? '▴' : '▾'}</span><b class="fin-neg">${brl2(p.pago)}</b></button></div>${(() => { /* v498: detalhe na própria tela */
       const k = window._bgDet; if (k !== 'entrada' && k !== 'saida') return '';
       const it = l.filter(x => x.tipo === k && x.pago).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
       if (!it.length) return `<div class="bg-det"><div class="bg-vazio">Nada ${k === 'entrada' ? 'entrou' : 'saiu'} neste mês ainda.</div></div>`;
