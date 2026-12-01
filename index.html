@@ -8745,7 +8745,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 497;
+const APP_VERSAO = 498;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -17101,11 +17101,13 @@ function vendaFin(r){
   const assT = f.assTendaEm || r.assTendaEm || '', assEm = f.assinaturaEm || r.assCaixaEm || '', prazo = Number(f.prazoDias || r.prazoDias) || 0;
   const prevA = f.prevAdiant || (assT ? somaDiasISO(assT, prazo || rg.diasAdiant) : somaDiasISO(r.dia, rg.diasAdiant)), prevR = f.prevRestante || (assEm ? somaDiasISO(assEm, prazo || rg.diasRestante) : '');
   const valCorA = tipo === 'adiantamento' && totRec > 0 ? Math.round(valCor * adiant / totRec * 100) / 100 : 0, regCaixa = f.registroCaixaEm || r.registroCaixaEm || '';
-  const ok = { reserva:!!f.sinalPago, entrada:f.geraEntrada === 'nao' || !!f.entradaPaga || entradaNaConstrutora(r, f, cons), identificacao:!!f.identificada, assinatura:!!assEm, faturada:!!f.faturada,
+  /* v498: se a venda já andou (assinou, nota, recebimento ou corretor pago), o sinal conta como confirmado */
+  const sinalImpl = !f.sinalPago && !!(f.identificada || assEm || assT || f.faturada || f.recAdiant || f.recRestante || f.corPago || f.processo === 'Assinou' || ['ASSINOU','REGISTRO','ENTREGUE'].includes(String(r.etapa || '').toUpperCase()));
+  const ok = { reserva:!!f.sinalPago || sinalImpl, entrada:f.geraEntrada === 'nao' || !!f.entradaPaga || entradaNaConstrutora(r, f, cons), identificacao:!!f.identificada, assinatura:!!assEm, faturada:!!f.faturada,
     recebida: tipo === 'adiantamento' ? !!(f.recAdiant && f.recRestante) : !!f.recRestante, paga:!!f.corPago };
   const etapa = ETAPAS_FIN.findIndex(([k]) => !ok[k]);
   const aReceber = (tipo === 'adiantamento' && !f.recAdiant ? adiant : 0) + (!f.recRestante ? rest : 0);
-  return { r, f, cons, consAuto:consAuto && !!cons, rg, tipo, pctImob, vgv, total, nfCor, nfDiv, impCorDiv, impImobDiv, nfCorSemPct:(nfCor || nfDiv) && f.nota !== 'sem' && !pctNFCor, deducao, totRec, assT, assEm, prazo, valCorA, regCaixa, pctA, adiant, rest, pctNF, imposto, liquido, cor, pctCor, valCor, valCorBruto, descontos, descTotal, valImob, prevA, prevR, ok, etapa: etapa < 0 ? ETAPAS_FIN.length : etapa, aReceber };
+  return { r, f, cons, consAuto:consAuto && !!cons, rg, tipo, pctImob, vgv, total, nfCor, nfDiv, impCorDiv, impImobDiv, nfCorSemPct:(nfCor || nfDiv) && f.nota !== 'sem' && !pctNFCor, deducao, totRec, assT, assEm, prazo, valCorA, regCaixa, pctA, adiant, rest, pctNF, imposto, liquido, cor, pctCor, valCor, valCorBruto, descontos, descTotal, valImob, prevA, prevR, ok, sinalImpl, etapa: etapa < 0 ? ETAPAS_FIN.length : etapa, aReceber };
 }
 // o que entra e o que sai em um mês (para o golpe de vista)
 function previsaoMes(m){
@@ -17811,6 +17813,9 @@ window.fvRecibo = async acao => {
   $('fvRcNum').value = campos.reciboNum;
   simDocAcao(d, acao);
 };
+window.fvSoConfirmarSinal = async () => { const id = finVEdit; if (!id) return;
+  try { await gravar(setDoc(doc(db,'fin_vendas',id), { sinalPago:true, sinalConfirmadoSo:true, atualizadoEm:Date.now(), atualizadoPor:perfil.nome }, { merge:true }));
+    finVendas[id] = { ...(finVendas[id] || {}), sinalPago:true, sinalConfirmadoSo:true }; toast('Sinal confirmado'); abrirVendaFin(id); render(); } catch(e) { toast('Não salvou: ' + (e.message || e)); } };
 window.abrirVendaFin = (id, semAbrir) => {
   setTimeout(() => { try { fvRcPrev(); } catch(e) {} }, 0);
   const r = vendasFin().find(x => x.id === id); if (!r) return; finVEdit = id; window._fvId = id;
@@ -17850,7 +17855,7 @@ window.abrirVendaFin = (id, semAbrir) => {
       <div class="fg" style="margin-top:10px"><label>Andamento do processo</label><select id="fvProc">${['','Formulário','Avaliação do imóvel','Conformidade','Extrato','Aguardando unidade','Obra','Suspensiva','Assinatura agendada','Assinou'].map(x => `<option ${f.processo === x ? 'selected' : ''} value="${x}">${x || '—'}</option>`).join('')}</select></div></div>
     ${fvBlocoRecibo(r, v, f)}
     <div class="fv-etapas"><h4>Etapas</h4>
-    ${sec(0, 'Reserva e sinal', f.sinalPago ? 'sinal pago' + (f.sinalValor ? ' · ' + brl2(f.sinalValor) : '') + (f.sinalQuem ? ' à ' + (f.sinalQuem === 'imobiliaria' ? 'imobiliária' : 'construtora') : '') : '', `${Number(r.sinalValor) > 0 ? '<div class="fv-auto">Informado pelo corretor na reserva. Confira e salve.</div>' : ''}${chk('fvSinal', f.sinalPago, 'Cliente pagou o sinal')}<div class="row2"><div class="fg"><label>Data do pagamento</label><input id="fvSinalD" type="date" value="${f.sinalData || ''}"></div><div class="fg" style="align-self:end"><small class="muted">O valor do sinal fica em "Cliente, entrada e recibo".</small></div></div>
+    ${sec(0, 'Reserva e sinal', !f.sinalPago && v.sinalImpl ? 'confirmado pela assinatura' : f.sinalPago ? 'sinal pago' + (f.sinalValor ? ' · ' + brl2(f.sinalValor) : '') + (f.sinalQuem ? ' à ' + (f.sinalQuem === 'imobiliaria' ? 'imobiliária' : 'construtora') : '') : '', `${Number(r.sinalValor) > 0 ? '<div class="fv-auto">Informado pelo corretor na reserva. Confira e salve.</div>' : ''}${!f.sinalPago ? `<button type="button" class="btn btn-primary fv-sinal-ok" onclick="fvSoConfirmarSinal()">✓ Só confirmar o sinal</button><small class="muted" style="display:block;margin:4px 0 8px">Marca como pago sem precisar de data, forma ou quem recebeu.</small>` : ''}${chk('fvSinal', f.sinalPago, 'Cliente pagou o sinal')}<div class="row2"><div class="fg"><label>Data do pagamento</label><input id="fvSinalD" type="date" value="${f.sinalData || ''}"></div><div class="fg" style="align-self:end"><small class="muted">O valor do sinal fica em "Cliente, entrada e recibo".</small></div></div>
       <div class="row2"><div class="fg"><label>Como pagou</label><select id="fvSinalF">${FORMAS_SINAL.map(([k,n]) => `<option value="${k}" ${f.sinalForma === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="fg"><label>Quem recebeu</label><select id="fvSinalQ"><option value="">—</option><option value="construtora" ${f.sinalQuem === 'construtora' ? 'selected' : ''}>Construtora</option><option value="imobiliaria" ${f.sinalQuem === 'imobiliaria' ? 'selected' : ''}>Imobiliária</option></select></div></div>`)}
     ${sec(1, 'Entrada', f.geraEntrada === 'nao' ? 'não tem entrada' : entradaNaConstrutora(r, f, v.cons) ? (/tenda|colibri/i.test(v.cons || '') ? 'paga direto à Tenda, em até 110x' : 'paga à construtora') : f.entradaPaga ? 'entrada paga' : r.entradaQuem === 'imobiliaria' ? 'paga à imobiliária: acompanhar' : '', `${r.tipoVenda || r.entradaQuem ? '<div class="fv-auto">Informado na reserva' + (r.condicoes ? ': ' + esc(r.condicoes) : '') + '. ' + (r.entradaQuem === 'construtora' ? 'Entrada paga à construtora: não precisa acompanhar aqui.' : r.entradaQuem === 'imobiliaria' ? 'Entrada paga à imobiliária: marque as parcelas conforme forem pagas.' : '') + '</div>' : ''}<div class="row2"><div class="fg"><label>Vai gerar entrada?</label><select id="fvGera"><option value="">—</option><option value="sim" ${f.geraEntrada === 'sim' ? 'selected' : ''}>Sim</option><option value="nao" ${f.geraEntrada === 'nao' ? 'selected' : ''}>Não</option></select></div>
       <div class="fg" style="align-self:end"><small class="muted">Valor e parcelas da entrada ficam em "Cliente, entrada e recibo".</small></div></div>
