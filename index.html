@@ -2165,6 +2165,15 @@ html[data-theme="dark"] .an-alerta{background:#2a1a0c;border-color:#7c2d12;color
 .fv-col.alvo{background:color-mix(in srgb,var(--accent) 10%,var(--card2));border-color:var(--accent);border-style:dashed}
 body.fv-drag,body.fv-drag *{cursor:grabbing!important}
 #v-financeiro .page-head{align-items:center}
+/* v497: Atenção geral e Parcelas em atraso */
+#finAbas .fin-aba-at{color:#b45309}#finAbas .fin-aba-at.on{color:inherit}
+.atg-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.atg-k{text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit}
+.atg-k b{font-size:24px;color:#b45309}.atg-k span{font-size:13px;font-weight:600}.atg-k small{color:var(--muted);font-size:12px}.atg-k.on{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b inset}
+.atg-g{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--card)}
+.atg-g summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;list-style:none}
+.atg-g summary b{font-size:15px}.atg-g summary span{background:#fef3c7;color:#92400e;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}.atg-g summary em{font-style:normal;font-weight:700;margin-left:auto}.atg-g summary small{width:100%;color:var(--muted);font-size:12px}
+.atg-l{display:flex;flex-direction:column;padding:0 8px 8px}.atg-txt{color:#b45309 !important}
 .fin-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fin-acoes select{min-width:200px}
 .fin-mais{position:relative}.fin-mais>.btn{font-size:20px;line-height:1;padding:8px 14px}
 .fin-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.16);padding:6px;min-width:230px}
@@ -4305,7 +4314,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
             <div class="fin-mais"><button class="btn btn-ghost" onclick="this.parentElement.classList.toggle('ab');event.stopPropagation()" aria-label="Mais opções">⋯</button><div class="fin-menu" onclick="this.parentElement.classList.remove('ab')"><button onclick="abrirFixas()">📌 Despesas fixas e parcelamentos</button><button onclick="abrirConstrutoras()">🏗️ Construtoras e prazos</button><button onclick="abrirBonus()">🎯 Bônus e Carteira Frade</button><button onclick="exportarFin()">⬇ Exportar planilha</button><button onclick="abrirHistoricoFin()">🕘 Histórico de mudanças</button><button onclick="document.getElementById('vaArq').click()">📥 Trazer vendas antigas da planilha</button><button onclick="abrirBackups()">🛟 Cópias de segurança</button></div></div></div></div>
         <div id="finKpis"></div>
         <div id="finAviso"></div>
-        <div class="seg pn-abas" id="finAbas"><button data-a="geral" onclick="finAba='geral';render()">Visão geral</button><button data-a="comissoes" onclick="finAba='comissoes';render()">Comissões</button><button data-a="salarios" onclick="finAba='salarios';render()">Salários</button><button data-a="folha" onclick="finAba='folha';folhaLMes=finMes;render()">Folha lançada</button><button data-a="fixos" onclick="finAba='fixos';render()">Gastos fixos</button></div>
+        <div class="seg pn-abas" id="finAbas"><button data-a="geral" onclick="finAba='geral';render()">Visão geral</button><button data-a="comissoes" onclick="finAba='comissoes';render()">Comissões</button><button data-a="salarios" onclick="finAba='salarios';render()">Salários</button><button data-a="folha" onclick="finAba='folha';folhaLMes=finMes;render()">Folha lançada</button><button data-a="fixos" onclick="finAba='fixos';render()">Gastos fixos</button><button data-a="atencao" class="fin-aba-at" onclick="finAba='atencao';render()">⚠ Atenção geral</button><button data-a="parcelas" class="fin-aba-at" onclick="finAba='parcelas';render()">Parcelas em atraso</button></div>
         <div id="finCorpo"></div>
       </section>
 
@@ -8736,7 +8745,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 496;
+const APP_VERSAO = 497;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -16857,7 +16866,7 @@ function renderFinanceiro(){
   if (finAba === 'lanc') { window.finAba = 'geral'; window._finVerLanc = true; }
   document.querySelectorAll('#finAbas button').forEach(b => b.classList.toggle('on', b.dataset.a === finAba));
   $('finCorpo').innerHTML = finAba === 'geral' ? htmlFinGeral(l) + `<div class="fin-lanc-sec" id="finLancSec"><div class="fin-sec-h"><b>Entradas e saídas de ${nomeMes(finMes).split(' de ')[0].toLowerCase()}</b></div>${htmlFinLanc(l)}</div>`
-    : finAba === 'comissoes' ? htmlComissoes() : finAba === 'salarios' ? htmlSalarios() : finAba === 'folha' ? htmlFolhasLancadas() : finAba === 'fixos' ? htmlGastosFixos() : htmlFinGeral(l);
+    : finAba === 'comissoes' ? htmlComissoes() : finAba === 'salarios' ? htmlSalarios() : finAba === 'folha' ? htmlFolhasLancadas() : finAba === 'fixos' ? htmlGastosFixos() : finAba === 'atencao' ? htmlAtencaoGeral() : finAba === 'parcelas' ? htmlParcelasAtraso() : htmlFinGeral(l);
   if (window._finVerLanc) { window._finVerLanc = false; setTimeout(() => $('finLancSec')?.scrollIntoView({ behavior:'smooth', block:'start' }), 80); }
 }
 function htmlFinLanc(l){
@@ -17330,6 +17339,57 @@ function atencaoVenda(v, h){
   if (v.ok.recebida && !f.corPago && v.valCor > 0) a.push('Comissão recebida e o corretor ainda não foi pago');
   if (planPend(v.r.id)) a.push('Veio da planilha: abra, confira e salve (só depois entra no caixa e na folha)');
   return a;
+}
+// v497: ATENÇÃO GERAL — tudo o que falta para o financeiro ficar em dia, de todos os meses, separado por assunto
+function itensAtencaoGeral(){
+  const h = hojeISO(), vs = vendasFin().filter(r => vendaAtivaFin(r) && (r.dia || '').slice(0, 7) >= FIN_DESDE).map(vendaFin), G = {};
+  const add = (k, it) => (G[k] ||= []).push(it);
+  const base = v => ({ id:v.r.id, cli:nomeBonito(v.r.cliente || 'Cliente'), cor:v.cor.map(c => primeiro(c.nome)).join(' + ') || nomeBonito(v.r.corretorTexto || ''), cons:v.cons || v.r.empreendimento || '', dia:v.r.dia || '' });
+  vs.forEach(v => { const f = v.f, b = base(v);
+    const parc = parcelasCobrar(f, h, v.cons, v.r); if (parc.length) add('parcelas', { ...b, valor:parc.reduce((a, p) => a + p.valor, 0), txt:`${parc.length} parcela${parc.length > 1 ? 's' : ''} da entrada vencida${parc.length > 1 ? 's' : ''} · a mais antiga venceu em ${dataBR(parc[0].data)}` });
+    if (v.tipo === 'adiantamento' && !f.recAdiant && v.prevA && v.prevA < h && v.adiant) add('receber', { ...b, valor:v.adiant, txt:`1ª parte da construtora atrasada (era ${dataBR(v.prevA)})` });
+    if (!f.recRestante && v.prevR && v.prevR < h && v.rest) add('receber', { ...b, valor:v.rest, txt:`Comissão da construtora atrasada (era ${dataBR(v.prevR)})` });
+    if (v.ok.assinatura && !f.faturada && v.assEm && diffDias(v.assEm) <= -7) add('nota', { ...b, valor:v.totRec, txt:`Assinou em ${dataBR(v.assEm)} e a nota ainda não foi emitida` });
+    if (v.ok.assinatura && !v.ok.recebida && !v.prevR && !(v.tipo === 'adiantamento' && !f.recAdiant && v.prevA)) add('semdata', { ...b, valor:v.aReceber, txt:'Assinou e está sem data para receber' });
+    if (v.ok.recebida && !f.corPago && v.valCor > 0) add('corretor', { ...b, valor:v.valCor, txt:'Comissão recebida e o corretor ainda não foi pago' });
+    if (v.tipo === 'adiantamento' && f.recAdiant && !f.corPagoA && !f.corPago && v.valCorA > 0) add('corretor', { ...b, valor:v.valCorA, txt:'1ª parte recebida: pagar a parte do corretor' });
+    if (!v.total) add('dados', { ...b, valor:0, txt:'Sem valor de comissão' });
+    if (v.nfCorSemPct) add('dados', { ...b, valor:0, txt:'Nota do corretor sem o % de imposto' });
+    if ((f.plan || {}).caiu) add('dados', { ...b, valor:0, txt:'A planilha diz que caiu: confirme e marque como caiu' });
+    if (planPend(v.r.id)) add('conferir', { ...b, valor:v.total, txt:'Veio da planilha: abra, confira e salve' }); });
+  (finLanc || []).filter(x => !x.pago && x.data && x.data < h && !x.excluido).forEach(x => add('lanc', { lanc:x.id, cli:x.descricao || x.categoria || 'Lançamento', cor:x.categoria || '', cons:x.tipo === 'entrada' ? 'a receber' : 'a pagar', dia:x.data, valor:Number(x.valor) || 0, txt:`${x.tipo === 'entrada' ? 'Entrada' : 'Conta'} vencida em ${dataBR(x.data)}` }));
+  return G;
+}
+const AT_GRUPOS = [['parcelas','Parcelas de entrada atrasadas','clientes que parcelaram a entrada com a imobiliária'],['receber','Construtora atrasou o pagamento','já passou da data prevista'],['nota','Nota fiscal para emitir','assinou há mais de 7 dias'],['corretor','Corretor para pagar','a comissão já entrou'],['semdata','Assinou e está sem data para receber','informe a previsão'],['lanc','Contas e entradas vencidas','lançamentos do caixa em aberto'],['conferir','Vendas da planilha para conferir','abra, confira e salve'],['dados','Dados faltando','comissão, imposto ou reserva que caiu']];
+function htmlAtencaoGeral(){
+  const G = itensAtencaoGeral(), tot = l => l.reduce((a, x) => a + (Number(x.valor) || 0), 0), n = AT_GRUPOS.reduce((a, [k]) => a + (G[k] || []).length, 0);
+  if (!n) return '<div class="fc-vazio">Tudo em dia ✓ Nada pendente no financeiro.</div>';
+  const ab = (window._atAb ||= new Set(['parcelas', 'receber']));
+  const cards = AT_GRUPOS.filter(([k]) => (G[k] || []).length).map(([k, t]) => `<button class="atg-k ${ab.has(k) ? 'on' : ''}" onclick="atgAbre('${k}')"><b>${G[k].length}</b><span>${t}</span>${tot(G[k]) ? `<small>${brl(tot(G[k]))}</small>` : ''}</button>`).join('');
+  const bloco = ([k, t, d]) => { const l = (G[k] || []).sort((a, b) => (a.dia || '').localeCompare(b.dia || '')); if (!l.length) return '';
+    return `<details class="atg-g" ${ab.has(k) ? 'open' : ''} ontoggle="atgTog('${k}',this.open)"><summary><b>${t}</b><span>${l.length}</span>${tot(l) ? `<em>${brl(tot(l))}</em>` : ''}<small>${d}</small></summary>
+      <div class="atg-l">${l.map(x => `<button class="fc-cor-v" onclick="${x.lanc ? `editarFin('${x.lanc}')` : `abrirVendaFin('${x.id}')`}"><span><b>${esc(x.cli)}</b><small>${esc([x.cor, x.cons, x.dia ? 'reserva ' + dataBR(x.dia) : ''].filter(Boolean).join(' · '))}</small><small class="atg-txt">${esc(x.txt)}</small></span><span class="fc-cor-vv">${x.valor ? brl(x.valor) : ''}</span><i>›</i></button>`).join('')}</div></details>`; };
+  return `<div class="hint" style="margin:6px 0 10px">Tudo o que falta para o financeiro ficar em dia, de todos os meses desde agosto. Resolva cada item (abra, ajuste e salve) e ele some daqui.</div>
+    <div class="atg-ks">${cards}</div>${AT_GRUPOS.map(bloco).join('')}`;
+}
+window.atgAbre = k => { const s = (window._atAb ||= new Set()); s.has(k) ? s.delete(k) : s.add(k); render(); };
+window.atgTog = (k, o) => { const s = (window._atAb ||= new Set()); o ? s.add(k) : s.delete(k); };
+// v497: PARCELAS EM ATRASO — entrada parcelada com a imobiliária (boleto); a Tenda recebe direto e fica de fora
+function htmlParcelasAtraso(){
+  const h = hojeISO(), em7 = somaDiasISO(h, 7), linhas = [];
+  vendasFin().filter(r => vendaAtivaFin(r)).map(vendaFin).forEach(v => { const f = v.f;
+    if (entradaNaConstrutora(v.r, f, v.cons) || !(Number(f.entradaValor) > 0) || !f.entradaPrimeira || f.entradaPaga) return;
+    const ps = parcelasEntrada({ total:f.entradaValor, n:f.entradaParcelas || 1, ato:f.entradaAto, primeira:f.entradaPrimeira }), pagas = Number(f.entradaPagas) || 0, abertas = ps.filter(p => p.i > pagas);
+    const venc = abertas.filter(p => p.data < h), hoje = abertas.filter(p => p.data >= h && p.data <= em7);
+    if (!venc.length && !hoje.length) return;
+    linhas.push({ id:v.r.id, cli:nomeBonito(v.r.cliente || 'Cliente'), cor:v.cor.map(c => primeiro(c.nome)).join(' + ') || nomeBonito(v.r.corretorTexto || ''), tel:f.telCli || v.r.telefone || '', forma:f.entradaForma || '', n:ps.length, pagas, venc, hoje, valV:venc.reduce((a, p) => a + p.valor, 0), dias:venc.length ? -diffDias(venc[0].data) : 0 }); });
+  const atr = linhas.filter(x => x.venc.length).sort((a, b) => b.dias - a.dias), prox = linhas.filter(x => !x.venc.length);
+  const totV = atr.reduce((a, x) => a + x.valV, 0);
+  const lin = x => `<button class="fc-cor-v" onclick="abrirVendaFin('${x.id}')"><span><b>${esc(x.cli)}</b><small>${esc([x.cor, x.tel, `${x.pagas} de ${x.n} pagas`].filter(Boolean).join(' · '))}</small><small class="atg-txt">${x.venc.length ? x.venc.map(p => `${p.ato ? 'Ato' : 'Parcela ' + p.i} ${brl2(p.valor)} venceu ${dataBR(p.data)}`).join(' · ') : x.hoje.map(p => `${p.ato ? 'Ato' : 'Parcela ' + p.i} ${brl2(p.valor)} vence ${dataBR(p.data)}`).join(' · ')}</small></span><span class="fc-cor-vv">${x.venc.length ? brl(x.valV) + `<small class="pg">${x.dias} dia${x.dias === 1 ? '' : 's'} de atraso</small>` : ''}</span><i>›</i></button>`;
+  return `<div class="hint" style="margin:6px 0 10px">Clientes que parcelaram a entrada com a imobiliária (boleto). As parcelas pagas são as marcadas em cada venda: abra a venda e marque o que o cliente já pagou.</div>
+    <div class="atg-ks"><div class="atg-k on"><b>${atr.length}</b><span>clientes com parcela atrasada</span><small>${brl(totV)}</small></div><div class="atg-k"><b>${prox.length}</b><span>vencem nos próximos 7 dias</span></div></div>
+    <div class="fc-h">Atrasadas <span>${atr.length}</span></div><div class="atg-l">${atr.map(lin).join('') || '<div class="fc-vazio">Nenhuma parcela atrasada ✓</div>'}</div>
+    ${prox.length ? `<div class="fc-h">Vencem nos próximos 7 dias <span>${prox.length}</span></div><div class="atg-l">${prox.map(lin).join('')}</div>` : ''}`;
 }
 // v286: marcar direto na lista que a comissão já foi paga (recebida da construtora e paga ao corretor). Não cria lançamento no caixa.
 window.fcAbreCor = k => { const s = (window._fcAb ||= new Set()); if (s.has(k)) s.delete(k); else s.add(k); window._fcCorAberto = true; render(); };
@@ -19348,7 +19408,9 @@ function renderReservasAdm(){
   if (view !== 'reservas' || (!opTudo() && !abaLiberada('reservas'))) return;
   if ($('btnResImp')) $('btnResImp').classList.toggle('hide', !opTudo());
   const t = norm(resFil.busca), dig = soDig(resFil.busca), eqF = resFil.equipe;
-  const [de, ate] = resFil.periodo === 'mes' ? faixa('mes') : resFil.periodo === 'passado' ? faixaMesRel(1) : ['0000-01-01', '9999-12-31'];
+  const [de, ate] = resFil.periodo === 'mes' ? faixa('mes') : resFil.periodo === 'passado' ? faixaMesRel(1) : /^m:\d{4}-\d{2}$/.test(resFil.periodo) ? faixaDoMes(resFil.periodo) : ['0000-01-01', '9999-12-31'];
+  /* v497: escolher qualquer mês (antes só este mês e o passado) */
+  if (document.activeElement?.id !== 'resPeriodo') preencherSel('resPeriodo', '<option value="todas">Qualquer data</option><option value="mes">Deste mês</option><option value="passado">Do mês passado</option>', resFil.periodo, 'm:');
   preencherSel('resEquipe', `<option value="">Todas as equipes</option>${listaEquipes().map(e => `<option value="${e.id}">${esc(eqNome(e.id))}</option>`).join('')}`, eqF);
   const base = reservasTodas.filter(r => !r.arquivado && (r.dia || '') >= de && (r.dia || '') <= ate).map(r => ({ ...r, cor:corretoresDaReserva(r.corretorTexto), et:etapaDe(r) }))
     .filter(r => !eqF || eqPrincipal(r.cor) === eqF)
