@@ -2870,6 +2870,10 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .bfx .relo .d div{width:38px;border-radius:9px;background:#161616;border-color:#2c2c2c}
 .bfx .in{padding:14px 18px 0}
 .bfx .meta,.bfx .cond,.bfx .tag,.bfx .mc,.bfx .duelo .eq{border-radius:14px}
+.res-mes{display:flex;align-items:baseline;gap:10px;padding:16px 4px 6px;border-bottom:2px solid var(--border,#e3e5e8);position:sticky;top:0;background:var(--card,#fff);z-index:1}.res-mes b{font-size:16px}.res-mes span{font-size:12px;color:var(--muted)}
+.bg-real{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}.bg-real button{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;text-align:left;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.bg-real i{font-style:normal;grid-row:span 2;font-weight:800}.bg-real span{font-size:12px;color:var(--muted)}.bg-real b{font-size:17px;font-variant-numeric:tabular-nums}
+.bg-prev{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px dashed var(--border);padding-top:10px}.bg-prev>span{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--text2)}.bg-prev small{display:block;font-size:11px;color:var(--muted)}.bg-prev b{font-size:14px;font-variant-numeric:tabular-nums}.bg-conf{color:var(--warn,#b26a00)}
+.res-li-ed{cursor:pointer;border-radius:10px;transition:background .12s}.res-li-ed:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 </style>
 <style id="cp158">
 /* v168: Meus corretores por período */
@@ -6352,6 +6356,7 @@ window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'vendas' && !souGerente() && !['corretor','coordenador','anjo'].includes(perfil?.papel) && !abaLiberada('vendas')) v = 'hoje';
   if (v === 'financeiro' && !souGerente()) v = 'hoje';
   if (v === 'reservas' && !opTudo() && !abaLiberada('reservas')) v = 'hoje';
+  if (v === 'reservas' && view !== 'reservas') { try { resFil.periodo = 'mes'; } catch(e) {} } /* v498: Reservas abre sempre no mês atual */
   if (v === 'whatsapp' && !podeZap() && !abaLiberada('whatsapp')) v = 'hoje';
   if (v === 'apresentacao' && !souGerente()) v = 'hoje';
   if (v === 'assistente' && !podeIA()) v = 'hoje';
@@ -8757,7 +8762,9 @@ const APP_VERSAO = 498;
         document.body.appendChild(b);
         // v136: atualiza sozinho (para todos ficarem na mesma versão e verem os mesmos números), se ninguém estiver digitando ou com janela aberta
         const tenta = () => { const ocupado = document.querySelector('.modal.open') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName); if (ocupado) { setTimeout(tenta, 20000); return; } b.onclick(); };
-        setTimeout(tenta, 5000); } } catch(e) {}
+        /* v498: só atualiza sozinho 1 vez a cada 10 min (evita loop se o sw.js subir antes do index.html) */
+        let ult = 0; try { ult = Number(sessionStorage.getItem('fradeAutoAtu')) || 0; } catch(e) {}
+        if (Date.now() - ult > 10 * 60 * 1000) { try { sessionStorage.setItem('fradeAutoAtu', String(Date.now())); } catch(e) {} setTimeout(tenta, 5000); } } } catch(e) {}
   };
   window._conferirVersao = () => { document.querySelectorAll('.nova-versao').forEach(x => x.remove()); avisado = false; conferir(); };
   setTimeout(conferir, 8000); setInterval(conferir, 10 * 60 * 1000);
@@ -16898,9 +16905,11 @@ function htmlFinGeral(l){
   const m = finMes, h = hojeISO(), p = previsaoMes(m), mN = nomeMes(m).split(' de ')[0].toLowerCase();
   const ent = p.entrou + p.vaiEntrar, sai = p.pago + p.aPagar;
   // 1. saldo
-  const saldo = `<div class="bg-card bg-saldo ${p.saldo >= 0 ? '' : 'neg'}"><span class="bg-rot">Saldo previsto de ${mN}</span><b class="bg-big">${brl2(p.saldo)}</b>
-    <div class="bg-chips"><span class="bg-chip up"><i>↗</i>${brl(ent)}<small>entra</small></span><span class="bg-chip down"><i>↘</i>${brl(sai)}<small>sai</small></span></div>
-    <small class="bg-nota">${brl(p.entrou)} já entrou · ${brl(p.pago)} já pago</small>${(() => { const im = impostoDoMes(finMes); return im.valor ? `<small class="bg-nota bg-imp">🧾 Reserve ${brl2(im.valor)} para o imposto das notas${im.recolhido ? ' · ✓ recolhido' : ''}</small>` : ''; })()}</div>`;
+  /* v498: conta da imobiliária em primeiro (o que já entrou e saiu de verdade); a previsão vem embaixo */
+  const real = p.entrou - p.pago;
+  const saldo = `<div class="bg-card bg-saldo ${real >= 0 ? '' : 'neg'}"><span class="bg-rot">Conta da imobiliária em ${mN}</span><b class="bg-big">${brl2(real)}</b><small class="bg-nota">entrou menos o que já saiu</small>
+    <div class="bg-real"><button onclick="finTipo='entrada';window._finVerLanc=true;render()"><i>↗</i><span>Entrou</span><b class="fin-pos">${brl2(p.entrou)}</b></button><button onclick="finTipo='saida';window._finVerLanc=true;render()"><i>↘</i><span>Saiu</span><b class="fin-neg">${brl2(p.pago)}</b></button></div>
+    <div class="bg-prev"><span>Até o fim do mês</span><div><small>ainda entra</small><b class="fin-pos">${brl(p.vaiEntrar)}</b></div><div><small>ainda sai</small><b class="fin-neg">${brl(p.aPagar)}</b></div><div><small>saldo previsto</small><b class="${p.saldo >= 0 ? 'fin-pos' : 'fin-neg'}">${brl(p.saldo)}</b></div></div>${(() => { const im = impostoDoMes(finMes); return im.valor ? `<small class="bg-nota bg-imp">🧾 Reserve ${brl2(im.valor)} para o imposto das notas${im.recolhido ? ' · ✓ recolhido' : ''}</small>` : ''; })()}</div>`;
   // 2. gráfico 6 meses
   const ms = mesesAte(m, 6), dados = ms.map(x => { const q = previsaoMes(x); return { m:x, e:q.entrou + q.vaiEntrar, s:q.pago + q.aPagar }; });
   const W = 520, H = 170, pad = 14, mx = Math.max(1, ...dados.flatMap(d => [d.e, d.s]));
@@ -16927,10 +16936,11 @@ function htmlFinGeral(l){
     <div class="bg-sec"><b>A pagar</b>${aPag.length ? aPag.map(x => item('🧾', x.data && x.data < h ? 'atr' : 'down', brl2(x.valor), esc(x.descricao || x.categoria), (x.data ? (x.data < h ? 'venceu ' : 'vence ') + dataBR(x.data).slice(0,5) : ''), `editarFin('${x.id}')`)).join('') : '<div class="bg-vazio">Tudo pago. 🎉</div>'}
       ${saidas.filter(x => !x.pago).length > 5 ? `<button class="link bg-mais" onclick="finAba='lanc';finTipo='aberto';render()">ver todas as ${saidas.filter(x => !x.pago).length} contas em aberto</button>` : ''}</div></div>`;
   // 4. comissões por etapa
-  const vs = vendasFin().filter(r => vendaAtivaFin(r)).map(vendaFin), and = vs.filter(v => v.aReceber > 0);
+  const vsT = vendasFin().filter(r => vendaAtivaFin(r)).map(vendaFin), vs = vsT.filter(v => !planPend(v.r.id)), and = vs.filter(v => v.aReceber > 0);
+  const conf = vsT.filter(v => planPend(v.r.id) && v.aReceber > 0), confV = conf.reduce((a,v) => a + v.aReceber, 0); /* v498: o que veio da planilha só conta depois de conferido */
   const porEt = ETAPAS_FIN.map(([k, n], i) => [n, vs.filter(v => v.etapa === i).length]), mxE = Math.max(1, ...porEt.map(x => x[1]));
   const com = `<button class="bg-card bg-com" onclick="finAba='comissoes';render()"><div class="bg-h"><b>Comissões</b><span class="bg-ver">abrir funil ›</span></div>
-    <b class="bg-mid">${brl(and.reduce((a,v) => a + v.aReceber, 0))}</b><small class="bg-nota">a receber de ${and.length} venda${and.length === 1 ? '' : 's'}</small>
+    <b class="bg-mid">${brl(and.reduce((a,v) => a + v.aReceber, 0))}</b><small class="bg-nota">a receber de ${and.length} venda${and.length === 1 ? '' : 's'}</small>${conf.length ? `<small class="bg-nota bg-conf">+ ${brl(confV)} de ${conf.length} venda${conf.length === 1 ? '' : 's'} da planilha ainda a conferir</small>` : ''}
     <div class="bg-etapas">${porEt.map(([n, q]) => `<div><span>${n}</span><i><em style="width:${q / mxE * 100}%"></em></i><b>${q}</b></div>`).join('')}</div></button>`;
   // 5. rosca: para onde vai
   const g = new Map(); saidas.forEach(x => g.set(x.categoria || 'Outros', (g.get(x.categoria || 'Outros') || 0) + (Number(x.valor) || 0)));
@@ -17102,8 +17112,9 @@ function vendaFin(r){
   const prevA = f.prevAdiant || (assT ? somaDiasISO(assT, prazo || rg.diasAdiant) : somaDiasISO(r.dia, rg.diasAdiant)), prevR = f.prevRestante || (assEm ? somaDiasISO(assEm, prazo || rg.diasRestante) : '');
   const valCorA = tipo === 'adiantamento' && totRec > 0 ? Math.round(valCor * adiant / totRec * 100) / 100 : 0, regCaixa = f.registroCaixaEm || r.registroCaixaEm || '';
   /* v498: se a venda já andou (assinou, nota, recebimento ou corretor pago), o sinal conta como confirmado */
+  const assinouImpl = f.processo === 'Assinou' || String(r.etapa || '').toUpperCase() === 'ASSINOU' || !!(f.faturada || f.recAdiant || f.recRestante || f.corPago); /* v498: assinou na planilha/reserva conta como identificado e assinado */
   const sinalImpl = !f.sinalPago && !!(f.identificada || assEm || assT || f.faturada || f.recAdiant || f.recRestante || f.corPago || f.processo === 'Assinou' || ['ASSINOU','REGISTRO','ENTREGUE'].includes(String(r.etapa || '').toUpperCase()));
-  const ok = { reserva:!!f.sinalPago || sinalImpl, entrada:f.geraEntrada === 'nao' || !!f.entradaPaga || entradaNaConstrutora(r, f, cons), identificacao:!!f.identificada, assinatura:!!assEm, faturada:!!f.faturada,
+  const ok = { reserva:!!f.sinalPago || sinalImpl, entrada:f.geraEntrada === 'nao' || !!f.entradaPaga || entradaNaConstrutora(r, f, cons), identificacao:!!f.identificada || assinouImpl, assinatura:!!assEm || assinouImpl, faturada:!!f.faturada,
     recebida: tipo === 'adiantamento' ? !!(f.recAdiant && f.recRestante) : !!f.recRestante, paga:!!f.corPago };
   const etapa = ETAPAS_FIN.findIndex(([k]) => !ok[k]);
   const aReceber = (tipo === 'adiantamento' && !f.recAdiant ? adiant : 0) + (!f.recRestante ? rest : 0);
@@ -17155,7 +17166,7 @@ async function gerarFixasDoMes(m){
 }
 function htmlGolpe(m, mm){
   const p = previsaoMes(m), cor = p.saldo >= 0 ? 'var(--ok)' : 'var(--danger)';
-  const andamento = vendasFin().filter(r => vendaAtivaFin(r)).map(vendaFin).filter(v => v.aReceber > 0), totAnd = andamento.reduce((a,v) => a + v.aReceber, 0);
+  const andamento = vendasFin().filter(r => vendaAtivaFin(r) && !planPend(r.id)).map(vendaFin).filter(v => v.aReceber > 0), totAnd = andamento.reduce((a,v) => a + v.aReceber, 0);
   const ass = andamento.filter(v => !v.ok.assinatura), somaAss = ass.reduce((a,v) => a + v.rest, 0);
   const aviso = p.saldo < 0 && ass.length ? `<div class="fin-dica">💡 ${ass.length} venda${ass.length > 1 ? 's' : ''} esperando assinatura somam ${brl(somaAss)} em comissão. Assinar logo faz o dinheiro entrar.</div>` : '';
   return `<div class="fin-resumo">
@@ -17167,7 +17178,7 @@ function htmlGolpe(m, mm){
 // resumo do financeiro no Painel executivo (gerência e CEO)
 function htmlFinPainel(m){
   const p = previsaoMes(m), hoje = hojeISO();
-  const andamento = vendasFin().filter(r => vendaAtivaFin(r)).map(vendaFin).filter(v => v.aReceber > 0), totAnd = andamento.reduce((a,v) => a + v.aReceber, 0);
+  const andamento = vendasFin().filter(r => vendaAtivaFin(r) && !planPend(r.id)).map(vendaFin).filter(v => v.aReceber > 0), totAnd = andamento.reduce((a,v) => a + v.aReceber, 0);
   if (!finLanc.length && !andamento.length) return '';
   const lM = finDoMes(m), venc = lM.filter(x => x.tipo === 'saida' && !x.pago && x.data && x.data < hoje);
   const prox = [];
@@ -19406,7 +19417,7 @@ const etapaDe = r => r.etapa || (r.caiu ? 'CAIU RESERVA' : '');
 const etapaCor = e => ETAPAS_RES.find(x => x[0] === e) || ['', 'var(--soft,#eef0f5)', 'var(--muted)'];
 const pillEtapa = (e, extra = '') => { const [, bg, fg] = etapaCor(e); return `<span class="et-pill" style="background:${bg};color:${fg}" ${extra}>${esc(e || 'SEM ETAPA')}</span>`; };
 window.pillEtapa = pillEtapa;
-const resFil = { busca:'', periodo:'todas', equipe:'', etapa:'' };
+const resFil = { busca:'', periodo:'mes', equipe:'', etapa:'' }; /* v498: abre sempre no mês atual */
 window.resSet = (k, v) => { resFil[k] = v; if (k === 'busca') { clearTimeout(window._resT); window._resT = setTimeout(renderReservasAdm, 250); } else renderReservasAdm(); };
 const diasDesde = ms => ms ? Math.max(0, Math.floor((Date.now() - ms) / 864e5)) : null;
 function renderReservasAdm(){
@@ -19429,8 +19440,15 @@ function renderReservasAdm(){
     .sort((a, b) => (a.etapaEm || a.criadoEm || 0) - (b.etapaEm || b.criadoEm || 0));
   $('resSub').textContent = `${ativas.length} reserva${ativas.length === 1 ? '' : 's'} em andamento${base.length - ativas.length ? ` · ${base.length - ativas.length} caíram` : ''}. As paradas há mais tempo aparecem primeiro.`;
   const g = opTudo() && !souCeo();
+  /* v498: agrupa por mês da reserva (mais novo primeiro) */
+  const MESES_RES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  l.sort((a, b) => (b.dia || '').slice(0, 7).localeCompare((a.dia || '').slice(0, 7)) || ((a.etapaEm || a.criadoEm || 0) - (b.etapaEm || b.criadoEm || 0)));
+  const qMes = {}; l.forEach(r => { const m = (r.dia || '').slice(0, 7); qMes[m] = (qMes[m] || 0) + 1; });
+  let _mAnt = null; const cabMes = r => { const m = (r.dia || '').slice(0, 7); if (m === _mAnt) return ''; _mAnt = m;
+    const nm = /^\d{4}-\d{2}$/.test(m) ? MESES_RES[Number(m.slice(5)) - 1] + ' de ' + m.slice(0, 4) : 'Sem data';
+    return `<div class="res-mes"><b>${nm}</b><span>${qMes[m]} reserva${qMes[m] === 1 ? '' : 's'}</span></div>`; };
   $('resLista').innerHTML = l.length ? `<div class="res-tab">${l.map(r => { const dd = diasDesde(r.etapaEm || r.criadoEm), parado = dd !== null && dd >= 15 && r.et !== 'ASSINOU' && r.et !== 'CAIU RESERVA';
-    return `<div class="res-li">
+    return `${cabMes(r)}<div class="res-li res-li-ed" onclick="if(!event.target.closest('.res-et'))editarReserva('${r.id}')" title="Toque para editar a reserva">
       <div class="res-cli"><b>${esc(nomeBonito(r.cliente) || 'Sem nome')}</b><small>${esc(r.cor.map(c => nomeCurto(c.nome)).join(' / ') || r.corretorTexto || '—')}${r.empreendimento ? ' · ' + esc(r.empreendimento) : ''}${r.construtora ? ' · ' + esc(r.construtora) : ''}${(() => { const sd = sdrDaReserva(r); return sd ? ` · <span class="res-sdr">Venda SDR: ${esc(nomeCurto(sd.nome))}</span>` : ''; })()}</small></div>
       <div class="res-dt"><small>Reserva</small><b>${r.dia ? dataBR(r.dia).slice(0, 5) : '--'}</b></div>
       <div class="res-val"><small>Valor</small><b>${r.valor ? brl(r.valor) : '—'}</b><span class="res-dtm">reserva ${r.dia ? dataBR(r.dia).slice(0, 5) : '--'}</span></div>
