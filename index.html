@@ -3581,6 +3581,178 @@ body:has(#app:not(.hide)) .btn-primary:disabled{background:#E4E7EB!important;col
   body:has(#app:not(.hide)) .page-head{margin-bottom:16px}
 }
 </style>
+<style>
+/* v501: dezembro (meta, agenda, bolsão de visitas, loja, competição SDR, Equipe Frade) */
+.mz{position:relative;margin:0 0 14px;border-radius:18px;background:#022C45;color:#fff;padding:14px 16px 12px;overflow:hidden;cursor:pointer}
+.mz::after{content:"";position:absolute;right:-60px;top:-80px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.38),transparent 70%);pointer-events:none}
+.mz-l1{display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:1}
+.mz-t{font-size:11.5px;font-weight:700;color:#9fb7cc;line-height:1.25}.mz-t b{display:block;color:#fff;font-size:14px;font-weight:800}
+.mz-n{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.mz-n small{font-size:14px;color:#7f9bb3;font-weight:700}
+.mz-bar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.13);margin-top:12px;z-index:1}
+.mz-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#ff9a4d,#E65100);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.mz-bar s{position:absolute;top:-4px;width:2px;height:16px;background:rgba(255,255,255,.75);border-radius:2px}
+.mz-bar s.ok{background:#34d399}
+.mz-l3{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;color:#9fb7cc;font-weight:600;position:relative;z-index:1}
+.mz-l3 b{color:#fff}
+html.natal .mz{overflow:visible}
+html.natal .mz::before{content:"";position:absolute;left:-10px;top:-16px;width:42px;height:36px;transform:rotate(-16deg);background:var(--nt-gorro-b,none) no-repeat center/contain;pointer-events:none;z-index:2}
+.agd{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:14px;width:100%;text-align:left;cursor:pointer}
+.agd-d{width:40px;text-align:center;line-height:1;flex:none;border-right:1px solid var(--border);padding-right:10px}
+.agd-d b{font-size:17px;font-weight:800;display:block;color:var(--text)}.agd-d span{font-size:9.5px;font-weight:800;color:#E65100;letter-spacing:.06em}
+.agd-t{min-width:0;flex:1}.agd-t b{font-size:13.5px;font-weight:700;display:block;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agd-t small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.agd-a{font-size:12px;font-weight:700;color:#E65100;flex:none}
+.agd-lst{display:flex;flex-direction:column;gap:8px}
+.agd-it{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.agd-it.pas{opacity:.5}
+.agd-it .agd-t b{white-space:normal}
+.agd-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:18px;padding:4px 8px;cursor:pointer}
+.agd-form{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:12px}
+.agd-form input:last-of-type{grid-column:1/-1}
+/* botões acima do + */
+.dzf{display:none}
+@media (max-width:900px){
+  html[data-view="hoje"] body:has(#app:not(.hide)) .dzf.on{display:flex}
+  .dzf{position:fixed;right:18px;align-items:center;gap:10px;z-index:9;border:0;background:none;padding:0;cursor:pointer}
+  .dzf span{background:var(--card);color:var(--text);font-size:12px;font-weight:700;border-radius:10px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,.14)}
+  .dzf b{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;position:relative;color:#fff;box-shadow:0 10px 22px rgba(2,44,69,.25)}
+  .dzf b svg{width:22px;height:22px}
+  .dzf b i{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;color:#0f172a;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .dzf b i svg{width:12px;height:12px}
+  #dzfLoja{bottom:calc(146px + env(safe-area-inset-bottom))}#dzfLoja b{background:#022C45}
+  #dzfSdr{bottom:calc(212px + env(safe-area-inset-bottom))}#dzfSdr b{background:#5b21b6}
+  html.fab-aberto .dzf{display:none!important}
+}
+/* cápsula: metade das visitas (no lugar da Black Friday) */
+#mbBV{display:none}
+.mobilebar.bf-duo #mbBV:not(.hide){display:flex}
+.mb-bv-c{display:grid;place-items:center;width:58px;height:54px;margin-top:-26px;background:linear-gradient(160deg,#ff7a1a,#E65100);border-radius:28px;position:relative;box-shadow:0 8px 20px rgba(230,81,0,.35),0 0 0 4px var(--card)}
+.mb-bv-c b{font:800 11px/1 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;letter-spacing:.04em}
+.mb-bv-c em{position:absolute;top:5px;right:7px;min-width:18px;height:18px;border-radius:99px;background:#fff;color:#E65100;font:800 10.5px/18px 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.mb-bv-c em:empty{display:none}
+.mobilebar.bf-duo #mbBV{left:78px;padding-right:4px!important}
+.mobilebar.bf-duo #mbBV .mb-bv-c{position:absolute!important;top:4px;left:0;width:74px!important;height:54px!important;margin:0!important;box-shadow:none!important;border-radius:0 27px 27px 0!important}
+.mobilebar.bf-duo #mbBV .mb-bv-c::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(255,255,255,.3)}
+.mobilebar.bf-duo #mbBV:active .mb-bv-c{filter:brightness(.88)}
+#mbBV{color:#E65100!important;font-weight:800!important;white-space:nowrap}
+#mbBV.novo .mb-bv-c{animation:bvPulso 1.6s ease-in-out infinite}
+@keyframes bvPulso{0%,100%{filter:none}50%{filter:brightness(1.15)}}
+/* bolsão de visitas */
+.zv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.zv-in{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:5px 11px;color:#047857;background:#ecfdf5}
+.zv-in i{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.zv-in.fora{color:#b45309;background:#fff7ed}.zv-in.fora i{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.zv-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.zv-kp div{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.zv-kp b{font-size:21px;font-weight:800;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums}.zv-kp span{font-size:11.5px;color:var(--muted);font-weight:600}
+.zv-seg{display:flex;background:color-mix(in srgb,var(--border) 70%,transparent);border-radius:12px;padding:3px;margin:14px 0 4px}
+.zv-seg button{flex:1;border:0;background:none;font-size:13px;font-weight:700;padding:8px;border-radius:10px;color:var(--muted);cursor:pointer}
+.zv-seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.zv-dl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.08em;margin:14px 2px 0}
+.zv-c{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:8px}
+.zv-h{width:54px;flex:none;text-align:center;line-height:1}
+.zv-h b{font-size:17px;font-weight:800;letter-spacing:-.02em;display:block;font-variant-numeric:tabular-nums}.zv-h span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.zv-sep{width:1px;align-self:stretch;background:var(--border)}
+.zv-i{min-width:0;flex:1}.zv-i b{font-weight:800;font-size:14px;display:block}.zv-i small{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:500}
+.zv-pg{margin-left:auto;border:0;border-radius:11px;background:#022C45;color:#fff;font-weight:700;font-size:12.5px;padding:9px 14px;flex:none;cursor:pointer}
+[data-theme="dark"] .zv-pg{background:#E65100}
+.zv-pg:disabled{opacity:.6}
+.zv-c.trava{background:color-mix(in srgb,var(--card) 60%,var(--bg))}.zv-c.trava .zv-h b,.zv-c.trava .zv-i b{color:var(--muted)}
+.zv-w{margin-left:auto;font-size:11px;font-weight:700;color:#b45309;text-align:right;line-height:1.3;flex:none;max-width:110px}
+.zv-vz{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px;line-height:1.5}
+.zv-vz b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.zv-fd{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:0 12px;margin-top:10px}
+.zv-f{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.zv-f:last-child{border:0}
+.zv-av{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,#022C45 10%,var(--card));color:#0a3d5e;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+[data-theme="dark"] .zv-av{color:#9fc4e0}
+.zv-f.eu .zv-av{background:#E65100;color:#fff}
+.zv-f p{font-size:13px;line-height:1.35;color:var(--text2);min-width:0;flex:1}.zv-f p b{font-weight:800;color:var(--text)}.zv-f p small{display:block;font-size:11.5px;color:var(--muted)}
+.zv-f em{font-style:normal;font-size:12.5px;font-weight:800;flex:none}
+.zv-f button{border:0;background:none;color:#E65100;font-weight:700;font-size:12px;cursor:pointer;padding:4px}
+.zv-ok{display:inline-flex;align-items:center;gap:5px;color:#059669;font-weight:800;font-size:12.5px}
+.zv-rows{margin-top:12px;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.zv-rows div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;font-size:13.5px;border-bottom:1px solid var(--border)}
+.zv-rows div:last-child{border:0}
+.zv-rows span{color:var(--muted);font-weight:600}.zv-rows b{font-weight:700;text-align:right}
+.zv-obs{background:color-mix(in srgb,var(--border) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--text2);margin-top:10px;line-height:1.45}
+.zv-obs b{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.zv-aviso{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;margin-top:12px;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
+[data-theme="dark"] .zv-aviso{background:#2a1a0e;color:#fdba74;border-color:#5a3412}
+.zv-sdr{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.4}
+[data-theme="dark"] .zv-sdr{background:#2a1a0e;color:#fdba74;border-color:#5a3412}
+/* celebração da reserva */
+#mzCel{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#022C45;opacity:0;pointer-events:none;transition:opacity .35s;overflow:hidden}
+#mzCel.on{opacity:1;pointer-events:auto}
+#mzCel::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.45),transparent 65%)}
+.mzc{text-align:center;color:#fff;position:relative;padding:0 24px}
+.mzc-k{font-size:12px;font-weight:800;letter-spacing:.22em;color:#ffb27a}
+.mzc-r{width:210px;height:210px;margin:18px auto 0;position:relative}
+.mzc-r svg{width:210px;height:210px;transform:rotate(-90deg)}
+.mzc-r circle{fill:none;stroke-width:12}
+.mzc-r .bg{stroke:rgba(255,255,255,.1)}
+.mzc-r .fg{stroke:#ff8a3d;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.mzc-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mzc-c b{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}.mzc-c span{font-size:14px;color:#9fb7cc;font-weight:700}
+.mzc-w{font-size:21px;font-weight:800;margin-top:18px}
+.mzc-s{font-size:13px;color:#9fb7cc;font-weight:600;margin-top:2px}
+.mzc-f{display:inline-block;margin-top:16px;background:rgba(255,255,255,.1);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700}
+.mzc-f b{color:#ffb27a}
+.mzc-x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.mzc-n{position:absolute;top:-20px;color:#fff;opacity:.9;animation:mzNeve linear forwards;pointer-events:none}
+@keyframes mzNeve{to{transform:translateY(110vh) rotate(260deg)}}
+/* loja */
+.lj-h{border-radius:20px;padding:18px;background:#022C45;color:#fff;position:relative;overflow:hidden}
+.lj-h::after{content:"";position:absolute;right:-70px;bottom:-90px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.42),transparent 70%)}
+.lj-h small{font-size:12px;font-weight:700;color:#9fb7cc}
+.lj-h p{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:4px;font-variant-numeric:tabular-nums}.lj-h p span{font-size:14px;color:#9fb7cc;font-weight:700}
+.lj-pr{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:14px}
+.lj-pr .mz-bar{flex:1;margin:0}
+.lj-pr span{font-size:12px;font-weight:700;color:#cfe0f2;white-space:nowrap}
+.lj-g{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px;min-height:260px}
+.lj-p{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column}
+.lj-im{height:104px;display:grid;place-items:center;background:color-mix(in srgb,#022C45 7%,var(--card));color:#0a3d5e;overflow:hidden}
+.lj-im img{width:100%;height:100%;object-fit:cover;display:block}
+.lj-im svg{width:34px;height:34px;opacity:.7}
+.lj-in{padding:9px 11px 11px;display:flex;flex-direction:column;gap:6px;flex:1}
+.lj-in b{font-size:13px;font-weight:700;line-height:1.25}
+.lj-pt{display:flex;align-items:baseline;gap:3px;margin-top:auto}.lj-pt strong{font-size:16px;font-weight:800}.lj-pt span{font-size:11px;color:var(--muted);font-weight:700}
+.lj-pt em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted)}
+.lj-ed{border:0;background:none;color:#E65100;font-weight:700;font-size:12px;padding:0;text-align:left;cursor:pointer}
+.lj-lk{position:absolute;inset:-4px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 30%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 45%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:16px;z-index:2}
+.lj-lk i{width:64px;height:64px;border-radius:20px;background:#022C45;color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px rgba(2,44,69,.35)}
+.lj-lk i svg{width:28px;height:28px}
+.lj-lk b{font-size:19px;font-weight:800;margin-top:12px;letter-spacing:-.02em}
+.lj-lk span{font-size:13px;color:var(--text2);margin-top:4px;padding:0 30px;line-height:1.45;max-width:340px}
+.lj-gest{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lj-foto{height:140px;border-radius:14px;border:2px dashed var(--border);display:grid;place-items:center;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;background:color-mix(in srgb,var(--border) 25%,transparent)}
+.lj-foto img{width:100%;height:100%;object-fit:cover}
+/* competição SDR */
+.sc-h{border-radius:18px;padding:16px;background:#2e1065;color:#fff;position:relative;overflow:hidden}
+.sc-h::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.55),transparent 70%)}
+.sc-h small{font-size:12px;font-weight:700;color:#c4b5fd}.sc-h b{font-size:21px;font-weight:800;display:block;margin-top:3px}
+.sc-h p{font-size:13px;color:#ddd6fe;margin-top:4px;position:relative;z-index:1}
+.sc-l{position:relative;margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 12px;min-height:240px}
+.sc-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.sc-r:last-child{border:0}
+.sc-r .p{width:24px;font-weight:800;color:var(--muted)}.sc-r .zv-av{background:#ede9fe;color:#5b21b6}
+.sc-r p{flex:1;min-width:0;font-weight:700;font-size:14px}.sc-r p small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.sc-r strong{font-weight:800;font-size:16px}
+.sc-l .lj-lk i{background:#5b21b6}
+/* Equipe Frade (ranking de dezembro) */
+.team-card.eq-frade{grid-column:1/-1}
+html.eq-unica #rEquipe{display:none!important}
+html.eq-unica #rankLista .eq{display:none!important}
+.mobilebar.bf-duo .mb-duo>button.hide{display:none!important}
+.mobilebar:not(.bf-duo) #mbBV:not(.hide){display:flex}
+.zv-kp span{text-transform:none!important}
+/* rótulos claros embaixo da cápsula: "Bolsão leads" | "Bolsão visitas" (não confundir com a aba Visitas) */
+#mbBV{font-size:0!important}
+#mbBV::after{content:'Bolsão visitas';font-size:10.5px;font-weight:800;color:#E65100;white-space:nowrap;letter-spacing:-.01em}
+.mobilebar.bv-duo #mbBolsao{font-size:0!important}
+.mobilebar.bv-duo #mbBolsao::after{content:'Bolsão leads';font-size:10.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.mobilebar.bf-duo #mbBV::after,.mobilebar.bv-duo #mbBolsao::after{display:block;text-align:center}
+.mzc-c span,.mzc-s,.mzc-k{text-transform:none!important}
+</style>
 </head>
 <body>
 <!-- v148: abertura ao iniciar o app — as peças da logo da Frade chegam e se encaixam (em vetor, nítida em qualquer tela);
@@ -4062,7 +4234,9 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="content">
       <!-- HOJE -->
       <section class="view" id="v-hoje">
+        <div id="metaTopo"></div><!-- v501: meta do mês -->
         <div class="page-head"><div><h1 id="saudacao"></h1><div class="sub" id="hojeData"></div></div><button class="btn btn-ghost gest hide" id="btAvisoHoje" onclick="novoAviso()">Publicar aviso</button></div>
+        <div id="agendaHoje"></div>
         <div id="dzHojeFaixa"></div>
         <div id="bfHojeFaixa"></div>
         <details class="avx hide" id="avxBox"><summary class="avx-s"><span class="avx-n" id="avxN">0</span><span class="avx-t"><b id="avxTit">Avisos</b><small id="avxSub"></small></span><span class="avx-seta" aria-hidden="true">›</span></summary>
@@ -4362,6 +4536,9 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       </section>
 
       <section class="view" id="v-salao"><div id="salaoCorpo"></div></section>
+      <section class="view" id="v-bvisitas"><div id="bvCorpo"></div></section>
+      <section class="view" id="v-loja"><div id="ljCorpo"></div></section>
+      <section class="view" id="v-sdrcomp"><div id="scCorpo"></div></section>
       <section class="view" id="v-blackfriday">
         <div id="bfCorpo"></div>
       </section>
@@ -4839,6 +5016,8 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
 <div class="fab-fundo" onclick="fabFechar()"></div>
 <div class="fab-menu" id="fabMenu"><button class="fm-lig" id="fmLig" onclick="fabFechar();abrirDiscador()"><span>Ligar</span><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i></button><button class="fm-zap" id="fmZap" onclick="fabFechar();setView('whatsapp')"><span>WhatsApp</span><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><b id="fmZapN"></b></i></button><button class="fm-cart" id="fmCart" onclick="fabFechar();abrirCarteira()"><span>Carteira</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3" fill="currentColor"/></svg><b id="fmCartN"></b></i></button><button class="fm-bz" id="fmBz" onclick="fabFechar();setView('calendario')"><span>Agenda</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b id="fmBzN"></b></i></button><button class="fm-ind" id="fmInd" onclick="fabFechar();abrirIndicacao()"><span>Indicação</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></i></button><button class="fm-sim" id="fmSim" onclick="fabFechar();setView('simulador')"><span>Simular</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg></i></button><button class="fm-ia hide" id="fmIa" onclick="fabFechar();iaAlternar()"><span>Assistente</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></i></button><button class="fm-add" onclick="fabFechar();abrirMais()"><span>Adicionar</span><i>+</i></button></div>
 <button class="fab hide" id="fab" onclick="fabClique()" title="Adicionar" data-ic="plus"></button>
+<button class="dzf" id="dzfSdr" onclick="setView('sdrcomp')"><span>Competição SDR</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><i id="dzfSdrK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i></b></button>
+<button class="dzf" id="dzfLoja" onclick="setView('loja')"><span>Loja Frade</span><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><i id="dzfLojaK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i></b></button>
 <button class="zap-fab hide" id="zapFab" onclick="setView('whatsapp')" title="WhatsApp" aria-label="Abrir o WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.5.5 0 0 0 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span class="zap-fab-n hide" id="zapFabN">0</span></button>
 <button class="disc-fab hide" id="discFab" onclick="abrirDiscador()" title="Ligar" aria-label="Abrir o discador"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>
 <nav class="mobilebar hide" id="mobilebar">
@@ -4852,7 +5031,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
   <button data-view="financeiro" class="so-ceo" onclick="setView('financeiro')"><i data-ic="dinheiro"></i>Financeiro</button>
   <button data-view="calendario" id="mbAgenda" class="hide" style="display:none" onclick="setView('calendario')"><i data-ic="tbAg"></i>Agenda</button>
   <div class="mb-duo" id="mbDuo"><button data-view="bolsao" id="mbBolsao" class="mb-bz" onclick="setView('bolsao')"><span class="mb-bz-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 12.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><b id="mbBzN"></b></span>Bolsão</button>
-  <button data-view="blackfriday" id="mbBF" class="mb-bf hide" onclick="setView('blackfriday')"><span class="mb-bf-c"><b>BLACK<br>FRIDAY</b></span>Black Friday</button></div>
+  <button data-view="blackfriday" id="mbBF" class="mb-bf hide" onclick="setView('blackfriday')"><span class="mb-bf-c"><b>BLACK<br>FRIDAY</b></span>Black Friday</button><button data-view="bvisitas" id="mbBV" class="mb-bv hide" onclick="setView('bvisitas')"><span class="mb-bv-c"><b>VISITAS</b><em id="mbBvN"></em></span>Visitas</button></div>
   <button data-view="ranking" class="nao-sdr" onclick="setView('ranking')"><i data-ic="tbRank"></i>Ranking</button>
   <button data-view="resumo" class="so-sdr hide" onclick="setView('resumo')"><i data-ic="list"></i>Resumo</button>
   <button data-view="empreendimentos" id="mbImoveis" onclick="setView('empreendimentos')"><i data-ic="predio"></i>Imóveis</button>
@@ -6346,7 +6525,7 @@ function toast(texto, acao, fn, chave){
 
 // ================= Navegação =================
 const VIEW_SALVA = (() => { try { return sessionStorage.getItem('fradeView') || ''; } catch(e) { return ''; } })();
-const TITULOS = {salao:'Desafio relâmpago', blackfriday:'Black Friday', anjos:'Anjos', sdrs:'SDR', reservas:'Reservas', acomp:'Meus corretores', marketing:'Marketing', simulador:'Simulador Caixa', tvrank:'Rankings na TV', funil:'Funil de ligações', bolsao:'Bolsão', analises:'Correspondente', aulas:'Aulas', recepcao:'Recepção', sorteio:'Sorteio', comissoes:'Minhas comissões', financeiro:'Financeiro', whatsapp:'WhatsApp', ranking:'Ranking', empreendimentos:'Imóveis', apresentacao:'Apresentação', assistente:'Assistente', vendas:'Vendas', resumo:'Resumo do dia', desempenho:'Desempenho', painel:'Painel executivo', avaliacoes:'Avaliações', hoje:'Hoje', tarefas:'Tarefas', calendario:'Calendário', relatorios:'Relatórios', config:'Configurações', visitas:'Visitas', corretores:'Corretores', cartas:'Cartas aprovadas'};
+const TITULOS = {bvisitas:'Bolsão de visitas', loja:'Loja Frade', sdrcomp:'Competição SDR', salao:'Desafio relâmpago', blackfriday:'Black Friday', anjos:'Anjos', sdrs:'SDR', reservas:'Reservas', acomp:'Meus corretores', marketing:'Marketing', simulador:'Simulador Caixa', tvrank:'Rankings na TV', funil:'Funil de ligações', bolsao:'Bolsão', analises:'Correspondente', aulas:'Aulas', recepcao:'Recepção', sorteio:'Sorteio', comissoes:'Minhas comissões', financeiro:'Financeiro', whatsapp:'WhatsApp', ranking:'Ranking', empreendimentos:'Imóveis', apresentacao:'Apresentação', assistente:'Assistente', vendas:'Vendas', resumo:'Resumo do dia', desempenho:'Desempenho', painel:'Painel executivo', avaliacoes:'Avaliações', hoje:'Hoje', tarefas:'Tarefas', calendario:'Calendário', relatorios:'Relatórios', config:'Configurações', visitas:'Visitas', corretores:'Corretores', cartas:'Cartas aprovadas'};
 window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'corretores' && !podeGerir() && !abaLiberada('corretores')) v = 'hoje';
   if (v === 'painel' && !souDirecao()) v = 'hoje';
@@ -6370,6 +6549,7 @@ window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'anjos' && !podeAbaAnjos()) v = 'hoje';
   if (v === 'blackfriday' && !bfPodeVer()) { if (souAtivo() && bfPapel() && bfVisivel()) { toast('🔒 A Black Friday libera em breve. Fique de olho!'); try { Som.trava(); } catch(e) {} return; } v = 'hoje'; }
   if (v === 'recepcao' && !podeGerir() && !abaLiberada('recepcao')) v = 'hoje';
+  if (v === 'bvisitas' && !zvVeAba()) v = 'hoje'; if (v === 'loja' && !ljVe()) v = 'hoje'; if (v === 'sdrcomp' && !scVe()) v = 'hoje'; // v501
   if (v !== 'recepcao') pararRecepcao();
   if (v === 'financeiro' && window._finAbaHash) { window.finAba = window._finAbaHash; window._finAbaHash = ''; }
   if (souCeo() && !viewsCeo().includes(v)) v = viewsCeo()[0];
@@ -7696,6 +7876,7 @@ setInterval(() => { try { completarCriadoRanking(); } catch(e) {} }, 20000);
 function rankingDe(d){ return { equipe:d.equipe||'', corretorUid:d.corretorUid||'', corretorNome:d.corretorNome||'', date:d.date||'', status:d.status||'', semPontos:!!d.semPontos, criadoEm:Number(d.criadoEm)||0,
   criadoPor:d.criadoPor||'', sdrUid:d.sdrUid||'', sdrNome:d.sdrNome||'', empreendimento:String(d.empreendimento||'').slice(0,80), feirao:!!d.feirao, bfq:bfVisQualif(d) && bfMarcadaNaBlack(d) }; }
 window.salvarVisita = async () => {
+  if (zvSdrManda()) return zvSdrSalvar(); // v501: em dezembro a visita nova da SDR vai para o bolsão de visitas
   const d = lerVisita();
   if (!d.date || !d.time) { toast('Informe a data e o horário'); return; }
   if (!d.cliente) { toast('Informe o nome do cliente'); $('vmCliente').focus(); return; }
@@ -8753,7 +8934,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 500;
+const APP_VERSAO = 501;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -9371,13 +9552,15 @@ function somaPontos(a, b){ const o = { ...a };
   return o; }
 // v258: regras que mudam numa data (degraus): até a véspera vale o valor antigo, da data em diante o novo
 // 26/10/2026: visita só pontua se for realizada (para todos); SDR sem pontos de ligação, doc 10 e visita realizada 70
-const DEGRAUS_GERAL = { vPendente:[['2000-01-01', 0]], vConfirmada:[['2000-01-01', 0]], vFalta:[['2000-01-01', 0]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
+const DEGRAUS_GERAL = { vPendente:[['2000-01-01', 0]], vConfirmada:[['2000-01-01', 0]], vFalta:[['2000-01-01', 0]],
+  /* v501 (Allan, 03/12): dezembro: ligação não pontua mais, visita realizada vale 20, contrato assinado vale 50 (reserva já vale 50) */
+  ligacao:[['2026-12-01', 0]], vRealizada:[['2026-12-01', 20]], vendaAssinada:[['2026-12-01', 50]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
 // v298: regra nova das documentações (cada ficha mandada conta no dia; na SDR resumo e conversa são um só, vale o maior do dia)
 // GUARDADA para a atualização do próximo mês, a pedido do Allan (a pontuação das SDRs caiu demais). Vazio = desligada, vale a regra antiga.
 // Para ligar: coloque a data de início, ex.: '2026-11-01' (precisa do carteiro v262).
 const DOCS_NOVA_DESDE = '2026-11-01'; /* v322: regra nova de documentações valendo a partir de novembro */
 const docsNova = d => !!DOCS_NOVA_DESDE && String(d || '') >= DOCS_NOVA_DESDE;
-const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', null]], docGeral:[['2026-10-27', 10], ['2026-11-01', null]] }; // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
+const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 0]], docGeral:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 0]] }; /* v501: em dezembro a SDR não pontua mais por documentação */ // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
 // v266: visita da SDR: vale 70 se for realizada, mas só as visitas MARCADAS a partir de 27/10 (as marcadas antes ficam com a pontuação antiga)
 const SDR_VISITA_NOVA = { desde:'2026-10-27', ate:'2026-10-31', realizada:70 }; // v271: visitas MARCADAS de 27 a 31/10
 // v269: venda (reserva) de cliente que veio de visita da SDR realizada: pontos para a SDR. Antes de 27/10 = 15, a partir de 27/10 = 70 (pela data da reserva)
@@ -9496,6 +9679,9 @@ function pontosDoMesBase(m, val, corte){
   if (n('vendaAssinada')) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && (!_assDesde || (v.dia || '') >= _assDesde)).forEach(v => (v.corretores || []).filter(c => c.uid || c.nome).forEach(c => {
     const ps = RK().find(p => p.uid === c.uid) || {}, x = pega({ corretorUid:c.uid || '', corretorNome:ps.nome || c.nome || '', equipe:ps.equipe || c.equipe || '' });
     x.assinadas = (x.assinadas || 0) + 1; x.pontos += n('vendaAssinada'); }));
+  // v501: a partir de dezembro a SDR ganha 50 pontos em cada contrato assinado de cliente que veio dela
+  if (usaReservas) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && v.ass >= '2026-12-01' && sdrDeV(v)).forEach(v => { const s = sdrDeV(v), ps = RK().find(p => p.uid === s.uid) || {};
+    const x = pega({ corretorUid:s.uid, corretorNome:ps.nome || s.nome || 'SDR', equipe:ps.equipe || '' }); x.assSdr = (x.assSdr || 0) + 1; x.pontos += 50; });
   (Array.isArray(appCfg.recrutamentos) ? appCfg.recrutamentos : []).filter(r => r.uid && noMes(r.dia)).forEach(r => {
     const ps = RK().find(p => p.uid === r.uid) || {}, x = pega({ corretorUid:r.uid, corretorNome:ps.nome || r.nome || '', equipe:ps.equipe || '' });
     x.recrut = (x.recrut || 0) + 1; x.pontos += n('recrutamento'); });
@@ -9741,7 +9927,8 @@ function renderRankingNovo(id){
   const todos = marcaPer(r.inicio > h ? [] : rkLinhas(r), r.inicio, fim, r.inicio);
   const eqs = listaEquipes().map(e => ({ e, n:ptsEq(todos, e.id) })), max = Math.max(0, ...eqs.map(x => x.n));
   $('battle').innerHTML = eqs.map(x => `<div class="team-card ${x.n && x.n === max ? 'lead' : ''}"><div class="ti">${esc(x.e.icone || '')}</div><span>${esc(x.e.nome)}</span><b>${x.n}</b><span>pontos${x.n && x.n === max ? ' · liderando' : ''}</span></div>`).join('');
-  const lista = todos.filter(x => !rankEquipe || x.equipe === rankEquipe);
+  const _eu = eqUnicaMes(String(r.inicio || '').slice(0, 7)); if (_eu) $('battle').innerHTML = dxBattle(todos); /* v501 */
+  const lista = todos.filter(x => _eu || !rankEquipe || x.equipe === rankEquipe);
   $('rankTit').textContent = r.nome;
   const quando = `${dataBR(r.inicio).slice(0, 5)} até ${r.fim ? dataBR(r.fim).slice(0, 5) : 'hoje'}`;
   $('janelaRank').innerHTML = `<div class="rkn-info"><div><b>${esc(r.nome)}</b><small>${r.inicio > h ? `Começa em ${dataBR(r.inicio)}. Até lá, todo mundo está zerado.` : `Conta os pontos de ${quando}${emCurso ? ', em andamento' : r.encerrado ? ', encerrado' : ''}. Todo mundo começou zerado; o ranking do mês continua somando tudo.`}</small></div><div class="rkn-bts">${podeGerir() ? `<button class="btn btn-sm btn-primary" onclick="tvModo='ap:${r.id}';setView('tvrank')">Apresentar na TV</button>` : ''}${souDono() ? `<button class="btn btn-sm btn-ghost" onclick="abrirApelidos()">Nomes na TV</button>${r.auto ? '' : `<button class="btn btn-sm btn-ghost" onclick="abrirRkNovo('${r.id}')">Editar</button>`}${!r.encerrado && !r.auto ? `<button class="btn btn-sm btn-ghost" onclick="encerrarRkNovo('${r.id}')">Encerrar</button>` : ''}` : ''}</div></div>`;
@@ -9880,6 +10067,7 @@ function linhasPontos(x, P){
     ['Presenças da manhã', x.presPontua ?? x.presencas, n('presenca'), (x.presPontua ?? x.presencas ?? 0) * n('presenca')],
     ['Presenças da tarde', x.tardes, n('presencaTarde'), (x.tardes || 0) * n('presencaTarde')],
     ['Vendas assinadas', x.assinadas, n('vendaAssinada'), (x.assinadas || 0) * n('vendaAssinada')],
+    ...(x.assSdr ? [['Contratos assinados de clientes que vieram de você (SDR)', x.assSdr, 50, x.assSdr * 50]] : []),
     ...(x.vendasCaidas ? [['Vendas de meses anteriores que caíram neste mês', x.vendasCaidas, 'desconta', -(x.ptsCaidas || 0)]] : []),
     ['Recrutamentos', x.recrut, n('recrutamento'), (x.recrut || 0) * n('recrutamento')],
     [`Ligações (${x.ligacoes || 0} = ${blocos} bloco${blocos === 1 ? '' : 's'} de ${bloco})`, blocos, n('ligacao'), blocos * n('ligacao')],
@@ -9997,7 +10185,8 @@ function renderRankingPontos(){
   const eqs = listaEquipes().map(e => ({ e, n: ptsEq(todos, e.id) }));
   const max = Math.max(0, ...eqs.map(x => x.n));
   $('battle').innerHTML = eqs.map(x => `<div class="team-card ${x.n && x.n===max?'lead':''}"><div class="ti">${esc(x.e.icone||'')}</div><span>${esc(x.e.nome)}</span><b>${x.n}</b><span>pontos${x.n && x.n===max?' · liderando':''}</span></div>`).join('');
-  const lista = todos.filter(x => !rankEquipe || x.equipe === rankEquipe);
+  if (eqUnicaMes(m)) $('battle').innerHTML = dxBattle(todos); /* v501: em dezembro todo mundo é uma equipe só */
+  const lista = todos.filter(x => eqUnicaMes(m) || !rankEquipe || x.equipe === rankEquipe);
   $('rankTit').textContent = 'Ranking de pontos · ' + nomeMes(m);
   if (!lista.length) { $('rankLista').innerHTML = carregado.ranking && carregado.visitas ? vazio('Ninguém pontuou ainda neste mês', 'Visitas, cartas e vendas geram pontos. O ranking aparece aqui.') : esqueleto(5, 'linha'); return; }
   const pos = posicoes(lista);
@@ -15245,7 +15434,9 @@ function pintarBF(){
   const bz = $('mbBolsao'); let bzTem = false; try { bzTem = podeBzMenu(); } catch(e) {}
   if (bz && (pode || spoiler) && bzTem) bz.classList.remove('hide'); // v451: o Bolsão nunca some quando a Black Friday aparece ao lado
   const bzVis = !!bz && !bz.classList.contains('hide');
-  if (bar) bar.classList.toggle('bf-duo', (pode || spoiler) && bzVis);
+  let bvOn = false; try { bvOn = mbBVVis(); } catch(e) {} if (bvOn && mb) mb.classList.add('hide'); if (bz && bvOn && bzTem) bz.classList.remove('hide'); // v501: bolsão de visitas no lugar da Black Friday
+  const bzVis2 = !!bz && !bz.classList.contains('hide');
+  if (bar) { bar.classList.toggle('bf-duo', bvOn ? bzVis2 : ((pode || spoiler) && bzVis)); bar.classList.toggle('bv-duo', bvOn && bzVis2); }
   if (pode && perfilOk && carregado.ranking && !document.getElementById('frAbre')) setTimeout(bfBoasVindas, 600);
   { const ah = $('avisosHoje'); if (ah) { let hh = ''; try { hh = view === 'hoje' ? htmlAvisosHoje() : ''; } catch(e) {} if (ah._h !== hh) { ah.innerHTML = hh; ah._h = hh; } } }
   const fh = $('bfHojeFaixa'); if (fh) { const hh = view === 'hoje' ? htmlBfHojeFaixa() : ''; if (fh._h !== hh) { fh.innerHTML = hh; fh._h = hh; } }
@@ -15968,6 +16159,7 @@ function vendaNovaAviso(s){
   mostrarVendaNova(nomes, nv.length);
 }
 function mostrarVendaNova(nomes, qtd){
+  if (mzAtiva()) { mzCelebrar(nomes, qtd); return; } // v501: no mês com meta, a reserva vira tela cheia com o placar da meta
   let el = document.getElementById('vendaNova');
   if (!el) { el = document.createElement('div'); el.id = 'vendaNova'; el.onclick = () => el.classList.remove('on'); document.body.appendChild(el); }
   const quem = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : (nomes[0] || 'A equipe');
@@ -16203,7 +16395,7 @@ function htmlMetaEscritorio(){
   const a = htmlDegrausEsc(`Meta do escritório em ${mesN}`, reservasEsc(m + '-01', fimDoMes(m)), escDegraus('mes'));
   const b = htmlDegrausEsc(`Meta da ${q.n}ª quinzena (${q.de.slice(8)} a ${q.ate.slice(8)}/${m.slice(5)})`, reservasEsc(q.de, q.ate), escDegraus('quinzena'));
   const ed = souGerente() && !souCeo() ? `<button class="link" onclick="abrirMetas()">Editar metas</button>` : '';
-  if (!a && !b) return ed ? `<div class="esc-card esc-vazio"><span>Meta de reservas do escritório ainda não definida.</span>${ed}</div>` : '';
+  if (!a && !b) return ed && !mzAtiva() ? `<div class="esc-card esc-vazio"><span>Meta de reservas do escritório ainda não definida.</span>${ed}</div>` : '';
   return `<div class="esc-card">${a}${b}${ed ? `<div class="esc-pe">${ed}</div>` : ''}</div>`;
 }
 
@@ -16844,6 +17036,7 @@ function renderExtrato(){ renderPrefNotif();
   if ($('cAulas')) { const n = auPendentes().length; $('cAulas').textContent = n; $('cAulas').classList.toggle('hide', !n); }
   try { pintarAbaAnjos(); contarAnjosPend(); garantirTop3Fila(); } catch(e) {}
   try { pintarBF(); } catch(e) { console.warn('black friday', e); }
+  try { pintarDez(); } catch(e) { console.warn('dezembro', e); }
   try { pintarSalao(); } catch(e) { console.warn('desafio', e); }
   if (view === 'sorteio' && $('sxPalco') && !sxGirando && !$('sxPalco').contains(document.activeElement) && !document.querySelector('.sx-cfg')?.contains(document.activeElement)) { sxPinta(); sxPintaHist(); }
   if ($('metaHoje')) { const h = view === 'hoje' ? htmlMetaHoje() : ''; if ($('metaHoje')._h !== h) { $('metaHoje').innerHTML = h; $('metaHoje')._h = h;
@@ -20016,14 +20209,15 @@ function sincVendasRanking(){
   clearTimeout(_sincT); _sincT = setTimeout(async () => {
     const atual = new Map(rankingVendas.map(x => [x.id, x])), b = writeBatch(db); let n = 0;
     reservasTodas.forEach(r => {
+      if (r.fonte === 'planilha') return; /* v500: processos antigos importados da planilha não entram no ranking */
       const assH = (r.etapaHist || []).filter(x => x.etapa === 'ASSINOU').sort((x, y) => (x.em || 0) - (y.em || 0))[0], assEm = assH ? assH.em : (r.etapa === 'ASSINOU' ? r.etapaEm : 0);
       const assF = planPend(r.id) ? '' : (((typeof finVendas !== 'undefined' ? finVendas : {})[r.id] || {}).assinaturaEm || '');
-      const d = { dia:r.dia || '', valor:Number(r.valor) || 0, caiu:!!(r.caiu || r.arquivado), caiuEm:r.caiuEm ? iso(new Date(r.caiuEm)) : '', ind:ehVendaIndicacao(r), ass:assF || (!Object.keys(typeof finVendas !== 'undefined' ? finVendas : {}).length && (atual.get(r.id) || {}).ass) || (assEm ? iso(new Date(assEm)) : ''), corretores:corretoresDaReserva(r.corretorTexto).map(c => ({ uid:c.uid || '', nome:c.nome || '', equipe:c.equipe || '' })), ck:ckCli(r) };
+      const d = { dia:r.dia || '', valor:Number(r.valor) || 0, caiu:!!(r.caiu || r.arquivado), caiuEm:r.caiuEm ? iso(new Date(r.caiuEm)) : '', ind:ehVendaIndicacao(r), ass:assF || (!Object.keys(typeof finVendas !== 'undefined' ? finVendas : {}).length && (atual.get(r.id) || {}).ass) || (assEm ? iso(new Date(assEm)) : ''), corretores:corretoresDaReserva(r.corretorTexto).map(c => ({ uid:c.uid || '', nome:c.nome || '', equipe:c.equipe || '' })), ck:ckCli(r), sb:!r.etapa || r.etapa === 'STAND BY' }; /* v501: sb = stand by ou sem etapa (não conta na meta do mês; não mexe nos pontos) */
       const a = atual.get(r.id);
       // v269: SDR da venda (visita dela realizada). Sem as visitas carregadas, ou sem achar a visita (fora da janela), mantém a que já estava; "Não veio de SDR" limpa
       { let s = null; try { s = carregado.visitas || r.sdrManual || r.sdrUid ? sdrDaReserva(r) : undefined; } catch(e) {}
         d.sdr = s && s.uid ? { uid:s.uid, nome:s.nome || '' } : (r.sdrManual ? null : (a && a.sdr) || null); }
-      if (!a || a.dia !== d.dia || a.valor !== d.valor || !!a.caiu !== d.caiu || (a.caiuEm || '') !== d.caiuEm || !!a.ind !== d.ind || (a.ass || '') !== d.ass || JSON.stringify(a.corretores || []) !== JSON.stringify(d.corretores) || JSON.stringify(a.sdr || null) !== JSON.stringify(d.sdr) || JSON.stringify(a.ck || []) !== JSON.stringify(d.ck)) { if (n < 400) { b.set(doc(db,'ranking_vendas',r.id), d); n++; } }
+      if (!a || a.dia !== d.dia || a.valor !== d.valor || !!a.caiu !== d.caiu || (a.caiuEm || '') !== d.caiuEm || !!a.ind !== d.ind || (a.ass || '') !== d.ass || JSON.stringify(a.corretores || []) !== JSON.stringify(d.corretores) || JSON.stringify(a.sdr || null) !== JSON.stringify(d.sdr) || JSON.stringify(a.ck || []) !== JSON.stringify(d.ck) || !!a.sb !== d.sb) { if (n < 400) { b.set(doc(db,'ranking_vendas',r.id), d); n++; } }
       // quem pode ver a reserva no app (o próprio corretor e o parceiro)
       const uids = d.corretores.map(c => c.uid).filter(Boolean); if (r.criadoPor && !uids.includes(r.criadoPor)) uids.push(r.criadoPor);
       if (JSON.stringify(r.corretorUids || []) !== JSON.stringify(uids) && n < 400) { b.set(doc(db,'reservas',r.id), { corretorUids:uids }, { merge:true }); n++; }
@@ -22185,6 +22379,289 @@ function renderSdrHoje(){
     <div class="row2" style="margin-top:12px"><button class="btn btn-primary" onclick="novaVisita()">+ Marcar visita</button><button class="btn btn-ghost" onclick="abrirResumoSdr()">Resumo do dia${feito ? ' ✓' : ''}</button></div>
     ${feito ? '' : `<div class="hint" style="margin-top:8px">Você ainda não mandou o resumo de ontem (${dataBR(ontem)}).</div>`}`;
 }
+
+// ===================== v501: dezembro =====================
+// Equipe Frade (sem equipes no ranking), meta do mês no topo, agenda do mês, bolsão de visitas,
+// animação a cada reserva, Loja Frade (trancada até a 20ª reserva) e competição das SDRs (só para elas, trancada).
+const DX_MES = '2026-12';
+const eqUnicaMes = m => m === DX_MES; // ranking sem equipes só em dezembro/2026 (pedido do Allan)
+const DX_IC = {
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>'
+};
+const dxSvg = (k, w) => `<svg viewBox="0 0 24 24" ${w ? `width="${w}" height="${w}"` : ''} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DX_IC[k]}</svg>`;
+const dxIni = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(s => s[0]).slice(0, 2).join('').toUpperCase() || '?';
+const dxDiaSem = d => ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'][parseISO(d).getDay()];
+const dxDdMm = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const dxMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+
+// ---------- meta do mês ----------
+const META_PADRAO = { mes:DX_MES, total:30, marcos:[{ n:15, ate:'2026-12-10' }, { n:20, ate:'2026-12-15' }], loja:20 };
+const metaCfg = () => ({ ...META_PADRAO, ...(appCfg.metaMes || {}) });
+const mzAtiva = () => souAtivo() && metaCfg().mes === mesAtual() && !souCorresp();
+// reservas válidas do mês: sem as que caíram, sem stand by / sem etapa e sem os processos antigos da planilha
+function mzConta(){ const m = metaCfg().mes; return (rankingVendas || []).filter(v => !String(v.id || '').startsWith('pl_') && !v.caiu && !v.sb && String(v.dia || '').slice(0, 7) === m).length; }
+function mzProximo(n){ const c = metaCfg(), h = hojeISO(); const mk = (c.marcos || []).find(x => n < x.n && x.ate >= h); return mk ? { n:mk.n, falta:mk.n - n, txt:'até ' + dxDdMm(mk.ate) } : (n < c.total ? { n:c.total, falta:c.total - n, txt:'no mês' } : null); }
+function htmlMetaTopo(){
+  if (!mzAtiva() || !window._rvOk) return '';
+  const c = metaCfg(), n = mzConta(), pc = Math.min(100, n / c.total * 100), px = mzProximo(n);
+  const marcos = (c.marcos || []).map(x => `<s class="${n >= x.n ? 'ok' : ''}" style="left:${Math.min(100, x.n / c.total * 100)}%"></s>`).join('');
+  const linha = (c.marcos || []).map(x => `${x.n} até <b>${dxDdMm(x.ate)}</b>`).join(' • ');
+  return `<div class="mz" onclick="setView('ranking')" role="button" aria-label="Meta do mês"><div class="mz-l1"><span class="mz-t">Meta de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())}<b>Equipe Frade</b></span><span class="mz-n">${n}<small> /${c.total}</small></span></div>
+    <div class="mz-bar"><i style="width:${pc}%"></i>${marcos}</div>
+    <div class="mz-l3"><span>${linha}</span><span>${px ? `faltam <b>${px.falta}</b> ${esc(px.txt)}` : '<b>Meta batida!</b>'}</span></div></div>`;
+}
+
+// ---------- agenda do mês (eventos) ----------
+const EVENTOS_PADRAO = [
+  { id:'e1', dia:'2026-12-04', titulo:'Corujão com pizza', desc:'À noite no escritório' },
+  { id:'e2', dia:'2026-12-05', titulo:'Café da manhã', desc:'Para os corretores' },
+  { id:'e3', dia:'2026-12-07', titulo:'Treinamento de atendimento', desc:'No escritório' },
+  { id:'e4', dia:'2026-12-08', titulo:'Ação de rua no Centro', desc:'Toda a equipe' },
+  { id:'e5', dia:'2026-12-09', titulo:'Treinamento sobre financiamento', desc:'No escritório' },
+  { id:'e6', dia:'2026-12-10', titulo:'2ª ação de rua', desc:'A confirmar, depende da primeira' },
+  { id:'e7', dia:'2026-12-11', titulo:'Reunião geral + Corujão com pizza', desc:'Para bater o mês' },
+  { id:'e8', dia:'2026-12-12', titulo:'Café da manhã', desc:'Para os corretores' }
+];
+const evLista = () => (Array.isArray(appCfg.eventos) ? appCfg.eventos : EVENTOS_PADRAO).filter(e => e && e.dia && e.titulo).slice().sort((a, b) => (a.dia + (a.hora || '')).localeCompare(b.dia + (b.hora || '')));
+const evProximos = () => { const h = hojeISO(); return evLista().filter(e => e.dia >= h); };
+function htmlAgendaHoje(){
+  if (!souAtivo() || souCorresp()) return '';
+  const l = evProximos(); if (!l.length) return souDono() ? `<button type="button" class="agd" onclick="abrirAgendaMes()"><span class="agd-t"><b>Agenda do mês</b><small>Nenhum evento. Toque para cadastrar.</small></span><span class="agd-a">Editar ›</span></button>` : '';
+  const e = l[0], h = hojeISO(), quando = e.dia === h ? 'Hoje' : e.dia === somaDias(h, 1) ? 'Amanhã' : dxDiaSem(e.dia).charAt(0) + dxDiaSem(e.dia).slice(1).toLowerCase() + ', ' + dxDdMm(e.dia);
+  return `<button type="button" class="agd" onclick="abrirAgendaMes()"><span class="agd-d"><b>${e.dia.slice(8, 10)}</b><span>${dxDiaSem(e.dia)}</span></span><span class="agd-t"><b>${esc(e.titulo)}</b><small>${quando}${e.hora ? ' às ' + esc(e.hora) : ''}${l.length > 1 ? ` • mais ${l.length - 1} na agenda` : ''}</small></span><span class="agd-a">Agenda ›</span></button>`;
+}
+function dxModal(titulo, corpo, rodape){
+  let m = $('dxModal');
+  if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'dxModal'; m.innerHTML = '<div class="sheet" style="width:min(480px,100%)"><div class="sheet-head"><h2 id="dxMT"></h2><button class="icon-btn" onclick="fechar(\'dxModal\')" data-ic="x"></button></div><div class="sheet-body" id="dxMB"></div><div class="sheet-foot" id="dxMF"></div></div>'; m.addEventListener('click', e => { if (e.target === m) fechar('dxModal'); }); document.body.appendChild(m); }
+  $('dxMT').textContent = titulo; $('dxMB').innerHTML = corpo; $('dxMF').innerHTML = rodape || ''; $('dxMF').classList.toggle('hide', !rodape);
+  try { pintarIcones(); } catch(e) {} abrir('dxModal');
+}
+window.abrirAgendaMes = () => {
+  const h = hojeISO(), l = evLista(), dono = souDono();
+  const itens = l.map(e => `<div class="agd-it ${e.dia < h ? 'pas' : ''}"><span class="agd-d"><b>${e.dia.slice(8, 10)}</b><span>${dxDiaSem(e.dia)}</span></span><span class="agd-t"><b>${esc(e.titulo)}</b><small>${e.hora ? esc(e.hora) + ' • ' : ''}${esc(e.desc || '')}</small></span>${dono ? `<button class="agd-x" title="Tirar da agenda" onclick="evTirar('${esc(e.id)}')">×</button>` : ''}</div>`).join('');
+  const form = dono ? `<div class="agd-form"><input type="date" id="evDia" value="${h}"><input id="evTit" placeholder="Evento (ex.: Corujão com pizza)" maxlength="60"><input id="evDesc" placeholder="Detalhe (opcional): horário, local" maxlength="80"></div>` : '';
+  dxModal('Agenda de ' + nomeMes(mesAtual()).split(' ')[0].toLowerCase(), `<div class="agd-lst">${itens || '<p class="muted">Nenhum evento cadastrado.</p>'}</div>${form}`, dono ? '<button class="btn btn-primary" onclick="evAdd()">Adicionar à agenda</button>' : '');
+};
+async function evGravar(l){ try { await setDoc(doc(db,'config','app'), { eventos:l }, { merge:true }); appCfg.eventos = l; return true; } catch(e) { toast('Não deu para salvar a agenda: ' + e.message); return false; } }
+window.evAdd = async () => { const dia = $('evDia').value, tit = $('evTit').value.trim(); if (!dia || !tit) { toast('Coloque a data e o nome do evento'); return; }
+  const l = [...evLista(), { id:'e' + Date.now().toString(36), dia, titulo:tit, desc:$('evDesc').value.trim() }]; if (await evGravar(l)) { toast('Evento na agenda'); abrirAgendaMes(); render(); } };
+window.evTirar = async id => { if (!confirm('Tirar este evento da agenda?')) return; if (await evGravar(evLista().filter(e => e.id !== id))) { abrirAgendaMes(); render(); } };
+// aviso no celular na véspera (e no dia) de cada evento, uma vez por evento
+function evAvisar(){
+  if (!souAtivo() || souCorresp()) return; const h = hojeISO(), am = somaDias(h, 1); let vistos = {}; try { vistos = JSON.parse(localStorage.getItem('evAvisados') || '{}'); } catch(e) {}
+  evLista().filter(e => e.dia === am || e.dia === h).forEach(e => { const k = e.id + '|' + (e.dia === h ? 'dia' : 'vespera'); if (vistos[k]) return; vistos[k] = 1;
+    const t = (e.dia === h ? 'Hoje: ' : 'Amanhã: ') + e.titulo, b = e.desc || 'Agenda da Equipe Frade';
+    try { notifCelular(t, b, 'ev-' + e.id, './', () => toast(t + (e.desc ? ' · ' + e.desc : ''))); } catch(er) {} });
+  try { localStorage.setItem('evAvisados', JSON.stringify(vistos)); } catch(e) {}
+}
+
+// ---------- bolsão de visitas ----------
+// A SDR marca a visita e ela cai aqui (sem corretor). Quem está no escritório pega; ao pegar, a visita vira dele (na aba Visitas)
+// e ele vê a ficha completa. Intervalo mínimo de 2h30 entre as visitas da mesma pessoa no mesmo dia.
+const ZV_INTERVALO = 150;
+const zvCfg = () => ({ ativo:true, desde:'2026-12-04', ...(appCfg.bolsaoVisitas || {}) });
+const zvAtivo = () => { const c = zvCfg(); return !!c.ativo && hojeISO() >= c.desde; };
+const zvPapelPega = () => ['corretor','anjo','coordenador'].includes(perfil?.papel);
+const zvVeAba = () => souAtivo() && zvAtivo() && !souCeo() && !souCorresp() && (souGerente() || souSdr() || zvPapelPega());
+const zvNoEscritorio = () => !!meuCheckin && !meuCheckin.saida && !ciFora(meuCheckin);
+let zvLista = [], _zvSub = null, _zvMes = '', zvAba = 'livres';
+function zvAssinar(){
+  if (!zvVeAba()) return; const m = mesAtual(); if (_zvSub && _zvMes === m) return; try { _zvSub && _zvSub(); } catch(e) {} _zvMes = m;
+  _zvSub = onSnapshot(query(collection(db,'bolsao_visitas'), where('mes','==', m)), s => { const antes = new Set(zvLista.map(x => x.id)); zvLista = s.docs.map(d => ({ id:d.id, ...d.data() }));
+    const novas = zvLista.filter(x => x.status === 'livre' && !antes.has(x.id) && antes.size); if (novas.length && zvPapelPega() && zvNoEscritorio()) { try { notifCelular('Visita nova no bolsão', `${novas[0].hora || ''} • ${novas[0].empreendimento || 'visita'} • pegue antes que alguém pegue`, 'bolsao-visitas', './#bvisitas', () => toast('Visita nova no bolsão de visitas')); } catch(e) {} }
+    render(); }, e => { console.warn('bolsão de visitas', e.code || e.message); });
+  subsPapel.push(() => { try { _zvSub && _zvSub(); } catch(e) {} _zvSub = null; _zvMes = ''; });
+}
+const zvLivres = () => { const h = hojeISO(), agora = new Date().toTimeString().slice(0, 5); return zvLista.filter(x => x.status === 'livre' && (x.dia > h || (x.dia === h && (x.hora || '23:59') >= somaHora(agora, -90)))).sort((a, b) => (a.dia + a.hora).localeCompare(b.dia + b.hora)); };
+const somaHora = (hm, min) => { const t = dxMin(hm); if (t === null) return hm; const v = Math.max(0, t + min); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
+// as minhas visitas no dia (as que já tenho + as que peguei do bolsão), para respeitar as 2h30
+function zvMinhasNoDia(dia){
+  const l = (visitas || []).filter(v => v.corretorUid === uidAtual && v.date === dia && !v.arquivado && !['Cancelada','Não compareceu'].includes(v.status)).map(v => v.time);
+  zvLista.filter(x => x.pegoPor === uidAtual && x.dia === dia).forEach(x => l.push(x.hora)); return l.filter(Boolean);
+}
+function zvConflito(x){ const t = dxMin(x.hora); if (t === null) return null; const c = zvMinhasNoDia(x.dia).find(h => { const o = dxMin(h); return o !== null && Math.abs(o - t) < ZV_INTERVALO; }); return c ? { com:c, libera:somaHora(c, ZV_INTERVALO) } : null; }
+function mbBVVis(){
+  const b = $('mbBV'); if (!b) return false; const on = zvVeAba(); b.classList.toggle('hide', !on);
+  const n = on ? zvLivres().length : 0, e = $('mbBvN'); if (e) e.textContent = n ? String(n) : ''; b.classList.toggle('novo', !!n && zvPapelPega() && zvNoEscritorio()); return on;
+}
+function htmlBolsaoVisitas(){
+  if (!zvVeAba()) return '';
+  const h = hojeISO(), livres = zvLivres(), pegosHoje = zvLista.filter(x => x.status === 'pego' && x.pegoDia === h), meus = zvLista.filter(x => x.pegoPor === uidAtual && x.dia >= h);
+  const dentro = zvNoEscritorio(), pega = zvPapelPega();
+  const st = souSdr() ? '<span class="zv-in"><i></i>Suas visitas caem aqui</span>' : souGerente() ? '<span class="zv-in"><i></i>Gerência</span>' : dentro ? '<span class="zv-in"><i></i>No escritório</span>' : '<span class="zv-in fora"><i></i>Fora do escritório</span>';
+  let h2 = `<div class="zv-top"><div><h1>Bolsão de visitas</h1><p class="an-sub">Visitas marcadas pelas SDRs. Quem está no escritório pega.</p></div>${st}</div>
+    <div class="zv-kp"><div><b>${livres.length}</b><span>disponíveis</span></div><div><b>${pegosHoje.length}</b><span>pegas hoje</span></div><div><b>${souSdr() ? zvLista.filter(x => x.sdrUid === uidAtual).length : meus.length}</b><span>${souSdr() ? 'suas no mês' : 'com você'}</span></div></div>
+    <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvAba='livres';render()">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvAba='quem';render()">Quem pegou</button></div>`;
+  if (zvAba === 'quem') {
+    const l = zvLista.filter(x => x.status === 'pego').sort((a, b) => (b.pegoEm || 0) - (a.pegoEm || 0)).slice(0, 60);
+    h2 += l.length ? `<div class="zv-fd">${l.map(x => `<div class="zv-f ${x.pegoPor === uidAtual ? 'eu' : ''}"><span class="zv-av">${esc(dxIni(x.pegoNome))}</span><p><b>${esc(primeiro(nomeBonito(x.pegoNome || '')))}</b> pegou <b>${esc(x.cliente || 'cliente')}</b><small>${esc(x.empreendimento || '')}${x.empreendimento ? ' • ' : ''}${x.dia === h ? 'hoje' : dxDdMm(x.dia)} • ${esc(dxAtras(x.pegoEm))}</small></p><em>${esc(x.hora || '')}</em>${x.pegoPor === uidAtual || souGerente() || x.sdrUid === uidAtual ? `<button onclick="zvFicha('${x.id}')">Ficha</button>` : ''}</div>`).join('')}</div>` : '<div class="zv-vz"><b>Ninguém pegou visita ainda</b>Quando alguém pegar, aparece aqui na hora.</div>';
+    return h2;
+  }
+  if (pega && !dentro) h2 += `<div class="zv-aviso">Faça o check-in no escritório para pegar visitas. O bolsão é só para quem está presente.</div>`;
+  if (souSdr()) h2 += `<div class="zv-sdr" style="margin-top:12px">Em dezembro toda visita que você marcar vem para cá. Quem estiver no escritório pega e atende.</div>`;
+  if (!livres.length) return h2 + '<div class="zv-vz"><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>';
+  let ult = '';
+  livres.forEach(x => { if (x.dia !== ult) { ult = x.dia; h2 += `<p class="zv-dl">${x.dia === h ? 'HOJE' : x.dia === somaDias(h, 1) ? 'AMANHÃ' : dxDiaSem(x.dia) + ' ' + dxDdMm(x.dia)}</p>`; }
+    const cf = pega ? zvConflito(x) : null;
+    h2 += `<div class="zv-c ${cf ? 'trava' : ''}"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${dxDiaSem(x.dia).toLowerCase()}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small></div>`
+      + (pega ? (cf ? `<span class="zv-w">Você tem visita às ${esc(cf.com)}. Libera às ${esc(cf.libera)}</span>` : `<button class="zv-pg" ${dentro ? '' : 'disabled'} onclick="zvPegar('${x.id}')">Pegar</button>`) : souGerente() ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ficha</button>` : (x.sdrUid === uidAtual ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ver</button>` : '')) + '</div>'; });
+  return h2;
+}
+const dxAtras = em => { const s = Math.max(0, Math.floor((Date.now() - (Number(em) || 0)) / 1000)); if (s < 60) return 'agora'; if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min'; if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h'; return 'há ' + Math.floor(s / 86400) + ' d'; };
+let _zvPegando = false;
+window.zvPegar = async id => {
+  const x = zvLista.find(y => y.id === id); if (!x || _zvPegando) return;
+  if (!zvPapelPega()) return; if (!zvNoEscritorio()) { toast('Faça o check-in no escritório para pegar visitas'); return; }
+  const cf = zvConflito(x); if (cf) { toast(`Você já tem visita às ${cf.com}. Essa libera para você às ${cf.libera}.`); return; }
+  _zvPegando = true;
+  try {
+    await updateDoc(doc(db,'bolsao_visitas',id), { status:'pego', pegoPor:uidAtual, pegoNome:perfil.nome || '', pegoEm:Date.now(), pegoDia:ciHoje() });
+  } catch(e) { _zvPegando = false; toast(/permission|insufficient/i.test(e.message || '') ? 'Alguém pegou essa visita antes de você' : 'Não deu para pegar: ' + e.message); return; }
+  try {
+    const f = await getDoc(doc(db,'bolsao_visitas_ficha',id)), fd = f.exists() ? f.data() : {};
+    const dados = { date:x.dia, time:x.hora || '', cliente:fd.cliente || x.cliente || '', telefone:fd.telefone || '', telNorm:chaveTel(fd.telefone || ''), empreendimento:fd.empreendimento || x.empreendimento || '', status:'Pendente', obs:fd.obs || '', origem:fd.origem || '', indicadoPor:fd.indicadoPor || '', origemDetalhe:fd.origemDetalhe || '', motivoPerda:'', avaliacao:fd.avaliacao || '', feirao:false, anjoUid:'', anjoNome:'',
+      corretorUid:uidAtual, corretorNome:perfil.nome || '', equipe:perfil.equipe || '', criadoPor:x.criadoPor || x.sdrUid || uidAtual, criadoEm:Number(x.criadoEm) || Date.now(), atualizadoEm:Date.now(), semPontos:false,
+      sdrUid:x.sdrUid || '', sdrNome:x.sdrNome || '', bolsaoVisita:id };
+    const b = writeBatch(db); b.set(doc(db,'visitas',id), dados); b.set(doc(db,'ranking',id), rankingDe(dados)); await b.commit();
+    try { avisarCarteiro('visita', id, true); } catch(e) {}
+    try { vibrar([30, 50, 30]); } catch(e) {}
+  } catch(e) { console.warn('visita do bolsão', e.code || e.message); toast('Visita pega. A agenda dela pode demorar alguns segundos para aparecer.'); }
+  _zvPegando = false; zvFicha(id, true);
+};
+window.zvFicha = async (id, nova) => {
+  const x = zvLista.find(y => y.id === id); if (!x) return; let fd = {};
+  try { const f = await getDoc(doc(db,'bolsao_visitas_ficha',id)); fd = f.exists() ? f.data() : {}; } catch(e) { toast('Só quem pegou a visita vê a ficha completa'); return; }
+  const tel = fd.telefone || '', dig = soDig(tel).replace(/^55(?=\d{10,11}$)/, ''), wa = dig ? 'https://wa.me/55' + dig : '';
+  const linha = (k, v) => v ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
+  const corpo = `${nova ? `<span class="zv-ok">${dxSvg('check', 16)}A visita é sua</span>` : ''}<h3 style="font-size:21px;font-weight:800;margin-top:6px">${esc(nomeBonito(fd.cliente || x.cliente || 'Cliente'))}</h3><p class="muted" style="font-size:13px;font-weight:600;margin-top:2px">${x.dia === hojeISO() ? 'Hoje' : dxDiaSem(x.dia).toLowerCase() + ', ' + dxDdMm(x.dia)}${x.hora ? ', ' + esc(x.hora) : ''}${(fd.empreendimento || x.empreendimento) ? ' • ' + esc(fd.empreendimento || x.empreendimento) : ''}</p>
+    <div class="zv-rows">${linha('WhatsApp', tel)}${linha('Origem', [fd.origem, fd.indicadoPor || fd.origemDetalhe].filter(Boolean).join(' • '))}${linha('Situação', fd.avaliacao)}${linha('Marcada por', nomeBonito(x.sdrNome || '') + ' (SDR)')}${x.pegoNome ? linha('Quem pegou', nomeBonito(x.pegoNome)) : ''}</div>
+    ${fd.obs ? `<div class="zv-obs"><b>OBSERVAÇÃO DA SDR</b>${esc(fd.obs)}</div>` : ''}`;
+  dxModal(nova ? 'Visita pega' : 'Ficha da visita', corpo, wa && (x.pegoPor === uidAtual || souGerente()) ? `<a class="btn btn-primary" style="background:#16a34a" href="${wa}" target="_blank" rel="noopener">Chamar no WhatsApp</a><button class="btn btn-ghost" onclick="fechar('dxModal');setView('visitas')">Ver em Visitas</button>` : '');
+};
+// a SDR, em dezembro, manda a visita nova para o bolsão (em vez de escolher o corretor)
+const zvSdrManda = () => zvAtivo() && souSdr() && !vEditId;
+async function zvSdrSalvar(){
+  const d = lerVisita();
+  if (!d.date || !d.time) { toast('Informe a data e o horário'); return; }
+  if (!d.cliente) { toast('Informe o nome do cliente'); $('vmCliente').focus(); return; }
+  { const dig = soDig(d.telefone || '').replace(/^55(?=\d{10,11}$)/, ''); if (dig.length < 10 || dig.length > 11) { toast('Coloque o telefone do cliente com DDD'); $('vmFone').focus(); return; } }
+  if (!d.origem) { toast('Escolha a origem do cliente'); $('vmOrigem').focus(); return; }
+  if (d.origem === 'Outro' && !d.origemDetalhe) { toast('Digite qual foi a origem'); $('vmOrigemOutro').focus(); return; }
+  const id = doc(collection(db,'visitas')).id, ag = Date.now();
+  const partes = nomeBonito(d.cliente).split(/\s+/), curto = partes[0] + (partes[1] ? ' ' + partes[1][0] + '.' : '');
+  $('vmSalvar').disabled = true;
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db,'bolsao_visitas',id), { status:'livre', dia:d.date, hora:d.time, mes:d.date.slice(0, 7), cliente:curto, empreendimento:d.empreendimento || '', sdrUid:uidAtual, sdrNome:perfil.nome || '', criadoPor:uidAtual, criadoEm:ag });
+    b.set(doc(db,'bolsao_visitas_ficha',id), { criadoPor:uidAtual, criadoEm:ag, cliente:d.cliente, telefone:d.telefone, empreendimento:d.empreendimento || '', obs:d.obs || '', origem:d.origem || '', indicadoPor:d.indicadoPor || '', origemDetalhe:d.origemDetalhe || '', avaliacao:d.avaliacao || '' });
+    await gravar(b.commit());
+    fechar('visModal'); toast('Visita no bolsão. Quem estiver no escritório vai pegar.');
+  } catch(e) { toast('Não foi possível salvar: ' + e.message); }
+  $('vmSalvar').disabled = false;
+}
+function zvFormSdr(){
+  const m = $('visModal'); if (!m) return; const on = m.classList.contains('open') && zvSdrManda();
+  let n = $('zvNotaSdr'); if (!n && $('vmCorWrap')) { n = document.createElement('div'); n.id = 'zvNotaSdr'; n.className = 'zv-sdr hide'; n.style.margin = '4px 0 8px'; n.style.gridColumn = '1/-1'; n.textContent = 'Esta visita vai para o bolsão do escritório. Quem estiver presente pega e atende.'; $('vmCorWrap').parentNode.insertBefore(n, $('vmCorWrap')); }
+  if (n) n.classList.toggle('hide', !on); if ($('vmCorWrap')) $('vmCorWrap').classList.toggle('hide', on); if (on && $('vmFilaAnjo')) $('vmFilaAnjo').classList.add('hide');
+}
+
+// ---------- celebração a cada reserva ----------
+function mzCelebrar(nomes, qtd){
+  let el = $('mzCel');
+  if (!el) { el = document.createElement('div'); el.id = 'mzCel'; el.addEventListener('click', e => { if (e.target === el || e.target.closest('.mzc-x')) el.classList.remove('on'); }); document.body.appendChild(el); }
+  const c = metaCfg(), n = mzConta(), antes = Math.max(0, n - (qtd || 1)), R = 578, px = mzProximo(n);
+  const quem = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : (nomes[0] || 'Equipe Frade');
+  el.innerHTML = `<button class="mzc-x" aria-label="Fechar">×</button><div class="mzc"><p class="mzc-k">${qtd > 1 ? qtd + ' RESERVAS NOVAS' : 'RESERVA FECHADA'}</p>
+    <div class="mzc-r"><svg viewBox="0 0 210 210"><circle class="bg" cx="105" cy="105" r="92"/><circle class="fg" id="mzRg" cx="105" cy="105" r="92" stroke-dasharray="${R}" stroke-dashoffset="${R * (1 - Math.min(1, antes / c.total))}"/></svg><div class="mzc-c"><b id="mzCn">${antes}</b><span>de ${c.total}</span></div></div>
+    <p class="mzc-w">${esc(quem)}</p><p class="mzc-s">${nomes.length > 1 ? 'fecharam juntos' : 'fechou agora'} • Equipe Frade</p>
+    ${px ? `<p class="mzc-f">Faltam <b>${px.falta}</b> para ${px.n} ${esc(px.txt)}</p>` : '<p class="mzc-f"><b>META DO MÊS BATIDA!</b></p>'}</div>`;
+  for (let i = 0; i < 40; i++) { const s = document.createElement('i'); s.className = 'mzc-n'; s.textContent = i % 3 ? '•' : '❄'; s.style.left = Math.random() * 100 + 'vw'; s.style.fontSize = (8 + Math.random() * 14) + 'px'; s.style.animationDuration = (3 + Math.random() * 3) + 's'; s.style.animationDelay = (Math.random() * 1.5) + 's'; el.appendChild(s); }
+  requestAnimationFrame(() => el.classList.add('on'));
+  setTimeout(() => { const cn = $('mzCn'), rg = $('mzRg'); if (cn) cn.textContent = n; if (rg) rg.style.strokeDashoffset = R * (1 - Math.min(1, n / c.total)); }, 900);
+  try { soltarConfete(160); } catch(e) {} try { vibrar([40, 60, 40]); } catch(e) {}
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 9000);
+}
+window.mzCelebrar = mzCelebrar;
+
+// ---------- Loja Frade ----------
+let ljPremios = [], _ljSub = null, _ljPts = { t:0, v:0 };
+const ljAberta = () => !!appCfg.lojaAberta || (mzAtiva() && mzConta() >= (metaCfg().loja || 20));
+const ljVe = () => souAtivo() && !souCorresp() && !souCeo() && metaCfg().mes === mesAtual();
+function ljAssinar(){ if (_ljSub || !ljVe()) return; _ljSub = onSnapshot(collection(db,'loja'), s => { ljPremios = s.docs.map(d => ({ id:d.id, ...d.data() })).filter(p => p.ativo !== false).sort((a, b) => (Number(a.pts) || 0) - (Number(b.pts) || 0)); if (view === 'loja') render(); }, e => console.warn('loja', e.code || e.message));
+  subsPapel.push(() => { try { _ljSub && _ljSub(); } catch(e) {} _ljSub = null; }); }
+// prêmios sugeridos (a gerência troca nome, pontos, quantidade e coloca a foto)
+const LJ_SUGESTAO = [{ nome:'Vale-lanche R$ 30', pts:150 }, { nome:'Vale-combustível R$ 50', pts:250 }, { nome:'Vale-delivery R$ 100', pts:400 }, { nome:'Cinema para 2', pts:500 }, { nome:'Jantar para 2', pts:800 }, { nome:'Fone bluetooth', pts:1200 }];
+function ljMeusPts(){ if (Date.now() - _ljPts.t < 60000) return _ljPts.v; let v = 0; try { const x = pontosDoMes(mesAtual()).find(y => y.uid === uidAtual); v = x ? Math.max(0, Math.round(x.pontos || 0)) : 0; } catch(e) {} _ljPts = { t:Date.now(), v }; return v; }
+function htmlLoja(){
+  if (!ljVe()) return '<div class="zv-vz"><b>Loja fechada</b>A loja volta no próximo mês.</div>';
+  const c = metaCfg(), n = mzConta(), ab = ljAberta(), pts = ljMeusPts(), lst = ljPremios.length ? ljPremios : (souDono() ? [] : LJ_SUGESTAO.map((p, i) => ({ id:'s' + i, ...p })));
+  const card = p => `<div class="lj-p"><div class="lj-im">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : dxSvg('gift')}</div><div class="lj-in"><b>${esc(p.nome)}</b><div class="lj-pt"><strong>${Number(p.pts) || 0}</strong><span>pts</span>${p.qtd ? `<em>${Number(p.qtd)} un.</em>` : ''}</div>${souDono() && ljPremios.length ? `<button class="lj-ed" onclick="ljEditar('${esc(p.id)}')">Editar</button>` : ''}</div></div>`;
+  return `<div class="an-topo"><div><h1>Loja Frade</h1><p class="an-sub">Seus pontos de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())} viram prêmios.</p></div></div>
+    <div class="lj-h"><small>Seu saldo</small><p>${pts} <span>pontos</span></p><div class="lj-pr"><div class="mz-bar"><i style="width:${Math.min(100, n / (c.loja || 20) * 100)}%"></i></div><span>${Math.min(n, c.loja || 20)} de ${c.loja || 20} reservas</span></div></div>
+    ${souDono() ? `<div class="lj-gest"><button class="btn btn-primary" onclick="ljEditar('')">Novo prêmio</button>${!ljPremios.length ? '<button class="btn btn-ghost" onclick="ljSugestoes()">Usar os prêmios sugeridos</button>' : ''}<button class="btn btn-ghost" onclick="ljAbrirFechar()">${appCfg.lojaAberta ? 'Trancar a loja' : 'Abrir a loja agora'}</button></div>` : ''}
+    <div class="lj-g">${lst.map(card).join('') || '<div class="zv-vz" style="grid-column:1/-1"><b>Nenhum prêmio cadastrado</b>Toque em "Novo prêmio" ou use os prêmios sugeridos.</div>'}
+    ${ab ? '' : `<div class="lj-lk"><i>${dxSvg('lock')}</i><b>Abre na ${c.loja || 20}ª reserva</b><span>${(c.loja || 20) - n > 0 ? `Faltam ${(c.loja || 20) - n} reserva${(c.loja || 20) - n === 1 ? '' : 's'} da equipe.` : ''} Quando abrir, quem juntou mais pontos leva mais.</span></div>`}</div>`;
+}
+let _ljFoto = '';
+window.ljEditar = id => {
+  if (!souDono()) return; const p = ljPremios.find(x => x.id === id) || { nome:'', pts:'', qtd:'', foto:'' }; _ljFoto = p.foto || '';
+  dxModal(id ? 'Editar prêmio' : 'Novo prêmio', `<label class="lj-foto" id="ljFotoBox" for="ljFotoIn">${_ljFoto ? `<img src="${esc(_ljFoto)}" alt="">` : 'Toque para colocar a foto do prêmio'}</label><input type="file" id="ljFotoIn" accept="image/*" class="hide" onchange="ljFotoEscolheu(this)">
+    <div class="fg" style="margin-top:12px"><label>Nome do prêmio</label><input id="ljNome" maxlength="50" value="${esc(p.nome)}"></div>
+    <div class="fg"><label>Pontos</label><input id="ljPts" type="number" inputmode="numeric" min="1" value="${esc(String(p.pts || ''))}"></div>
+    <div class="fg"><label>Quantidade disponível (vazio = sem limite)</label><input id="ljQtd" type="number" inputmode="numeric" min="0" value="${esc(String(p.qtd || ''))}"></div>`,
+    `<button class="btn btn-primary" onclick="ljSalvar('${esc(id)}')">Salvar prêmio</button>${id ? `<button class="btn btn-ghost" onclick="ljTirar('${esc(id)}')">Tirar da loja</button>` : ''}`);
+};
+window.ljFotoEscolheu = inp => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => { const L = 640, k = Math.min(1, L / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); _ljFoto = cv.toDataURL('image/jpeg', .8); $('ljFotoBox').innerHTML = `<img src="${_ljFoto}" alt="">`; }; im.src = r.result; }; r.readAsDataURL(f); };
+window.ljSalvar = async id => { const nome = $('ljNome').value.trim(), pts = Number($('ljPts').value) || 0, qtd = Number($('ljQtd').value) || 0; if (!nome || !pts) { toast('Coloque o nome e os pontos do prêmio'); return; }
+  try { await setDoc(doc(db,'loja', id || doc(collection(db,'loja')).id), { nome, pts, qtd, foto:_ljFoto || '', ativo:true, atualizadoEm:Date.now() }, { merge:true }); fechar('dxModal'); toast('Prêmio salvo'); } catch(e) { toast('Não deu para salvar: ' + e.message); } };
+window.ljTirar = async id => { if (!confirm('Tirar este prêmio da loja?')) return; try { await setDoc(doc(db,'loja',id), { ativo:false }, { merge:true }); fechar('dxModal'); } catch(e) { toast('Não deu: ' + e.message); } };
+window.ljSugestoes = async () => { try { const b = writeBatch(db); LJ_SUGESTAO.forEach(p => b.set(doc(collection(db,'loja')), { ...p, qtd:0, foto:'', ativo:true, atualizadoEm:Date.now() })); await b.commit(); toast('Prêmios sugeridos na loja. Toque em Editar para colocar as fotos.'); } catch(e) { toast('Não deu: ' + e.message); } };
+window.ljAbrirFechar = async () => { const v = !appCfg.lojaAberta; if (v && !confirm('Abrir a loja agora para todo mundo, antes da 20ª reserva?')) return; try { await setDoc(doc(db,'config','app'), { lojaAberta:v }, { merge:true }); appCfg.lojaAberta = v; render(); } catch(e) { toast('Não deu: ' + e.message); } };
+
+// ---------- competição das SDRs (só para as SDRs; trancada até definir as regras) ----------
+const scVe = () => souAtivo() && (souSdr() || (souGerente() && !souCeo())) && metaCfg().mes === mesAtual();
+function htmlSdrComp(){
+  if (!scVe()) return '';
+  const m = mesAtual(), g = new Map(), pg = (uid, nome) => { if (!uid) return null; if (!g.has(uid)) g.set(uid, { p:{ uid, nome:nome || 'SDR' }, marc:0, real:0 }); const x = g.get(uid); if (nome && x.p.nome === 'SDR') x.p.nome = nome; return x; };
+  (rkPessoas || []).filter(p => p.papel === 'sdr' && p.status === 'ativo').forEach(p => pg(p.uid, p.nome));
+  (rankingDocs || []).filter(r => r.sdrUid && String(r.date || '').slice(0, 7) === m && r.status !== 'Cancelada' && !r.semPontos && visitaDeSdr(r)).forEach(r => { const x = pg(r.sdrUid, r.sdrNome); x.marc++; if (r.status === 'Realizada') x.real++; });
+  zvLista.filter(x => x.status === 'livre' && x.sdrUid).forEach(v => { const x = pg(v.sdrUid, v.sdrNome); x.marc++; });
+  const l = [...g.values()].filter(x => { const p = (rkPessoas || []).find(y => y.uid === x.p.uid); return !p || (p.status !== 'bloqueado' && p.papel === 'sdr'); }).sort((a, b) => b.real - a.real || b.marc - a.marc);
+  const lib = !!(appCfg.sdrComp && appCfg.sdrComp.liberada);
+  return `<div class="an-topo"><div><h1>Competição SDR</h1><p class="an-sub">${esc(nomeMes(m).split(' ')[0])} • quem traz mais visitas</p></div></div>
+    <div class="sc-h"><small>Foco do mês</small><b>Visitas realizadas</b><p>Toda visita que você marcar vai para o bolsão do escritório.</p></div>
+    <div class="sc-l">${l.map((x, i) => `<div class="sc-r"><span class="p">${i + 1}º</span><span class="zv-av">${esc(dxIni(x.p.nome))}</span><p>${esc(nomeCurto(x.p.nome))}<small>${x.marc} marcada${x.marc === 1 ? '' : 's'} • ${x.real} realizada${x.real === 1 ? '' : 's'}</small></p><strong>${x.real}</strong></div>`).join('') || '<div class="zv-vz">Sem SDRs ativas.</div>'}
+    ${lib ? '' : `<div class="lj-lk"><i>${dxSvg('lock')}</i><b>Em breve</b><span>As regras e os prêmios da competição saem nos próximos dias.</span></div>`}</div>
+    ${souDono() ? `<div class="lj-gest"><button class="btn btn-ghost" onclick="scLiberar()">${lib ? 'Trancar a competição' : 'Liberar a competição'}</button></div>` : ''}`;
+}
+window.scLiberar = async () => { const v = !(appCfg.sdrComp && appCfg.sdrComp.liberada); try { await setDoc(doc(db,'config','app'), { sdrComp:{ ...(appCfg.sdrComp || {}), liberada:v } }, { merge:true }); appCfg.sdrComp = { ...(appCfg.sdrComp || {}), liberada:v }; render(); } catch(e) { toast('Não deu: ' + e.message); } };
+
+// ---------- pintura (chamada a cada render) ----------
+function pintarDez(){
+  try { zvAssinar(); } catch(e) {} try { ljAssinar(); } catch(e) {}
+  const set = (id, h) => { const el = $(id); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
+  set('metaTopo', view === 'hoje' ? htmlMetaTopo() : '');
+  set('agendaHoje', view === 'hoje' ? htmlAgendaHoje() : '');
+  if (view === 'bvisitas') set('bvCorpo', htmlBolsaoVisitas());
+  if (view === 'loja') set('ljCorpo', htmlLoja());
+  if (view === 'sdrcomp') set('scCorpo', htmlSdrComp());
+  const fl = $('dzfLoja'), fs = $('dzfSdr'); if (fl) fl.classList.toggle('on', ljVe()); if (fs) fs.classList.toggle('on', scVe() && souSdr());
+  document.documentElement.classList.toggle('eq-unica', eqUnicaMes(window.rankMesPts || mesAtual()));
+  try { zvFormSdr(); } catch(e) {}
+  try { if (!window._evAv) { window._evAv = 1; setTimeout(evAvisar, 4000); } } catch(e) {}
+}
+window.pintarDez = pintarDez;
+// o formulário da visita da SDR muda na hora em que abre (o bolsão no lugar da escolha do corretor)
+setTimeout(() => { const m = $('visModal'); if (!m) return; new MutationObserver(() => { try { zvFormSdr(); } catch(e) {} }).observe(m, { attributes:true, attributeFilter:['class'] }); }, 0);
+const dxBattle = (todos) => { const tot = todos.reduce((a, x) => a + (Number(x.pontos) || 0), 0); return `<div class="team-card eq-frade lead"><div class="ti">F</div><span>Equipe Frade</span><b>${tot}</b><span>pontos de todo mundo junto</span></div>`; };
+window.dxBattle = dxBattle;
+// ===================== fim v501 =====================
 
 </script>
 
