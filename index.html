@@ -6633,7 +6633,20 @@ function streak(){
   while (dias.has(d)) { n++; d = somaDias(d, -1); }
   return n;
 }
+// v502: na abertura do app os dados chegam todos juntos e o app pintava a tela dezenas de vezes seguidas
+// (no iPhone isso estourava a memória: "um problema ocorreu repetidamente"). Nos primeiros 30 s depois de entrar,
+// pinturas muito próximas viram uma só (no máximo uma a cada 0,5 s). Depois disso, tudo volta a ser na hora.
+let _rdT = 0, _rdPend = false, _rdIni = 0;
 function render(){
+  if (state && !_rdIni) _rdIni = Date.now();
+  const ag = Date.now();
+  if (_rdIni && ag - _rdIni < 30000 && _rdT && ag - _rdT < 500) {
+    if (!_rdPend) { _rdPend = true; setTimeout(() => { _rdPend = false; _rdT = Date.now(); _renderAgora(); }, 500 - (ag - _rdT)); }
+    return;
+  }
+  _rdT = ag; _renderAgora();
+}
+function _renderAgora(){
   window.__appOk = true; // v466: o app abriu (o vigia de tela preta desiste)
   if (!state) return;
   aplicarTema(); iaBolhaVis(); try { mbBolsaoVis(); } catch(e) {}
