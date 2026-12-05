@@ -3608,19 +3608,21 @@ html.natal .mz::before{content:"";position:absolute;left:-10px;top:-16px;width:4
 .agd-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:18px;padding:4px 8px;cursor:pointer}
 .agd-form{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:12px}
 .agd-form input:last-of-type{grid-column:1/-1}
-/* botões acima do + */
-.dzf{display:none}
+/* botões acima do + (fixos em todas as telas) */
+.dzf{display:none;position:fixed;right:18px;align-items:center;gap:10px;z-index:9;border:0;background:none;padding:0;cursor:pointer}
+body:has(#app:not(.hide)) .dzf.on{display:flex}
+html[data-view="loja"] #dzfLoja,html[data-view="sdrcomp"] #dzfSdr,html.fab-aberto .dzf,html.modo-tv .dzf,html.modo-tvr .dzf,html.modo-ceo .dzf,html.modo-corresp .dzf{display:none!important}
+.dzf span{background:var(--card);color:var(--text);font-size:12px;font-weight:700;border-radius:10px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,.14)}
+.dzf b{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;position:relative;color:#fff;box-shadow:0 10px 22px rgba(2,44,69,.25)}
+.dzf b svg{width:22px;height:22px}
+.dzf b i{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;color:#0f172a;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+.dzf b i svg{width:12px;height:12px}
+#dzfLoja b{background:#022C45}#dzfSdr b{background:#5b21b6}
+#dzfLoja{bottom:28px}#dzfSdr{bottom:94px}
 @media (max-width:900px){
-  html[data-view="hoje"] body:has(#app:not(.hide)) .dzf.on{display:flex}
-  .dzf{position:fixed;right:18px;align-items:center;gap:10px;z-index:9;border:0;background:none;padding:0;cursor:pointer}
-  .dzf span{background:var(--card);color:var(--text);font-size:12px;font-weight:700;border-radius:10px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,.14)}
-  .dzf b{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;position:relative;color:#fff;box-shadow:0 10px 22px rgba(2,44,69,.25)}
-  .dzf b svg{width:22px;height:22px}
-  .dzf b i{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;color:#0f172a;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
-  .dzf b i svg{width:12px;height:12px}
-  #dzfLoja{bottom:calc(146px + env(safe-area-inset-bottom))}#dzfLoja b{background:#022C45}
-  #dzfSdr{bottom:calc(212px + env(safe-area-inset-bottom))}#dzfSdr b{background:#5b21b6}
-  html.fab-aberto .dzf{display:none!important}
+  #dzfLoja{bottom:calc(146px + env(safe-area-inset-bottom))}#dzfSdr{bottom:calc(212px + env(safe-area-inset-bottom))}
+  .dzf span{display:none}
+  html[data-view="hoje"] .dzf span{display:block}
 }
 /* cápsula: metade das visitas (no lugar da Black Friday) */
 #mbBV{display:none}
@@ -8934,7 +8936,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 501;
+const APP_VERSAO = 502;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22560,7 +22562,7 @@ async function zvSdrSalvar(){
     b.set(doc(db,'bolsao_visitas',id), { status:'livre', dia:d.date, hora:d.time, mes:d.date.slice(0, 7), cliente:curto, empreendimento:d.empreendimento || '', sdrUid:uidAtual, sdrNome:perfil.nome || '', criadoPor:uidAtual, criadoEm:ag });
     b.set(doc(db,'bolsao_visitas_ficha',id), { criadoPor:uidAtual, criadoEm:ag, cliente:d.cliente, telefone:d.telefone, empreendimento:d.empreendimento || '', obs:d.obs || '', origem:d.origem || '', indicadoPor:d.indicadoPor || '', origemDetalhe:d.origemDetalhe || '', avaliacao:d.avaliacao || '' });
     await gravar(b.commit());
-    fechar('visModal'); toast('Visita no bolsão. Quem estiver no escritório vai pegar.');
+    fechar('visModal'); toast('Visita no bolsão. Se em 15 minutos ninguém pegar, você recebe um aviso.'); try { avisarCarteiro('bolsao_visita', id, true); } catch(e) {}
   } catch(e) { toast('Não foi possível salvar: ' + e.message); }
   $('vmSalvar').disabled = false;
 }
