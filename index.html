@@ -9154,7 +9154,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 510;
+const APP_VERSAO = 511;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -13535,7 +13535,10 @@ async function gravarResumoRobo(){
   } catch(e) { console.warn('resumo robô', e.message); }
 }
 function assinarZapCredito(){
-  zapCred = []; if (!souDono() || souCeo()) return;
+  /* v511: a leitura dos grupos de crédito junta milhares de mensagens e reprocessa tudo a cada abertura: no iPhone isso estourava a memória
+     ("um problema ocorreu repetidamente"). Agora roda só no computador do gestor; no celular não carrega nada disso */
+  const celular = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || window.matchMedia('(max-width: 900px)').matches;
+  zapCred = []; if (!souDono() || souCeo() || celular) return;
   if (!window._resRoboT) { window._resRoboT = setInterval(gravarResumoRobo, 10 * 60e3); setTimeout(gravarResumoRobo, 60e3); }
   subsPapel.push(onSnapshot(query(collection(db,'zap_credito'), where('em','>=', Date.parse((DOCS_NOVA_DESDE || '2026-11-01') + 'T00:00:00'))), s => {
     zapCred = s.docs.map(d => ({ id:d.id, ...d.data() })); clearTimeout(_zcT); _zcT = setTimeout(processarZapCredito, 20000);
@@ -13766,9 +13769,8 @@ function assinarBolsao(){
   ['a','b','c'].forEach(x => window['_bz_' + x] = []);
   const sub = (k, q) => subsPapel.push(onSnapshot(q, s => junta(k, s.docs.map(d => ({ id:d.id, ...d.data() }))), e => console.warn('bolsao', e.code || e.message)));
   if (souGerente()) { /* v510: a gerência ouvia o bolsão inteiro (10 mil clientes, 11 MB): no celular sem memória guardada o app travava. Agora: os livres/na fila + o que entrou ou foi pego nos últimos 45 dias (o histórico completo continua na busca do histórico) */
-    const corte = Date.now() - 45 * 864e5;
+    const corte = Date.now() - 10 * 864e5; /* v511: entram ~9 mil leads em 45 dias; 10 dias de atendimento bastam na tela (o histórico continua na busca) */
     sub('a', query(collection(db,'bolsao'), where('status','in',['livre','fila'])));
-    sub('b', query(collection(db,'bolsao'), where('criadoEm','>=',corte)));
     sub('c', query(collection(db,'bolsao'), where('pegoEm','>=',corte))); }
   else { sub('a', query(collection(db,'bolsao'), where('status','==','livre'))); sub('b', query(collection(db,'bolsao'), where('pegoPor','==',uidAtual)));
     if (souCoord()) sub('c', query(collection(db,'bolsao'), where('equipe','==', perfil.equipe || '-'))); }
