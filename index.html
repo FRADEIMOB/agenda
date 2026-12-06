@@ -2899,6 +2899,22 @@ html.dark .nt-bfp-tx{color:#e6eef5}
   .login #btnEntrar{height:54px;border-radius:14px;font-size:16px;background:#E65100;border-color:#E65100}
   .login #btnEntrar:hover{background:#C94600}
 }
+
+/* v507: suporte de acesso na tela de entrada */
+.sup-links{display:flex;justify-content:center;gap:8px;margin-top:14px;color:var(--muted);font-size:13.5px}
+.sup-box{margin-top:4px}
+.sup-box h3{font-size:24px;margin:6px 0 6px;color:var(--text)}
+.sup-tx{color:var(--muted);font-size:14.5px;margin:0 0 18px;line-height:1.5}
+.sup-voltar{background:none;border:0;color:var(--accent);font-weight:700;font-size:14px;padding:0;margin-bottom:14px;cursor:pointer}
+.sup-ja{display:block;margin:14px auto 0}
+.sup-res{background:var(--bg2,#f4f6f8);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:15px}
+.sup-res b{display:block;font-size:17px;margin-top:2px}
+.login.sup-on #authForm,.login.sup-on .switch-auth,.login.sup-on #supLinks,.login.sup-on .auth-box>h2,.login.sup-on #authSub{display:none!important}
+.sup-card{background:var(--card);border:1px solid var(--border);border-left:4px solid #E65100;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.sup-card h4{margin:0 0 8px;font-size:15px}
+.sup-card .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}
+.sup-card .it:first-of-type{border-top:0}
+.sup-card .it small{display:block;color:var(--muted)}
 </style>
 <style id="cp158">
 /* v168: Meus corretores por período */
@@ -4173,17 +4189,39 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <div class="brand"><img src="logo-frade-azul.png" alt="Frade Imóveis" style="width:190px;display:block"></div>
       <h2 id="authTitle">Bem-vindo de volta</h2>
       <p class="sub" id="authSub">Entre para acessar sua agenda.</p>
-      <div class="field hide" id="campoNome"><label for="nome">Seu nome completo</label><input id="nome" autocomplete="name" placeholder="Ex.: Ana Flávia Souza"></div>
+      <form id="authForm" method="post" action="#" autocomplete="on" onsubmit="event.preventDefault();entrar()"><div class="field hide" id="campoNome"><label for="nome">Seu nome completo</label><input id="nome" autocomplete="name" placeholder="Ex.: Ana Flávia Souza"></div>
       <div class="field hide" id="campoFone"><label for="foneCad">Seu WhatsApp</label><input id="foneCad" type="tel" inputmode="tel" autocomplete="tel" placeholder="(83) 99999-9999"></div>
       <div class="field hide" id="campoEquipe"><label for="equipeCad">Sua equipe</label><select id="equipeCad"><option value="">Carregando equipes…</option></select></div>
-      <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+      <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username email" inputmode="email" autocapitalize="off" placeholder="voce@email.com"></div>
       <div class="field"><label for="senha">Senha</label>
-        <div class="pass-wrap"><input id="senha" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')entrar()"><button class="icon-btn" type="button" onclick="verSenha()" title="Mostrar senha" data-ic="eye"></button></div>
+        <div class="pass-wrap"><input id="senha" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button class="icon-btn" type="button" onclick="verSenha()" title="Mostrar senha" data-ic="eye"></button></div>
       </div>
-      <div class="auth-row" id="rowEsqueci"><button class="link" onclick="esqueciSenha()">Esqueci minha senha</button></div>
-      <button class="btn btn-primary btn-block" id="btnEntrar" onclick="entrar()" style="padding:13px">Entrar</button>
-      <div class="msg" id="msg"></div>
+      <div class="auth-row" id="rowEsqueci"><button class="link" type="button" onclick="esqueciSenha()">Esqueci minha senha</button></div>
+      <button class="btn btn-primary btn-block" id="btnEntrar" type="submit" style="padding:13px">Entrar</button>
+      </form><div class="msg" id="msg"></div>
       <div class="switch-auth"><span id="switchTxt">Ainda não tem conta?</span> <button class="link" id="switchBtn" onclick="alternarModo()">Criar minha conta</button></div>
+      <div class="sup-links" id="supLinks"><button class="link" type="button" onclick="supAbrir('email')">Esqueci meu e-mail</button><span>·</span><button class="link" type="button" onclick="supAbrir('trocar')">Trocar meu e-mail</button></div>
+      <div class="sup-box hide" id="supBox">
+        <button class="sup-voltar" type="button" onclick="supFechar()">‹ Voltar para o login</button>
+        <div id="supEmail" class="hide">
+          <h3>Esqueci meu e-mail</h3><p class="sup-tx">Digite o WhatsApp que você cadastrou no app. Mostramos o e-mail da sua conta.</p>
+          <div class="field"><label for="supTel1">Seu WhatsApp</label><input id="supTel1" type="tel" inputmode="tel" placeholder="(83) 99999-9999"></div>
+          <button class="btn btn-primary btn-block" type="button" onclick="supVerEmail()">Ver meu e-mail</button>
+        </div>
+        <div id="supTrocar" class="hide">
+          <h3>Trocar meu e-mail</h3>
+          <div id="supPasso1"><p class="sup-tx">Informe o WhatsApp do seu cadastro e o e-mail novo. A gerência manda um código de confirmação no seu WhatsApp.</p>
+            <div class="field"><label for="supTel2">Seu WhatsApp</label><input id="supTel2" type="tel" inputmode="tel" placeholder="(83) 99999-9999"></div>
+            <div class="field"><label for="supNovo">E-mail novo</label><input id="supNovo" type="email" inputmode="email" autocapitalize="off" placeholder="voce@email.com"></div>
+            <button class="btn btn-primary btn-block" type="button" onclick="supPedir()">Pedir código</button>
+            <button class="link sup-ja" type="button" onclick="supPasso(2)">Já tenho o código</button></div>
+          <div id="supPasso2" class="hide"><p class="sup-tx">Digite o código de 6 números que chegou no seu WhatsApp.</p>
+            <div class="field"><label for="supTel3">Seu WhatsApp</label><input id="supTel3" type="tel" inputmode="tel" placeholder="(83) 99999-9999"></div>
+            <div class="field"><label for="supCod">Código</label><input id="supCod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="letter-spacing:.3em;font-weight:700"></div>
+            <button class="btn btn-primary btn-block" type="button" onclick="supConfirmar()">Confirmar e trocar</button></div>
+        </div>
+        <div class="msg" id="supMsg"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -4265,7 +4303,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="content">
       <!-- HOJE -->
       <section class="view" id="v-hoje">
-        <div id="metaTopo"></div><!-- v501: meta do mês -->
+        <div id="supHoje"></div><div id="metaTopo"></div><!-- v501: meta do mês -->
         <div class="page-head"><div><h1 id="saudacao"></h1><div class="sub" id="hojeData"></div></div><button class="btn btn-ghost gest hide" id="btAvisoHoje" onclick="novoAviso()">Publicar aviso</button></div>
         <div id="agendaHoje"></div>
         <div id="dzHojeFaixa"></div>
@@ -5028,7 +5066,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
           </div>
           <div class="card">
             <div class="card-head"><h2>Conta</h2></div>
-            <div class="set-row"><div><b>Alterar senha</b><span>Troque aqui mesmo, sem precisar de e-mail</span></div><button class="btn btn-ghost" onclick="trocarSenha()">Alterar</button></div>
+            <div class="set-row"><div><b>Alterar senha</b><span>Troque aqui mesmo, sem precisar de e-mail</span></div><button class="btn btn-ghost" onclick="trocarSenha()">Alterar</button></div><div class="set-row"><div><b>Trocar meu e-mail</b><span>O e-mail que você usa para entrar no app</span></div><button class="btn btn-ghost" onclick="trocarMeuEmail()">Trocar</button></div>
             <div class="set-row"><div><b>Sair da conta</b><span>Para entrar com outro perfil</span></div><button class="btn btn-danger" onclick="sair()">Sair</button></div>
           </div>
         </div>
@@ -6463,7 +6501,7 @@ window.entrar = async () => {
   msg(''); $('btnEntrar').disabled = true; $('btnEntrar').textContent = 'Aguarde...';
   try {
     if (modoCriar) { await createUserWithEmailAndPassword(auth, email, senha); contaRecemCriada = true; }
-    else { nomeCadastro = ''; equipeCadastro = ''; await signInWithEmailAndPassword(auth, email, senha); }
+    else { nomeCadastro = ''; equipeCadastro = ''; await signInWithEmailAndPassword(auth, email, senha); try { window.__salvarLogin(email, senha); } catch(e) {} }
   } catch(e) { msg(traduzErro(e)); if (modoCriar) { nomeCadastro = ''; equipeCadastro = ''; } }
   $('btnEntrar').disabled = false; $('btnEntrar').textContent = modoCriar ? 'Criar minha conta' : 'Entrar';
 };
@@ -6505,6 +6543,72 @@ window.esqueciSenha = async () => {
   if (!email) { msg('Digite seu e-mail acima primeiro.'); return; }
   try { const via = await enviarLinkSenha(email); msg(via === 'frade' ? 'Enviamos um link para criar uma nova senha no seu e-mail (remetente: Frade Imóveis). Confira também o spam.' : 'Enviamos um link de redefinição para o seu e-mail. Se não aparecer em alguns minutos, olhe a pasta de spam.', true); }
   catch(e) { msg(traduzErro(e)); }
+};
+
+// ================= v507: login salvo no celular + suporte de acesso =================
+try { const ue = localStorage.getItem('fradeUltEmail'); if (ue && !$('email').value) $('email').value = ue; } catch(e) {}
+const supURL = p => CARTEIRO_URL.replace(/\/$/, '') + '/suporte/' + p;
+async function supPost(p, corpo){ const r = await fetch(supURL(p), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(corpo) }); return r.json().catch(() => ({ ok:false, erro:'sem resposta' })); }
+function supMsgT(t, ok){ const m = $('supMsg'); m.innerHTML = t; m.classList.toggle('ok', !!ok); }
+window.supAbrir = modo => { $('login').classList.add('sup-on'); $('supBox').classList.remove('hide'); $('supEmail').classList.toggle('hide', modo !== 'email'); $('supTrocar').classList.toggle('hide', modo !== 'trocar'); supPasso(1); supMsgT(''); };
+window.supFechar = () => { $('login').classList.remove('sup-on'); $('supBox').classList.add('hide'); supMsgT(''); };
+window.supPasso = n => { $('supPasso1').classList.toggle('hide', n !== 1); $('supPasso2').classList.toggle('hide', n !== 2); if (n === 2 && !$('supTel3').value) $('supTel3').value = $('supTel2').value; supMsgT(''); };
+window.supVerEmail = async () => {
+  const tel = $('supTel1').value; supMsgT('Procurando...', true);
+  const j = await supPost('email', { telefone:tel });
+  if (!j.ok) { supMsgT(esc(j.erro || 'Não deu certo.')); return; }
+  supMsgT('<div class="sup-res">' + j.contas.map(c => 'Conta de ' + esc(c.nome) + '<b>' + esc(c.email) + '</b>').join('<br>') + '</div><p style="margin-top:10px">Lembrou? Volte e entre com esse e-mail. Se não tem mais acesso a ele, toque em "Trocar meu e-mail".</p>', true);
+};
+window.supPedir = async () => {
+  const tel = $('supTel2').value, novo = $('supNovo').value.trim(); supMsgT('Enviando o pedido...', true);
+  const j = await supPost('pedir', { telefone:tel, novoEmail:novo });
+  if (!j.ok) { supMsgT(esc(j.erro || 'Não deu certo.')); return; }
+  $('supTel3').value = tel; supPasso(2);
+  supMsgT('Pedido enviado, ' + esc(j.nome || '') + '. A gerência vai mandar o código no seu WhatsApp. Quando chegar, digite aqui.', true);
+};
+window.supConfirmar = async () => {
+  const tel = $('supTel3').value, cod = $('supCod').value; supMsgT('Conferindo...', true);
+  const j = await supPost('confirmar', { telefone:tel, codigo:cod });
+  if (!j.ok) { supMsgT(esc(j.erro || 'Não deu certo.')); return; }
+  try { localStorage.setItem('fradeUltEmail', j.email); } catch(e) {}
+  supFechar(); $('email').value = j.email; $('senha').value = '';
+  msg('Pronto! Seu e-mail agora é ' + j.email + '. ' + (j.linkSenha ? 'Enviamos nele um link para criar uma senha nova, caso precise.' : 'Entre com a sua senha de sempre.'), true);
+};
+// depois de entrar: guarda o e-mail e oferece salvar a senha (Android/Chrome); no iPhone o próprio iOS oferece pelo formulário
+window.__salvarLogin = async (email, senha) => {
+  try { localStorage.setItem('fradeUltEmail', email); } catch(e) {}
+  try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) await navigator.credentials.store(new PasswordCredential({ id:email, password:senha, name:email })); } catch(e) {}
+};
+// gerência: pedidos de troca de e-mail na tela Hoje
+let _supT = 0, _supL = [];
+async function supCarregar(forca){
+  if (!souGerente() || souCeo() || !auth.currentUser) return; if (!forca && Date.now() - _supT < 60000) return; _supT = Date.now();
+  try { const t = await auth.currentUser.getIdToken(); const r = await fetch(CARTEIRO_URL, { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ tipo:'sup_listar' }) });
+    const j = await r.json(); _supL = j.ok ? j.pedidos || [] : []; supPintar(); } catch(e) {}
+}
+function supPintar(){
+  const el = $('supHoje'); if (!el) return;
+  const h = view === 'hoje' && _supL.length ? `<div class="sup-card"><h4>🔐 Pedidos de troca de e-mail (${_supL.length})</h4>${_supL.map(p => `<div class="it"><div>${esc(p.nome)}<small>novo e-mail: ${esc(p.novoEmail)}${p.status === 'codigo' ? ' · código já enviado' : ''}</small></div><button class="btn btn-primary" style="padding:9px 14px" onclick="supMandarCodigo('${esc(p.uid)}')">${p.status === 'codigo' ? 'Mandar de novo' : 'Enviar código'}</button></div>`).join('')}</div>` : '';
+  if (el._h !== h) { el.innerHTML = h; el._h = h; }
+}
+window.supMandarCodigo = async uid => {
+  try { const t = await auth.currentUser.getIdToken(); const r = await fetch(CARTEIRO_URL, { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ tipo:'sup_codigo', id:uid }) });
+    const j = await r.json(); if (!j.ok) { toast(j.erro || 'Não deu certo'); return; }
+    let tel = String(j.telefone || ''); if (!tel.startsWith('55')) tel = '55' + tel;
+    const txt = `Olá, ${j.nome}! Aqui é da Frade Imóveis.\n\nSeu código para trocar o e-mail do app é: *${j.codigo}*\n\nDigite esse código no app em "Trocar meu e-mail". Ele vale por 30 minutos. O e-mail novo será ${j.novoEmail}.`;
+    window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(txt), '_blank');
+    toast('Código gerado. Confira a mensagem e toque em enviar no WhatsApp.'); supCarregar(true);
+  } catch(e) { toast('Não deu certo: ' + e.message); }
+};
+// configurações: trocar o próprio e-mail
+window.trocarMeuEmail = async () => {
+  const novo = (prompt('Digite o seu e-mail novo:', '') || '').trim(); if (!novo) return;
+  if (!confirm('Trocar o seu e-mail de acesso para ' + novo + '? Depois disso você entra no app com ele.')) return;
+  try { const t = await auth.currentUser.getIdToken(); const r = await fetch(CARTEIRO_URL, { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ tipo:'sup_meu_email', novoEmail:novo }) });
+    const j = await r.json(); if (!j.ok) { toast(j.erro || 'Não deu certo'); return; }
+    emailAtual = j.email; try { localStorage.setItem('fradeUltEmail', j.email); } catch(e) {}
+    toast('E-mail trocado para ' + j.email + ' ✓'); try { await auth.currentUser.reload(); } catch(e) {}
+  } catch(e) { toast('Não deu certo: ' + e.message); }
 };
 window.trocarSenha = () => { $('snAtual').value = ''; $('snNova').value = ''; $('snNova2').value = ''; abrir('senhaModal'); setTimeout(() => $('snAtual').focus(), 80); };
 window.salvarNovaSenha = async () => {
@@ -8994,7 +9098,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 506;
+const APP_VERSAO = 507;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22709,6 +22813,7 @@ function pintarDez(){
   try { zvAssinar(); } catch(e) {} try { ljAssinar(); } catch(e) {}
   const set = (id, h) => { const el = $(id); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
   set('metaTopo', view === 'hoje' ? htmlMetaTopo() : '');
+  try { if (view === 'hoje') supCarregar(); supPintar(); } catch(e) {}
   set('agendaHoje', view === 'hoje' ? htmlAgendaHoje() : '');
   if (view === 'bvisitas') set('bvCorpo', htmlBolsaoVisitas());
   if (view === 'loja') set('ljCorpo', htmlLoja());
