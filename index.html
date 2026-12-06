@@ -2065,6 +2065,16 @@ html[data-theme="dark"] .an-alerta{background:#2a1a0c;border-color:#7c2d12;color
 .au-txt{padding:12px 14px 14px;display:grid;gap:3px}.au-txt b{font-size:15px;line-height:1.3}.au-txt>span{color:var(--muted);font-size:13px}
 .au-quem{height:5px;border-radius:9px;background:var(--border);margin-top:8px;overflow:hidden}.au-quem i{display:block;height:100%;background:var(--ok)}.au-qt{color:var(--muted);font-size:12px}
 .au-vazio{text-align:center;padding:50px 20px;background:var(--card);border:1px dashed var(--border);border-radius:20px}.au-vazio span{font-size:44px}.au-vazio b{display:block;font-size:17px;margin:8px 0 4px}.au-vazio p{color:var(--muted);max-width:420px;margin:auto}
+.lv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 0 rgba(239,68,68,.6)}
+.ja .lv-dot{animation:lvPulso 1.4s infinite}@keyframes lvPulso{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.lv-sel{display:inline-flex;align-items:center;font-weight:800;font-size:12px;letter-spacing:.04em;color:#fff;background:#022C45;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.ja .lv-sel{background:#dc2626}.ja .lv-sel .lv-dot{background:#fff}
+.lv-hoje{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid #fecaca;border-radius:16px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.lv-hoje>div{flex:1;min-width:0}.lv-hoje b{display:block}.lv-hoje small{color:var(--muted)}
+.lv-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:14px;margin:0 0 16px}.lv-card.ja{border-color:#fca5a5}
+.lv-topo{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.lv-tx{flex:1;min-width:160px}.lv-tx b{display:block;font-size:16px}.lv-tx small{color:var(--muted)}
+.lv-video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.lv-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lv-enc{color:var(--danger)}
 .au-hoje{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
 .au-hoje>span{font-size:26px}.au-hoje div{flex:1;min-width:0;display:grid}.au-hoje small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .au-capa-ler{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 40%,#1f1406));flex-direction:column;gap:6px;padding:14px;text-align:center}.au-capa-ler .au-ic{font-size:34px}.au-ler-tit{color:#fff;font-weight:800;font-size:16px;line-height:1.2;max-width:90%}
@@ -4649,7 +4659,8 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       </section>
 
       <section class="view" id="v-aulas">
-        <div class="au-topo"><div class="au-prog" id="auProg"></div><button class="btn btn-ghost hide" id="auImpBt" onclick="document.getElementById('auImpArq').click()">📥 Importar material</button><input type="file" id="auImpArq" class="hide" accept=".json,application/json" onchange="importarMaterial(this)"><button class="btn btn-primary hide" id="auNovaBt" onclick="novaAula()">+ Nova aula</button></div>
+        <div class="au-topo"><div class="au-prog" id="auProg"></div><button class="btn btn-ghost hide" id="auImpBt" onclick="document.getElementById('auImpArq').click()">📥 Importar material</button><input type="file" id="auImpArq" class="hide" accept=".json,application/json" onchange="importarMaterial(this)"><button class="btn btn-ghost hide" id="auLiveBt" onclick="novaLive()"><span class="lv-dot"></span>Live</button><button class="btn btn-primary hide" id="auNovaBt" onclick="novaAula()">+ Nova aula</button></div>
+        <div id="auLive"></div>
         <div class="au-tabs" id="auTabs"></div>
         <div id="auLista"></div>
       </section>
@@ -6130,6 +6141,20 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <div class="hint" style="margin-top:10px">YouTube: <b>Não listado</b>. Drive: <b>qualquer pessoa com o link</b>.</div>
     </div>
     <div class="sheet-foot"><button class="btn btn-ghost hide" style="color:var(--danger)" id="auExcluir" onclick="excluirAula()">Excluir</button><span style="flex:1"></span><button class="btn btn-ghost" onclick="fechar('auEdModal')">Cancelar</button><button class="btn btn-primary" id="auSalvarBt" onclick="salvarAula()">Publicar aula</button></div>
+  </div>
+</div>
+<div class="modal" id="lvModal">
+  <div class="sheet" style="width:min(520px,100%)">
+    <div class="sheet-head"><h2>Live de treinamento</h2><button class="icon-btn" onclick="fechar('lvModal')" data-ic="x"></button></div>
+    <div class="sheet-body">
+      <div class="fg"><label>Link da live no YouTube</label><input id="lvUrl" placeholder="Cole o link da transmissão (youtube.com/live/…)" oninput="lvPrevia()"><div class="hint" id="lvPrev"></div></div>
+      <div class="fg"><label>Título</label><input id="lvTit" maxlength="100" placeholder="Ex.: O Lobo das Ligações"></div>
+      <div class="row2"><div class="fg"><label>Quem apresenta</label><input id="lvProf" maxlength="60"></div>
+        <div class="fg"><label>Começa às</label><input id="lvHora" type="time" value="10:00"></div></div>
+      <label class="fv-chk"><input type="checkbox" id="lvAvisar" checked> Avisar a equipe no celular agora</label>
+      <div class="hint" style="margin-top:10px">A live aparece no topo de <b>Aulas</b> e no <b>Hoje</b> de todos. Quando você encerrar, a gravação continua em Aulas, em <b>Treinamentos ao vivo</b>.</div>
+    </div>
+    <div class="sheet-foot"><span style="flex:1"></span><button class="btn btn-ghost" onclick="fechar('lvModal')">Cancelar</button><button class="btn btn-primary" onclick="salvarLive()">Publicar live</button></div>
   </div>
 </div>
 <div class="modal" id="ciCamModal">
@@ -9161,7 +9186,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 516;
+const APP_VERSAO = 517;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -14989,7 +15014,7 @@ function auTemaInfo(t){ const k = String(t || 'geral'); if (AU_TEMAS[k]) return 
   return { nome:k, ic:'🎓', cor:cores[h % cores.length] }; }
 function auTemaChave(txt){ const t = String(txt || '').trim().slice(0, 40); if (!t) return 'geral'; const n = norm(t);
   const k = Object.keys(AU_TEMAS).find(x => x === n || norm(AU_TEMAS[x].nome) === n); return k || t; }
-const AU_TEMAS = { estudo:{ nome:'Material de estudo', ic:'📖', cor:'#b45309' }, crm:{ nome:'CRM', ic:'📇', cor:'#2563eb' }, financiamento:{ nome:'Financiamento', ic:'🏦', cor:'#0f9d76' }, geral:{ nome:'Outros assuntos', ic:'🎓', cor:'#7c3aed' } };
+const AU_TEMAS = { estudo:{ nome:'Material de estudo', ic:'📖', cor:'#b45309' }, crm:{ nome:'CRM', ic:'📇', cor:'#2563eb' }, financiamento:{ nome:'Financiamento', ic:'🏦', cor:'#0f9d76' }, geral:{ nome:'Outros assuntos', ic:'🎓', cor:'#7c3aed' }, aovivo:{ nome:'Treinamentos ao vivo', ic:'🔴', cor:'#dc2626' } };
 function assinarAulas(){
   aulas = []; aulasVistas = []; if (!souAtivo()) return;
   subsPapel.push(onSnapshot(collection(db,'aulas'), s => { aulas = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.tema || '').localeCompare(b.tema || '') || (a.ordem || 99) - (b.ordem || 99) || (a.criadoEm || 0) - (b.criadoEm || 0)); render(); }, e => console.warn('aulas', e.code || e.message)));
@@ -15051,7 +15076,8 @@ window.auMover = async (id, passo) => {
 };
 function renderAulas(){
   if (view !== 'aulas' || !$('auLista')) return;
-  $('auNovaBt').classList.toggle('hide', !(souGerente())); $('auImpBt').classList.toggle('hide', !(souGerente()));
+  $('auNovaBt').classList.toggle('hide', !(souGerente())); $('auImpBt').classList.toggle('hide', !(souGerente())); $('auLiveBt')?.classList.toggle('hide', !(souGerente()));
+  if ($('auLive')) { const h = htmlLive(true); if ($('auLive')._h !== h) { $('auLive').innerHTML = h; $('auLive')._h = h; } }
   const meus = ['corretor','coordenador','sdr','anjo'].includes(perfil?.papel), tot = aulas.length, vi = aulas.filter(a => auAssistiu(a.id)).length;
   { let av = $('auTreino'); if (!av && $('auProg')) { av = document.createElement('div'); av.id = 'auTreino'; av.className = 'treino-aviso'; $('auProg').parentNode.insertBefore(av, $('auProg')); }
     if (av) { av.classList.toggle('hide', !souTreino()); if (souTreino()) av.innerHTML = `<b>Bem-vindo à Frade!</b> Assista às aulas e toque em <b>Terminei de assistir</b> no fim de cada uma.`; } }
@@ -15064,7 +15090,36 @@ function renderAulas(){
     return `<section class="au-trilha"><h3><span style="--c:${t.cor}">${t.ic}</span>${t.nome}<small>${l.length} aula${l.length > 1 ? 's' : ''}${meus ? ` · ${l.filter(a => auAssistiu(a.id)).length} assistida${l.filter(a => auAssistiu(a.id)).length === 1 ? '' : 's'}` : ''}</small></h3><div class="au-grade">${l.map((a, i) => htmlAulaCard(a, i)).join('')}</div></section>`; }).join('');
 }
 window.auFiltro = k => { auTema = k; renderAulas(); };
+// v517: live de treinamento — é uma aula com aoVivo:true; ao encerrar vira gravação em "Treinamentos ao vivo"
+const liveAtual = () => aulas.find(a => a.aoVivo && auParaMim(a)) || (souGerente() ? aulas.find(a => a.aoVivo) : null);
+function lvQuando(a){ const h = a.liveHora || ''; if (!h) return { ja:true, txt:'Ao vivo agora' };
+  const [hh, mm] = h.split(':').map(Number), d = new Date(); const ini = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm);
+  const dia = a.liveDia || hojeISO(); if (dia > hojeISO()) return { ja:false, txt:'Começa ' + parseISO(dia).toLocaleDateString('pt-BR', { weekday:'long' }) + ' às ' + h };
+  return Date.now() >= ini.getTime() - 5 * 60e3 ? { ja:true, txt:'Ao vivo agora' } : { ja:false, txt:'Começa hoje às ' + h }; }
+function htmlLive(grande){
+  const a = liveAtual(); if (!a) return ''; const q = lvQuando(a), v = auVideo(a.url);
+  const ger = souGerente() ? `<button class="btn btn-ghost lv-enc" onclick="event.stopPropagation();encerrarLive('${a.id}')">Encerrar live</button>` : '';
+  if (!grande) return `<div class="lv-hoje ${q.ja ? 'ja' : ''}" onclick="setView('aulas')"><span class="lv-sel"><span class="lv-dot"></span>${q.ja ? 'AO VIVO' : 'LIVE'}</span><div><b>${esc(a.titulo)}</b><small>${esc(q.txt)}${a.professor ? ' · com ' + esc(a.professor) : ''}</small></div><button class="btn btn-primary">${q.ja ? 'Assistir' : 'Ver'}</button></div>`;
+  return `<div class="lv-card ${q.ja ? 'ja' : ''}"><div class="lv-topo"><span class="lv-sel"><span class="lv-dot"></span>${q.ja ? 'AO VIVO' : 'LIVE'}</span><div class="lv-tx"><b>${esc(a.titulo)}</b><small>${esc(q.txt)}${a.professor ? ' · com ' + esc(a.professor) : ''}</small></div>${ger}</div>
+    ${v && v.tipo === 'youtube' ? `<div class="lv-video"><iframe src="${v.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="au-fora" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">A live não carregou? Abrir no YouTube</a>` : '<div class="au-semv">O link da live não é do YouTube.</div>'}</div>`; }
+window.lvPrevia = () => { const v = auVideo($('lvUrl').value); $('lvPrev').textContent = !$('lvUrl').value.trim() ? '' : v && v.tipo === 'youtube' ? '✓ Link do YouTube reconhecido' : 'Esse link não parece ser do YouTube'; };
+window.novaLive = () => { if (!souGerente()) return; const a = aulas.find(x => x.aoVivo);
+  $('lvUrl').value = a?.url || ''; $('lvTit').value = a?.titulo || ''; $('lvProf').value = a?.professor || perfil.nome || ''; $('lvHora').value = a?.liveHora || '10:00'; $('lvAvisar').checked = !a; lvPrevia(); abrir('lvModal'); };
+window.salvarLive = async () => {
+  const url = $('lvUrl').value.trim(), titulo = $('lvTit').value.trim(), v = auVideo(url);
+  if (!v || v.tipo !== 'youtube') return toast('Cole o link da live do YouTube');
+  if (!titulo) return toast('Escreva o título da live');
+  const agora = new Date(), hora = $('lvHora').value || '';
+  const dia = hora && hora < String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0') && agora.getHours() >= 18 ? iso(new Date(agora.getTime() + 864e5)) : hojeISO();
+  const d = { url, titulo, professor:$('lvProf').value.trim(), tema:'aovivo', aoVivo:true, liveHora:hora, liveDia:dia, obrigatoria:false, papeis:[], tipo:'video', capaVideo:true };
+  try { const a = aulas.find(x => x.aoVivo);
+    if (a) { await gravar(setDoc(doc(db,'aulas',a.id), d, { merge:true })); if ($('lvAvisar').checked) avisarCarteiro('aula', a.id, true); }
+    else { const r = await addDoc(collection(db,'aulas'), { ...d, ordem:1, criadoEm:Date.now(), porUid:uidAtual, porNome:perfil.nome }); if ($('lvAvisar').checked) avisarCarteiro('aula', r.id, true); }
+    fechar('lvModal'); toast('Live publicada'); render(); } catch(e) { toast('Erro: ' + e.message); } };
+window.encerrarLive = async id => { if (!confirm('Encerrar a live? Ela sai do topo e a gravação fica em Aulas, em Treinamentos ao vivo.')) return;
+  try { await gravar(setDoc(doc(db,'aulas',id), { aoVivo:false, encerradaEm:Date.now(), obrigatoria:true }, { merge:true })); toast('Live encerrada. A gravação ficou em Aulas.'); render(); } catch(e) { toast('Erro: ' + e.message); } };
 function htmlAulasHoje(){
+  const lv = htmlLive(false); if (lv) return lv;
   const p = auPendentes(); if (!p.length) return '';
   const a = p[0];
   return `<div class="au-hoje" onclick="abrirAula('${a.id}')"><span class="au-ic">${IC.play}</span><div><b>${p.length > 1 ? `Você tem ${p.length} aulas para assistir` : 'Aula para você assistir'}</b><small>${esc(a.titulo)} · com ${esc(a.professor || '')}</small></div><button class="btn btn-primary">Assistir</button></div>`;
