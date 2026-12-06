@@ -2915,6 +2915,63 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .sup-card .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}
 .sup-card .it:first-of-type{border-top:0}
 .sup-card .it small{display:block;color:var(--muted)}
+
+/* v508: loja na tela Hoje do celular (o botão flutuante saiu da frente) */
+#lojaHoje{display:none}
+@media (max-width:900px){#lojaHoje{display:block}}
+.loja-hoje{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border);background:var(--card);border-radius:16px;padding:10px 14px 10px 10px;margin:0 0 14px;text-align:left;font-family:inherit;cursor:pointer}
+.loja-hoje .dzf-ic{width:38px;height:38px}
+.loja-hoje span{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.loja-hoje b{font-size:14.5px;color:var(--text)}
+.loja-hoje small{font-size:12px;color:var(--muted);margin-top:3px}
+.loja-hoje.lib small{color:#16a34a;font-weight:600}
+.loja-hoje em{font-style:normal;font-size:22px;color:var(--muted)}
+
+/* v508: loja nova */
+.lj2{max-width:1100px}
+.lj2-h{position:relative;overflow:hidden;border-radius:26px;padding:26px 28px;background:radial-gradient(500px 260px at 100% 0%,rgba(255,122,26,.35),transparent 60%),linear-gradient(135deg,#022C45,#04406A);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.lj2-h:after{content:"";position:absolute;left:-60px;bottom:-120px;width:260px;height:260px;border-radius:50%;border:40px solid rgba(255,255,255,.04)}
+.lj2-h-t small{font-size:12.5px;font-weight:700;color:#FFB27A}
+.lj2-h h1{font-size:30px;line-height:1.08;letter-spacing:-.03em;margin:6px 0 18px;color:#fff;max-width:13em}
+.lj2-saldo{display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px 16px 10px 10px;position:relative;z-index:1}
+.lj2-saldo .moeda{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#7A3A00;background:radial-gradient(circle at 30% 30%,#FFE08A,#F5A524 70%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.lj2-saldo b{display:block;font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.lj2-saldo small{font-size:12px;color:#C8D5DE}
+.lj2-anel{position:relative;width:132px;height:132px;flex:none;z-index:1}
+.lj2-anel svg{width:100%;height:100%;transform:rotate(-90deg)}
+.lj2-anel circle{fill:none;stroke-width:10;stroke-linecap:round}
+.lj2-anel .bg{stroke:rgba(255,255,255,.12)}.lj2-anel .fg{stroke:#FF7A1A;transition:stroke-dashoffset 1s ease}
+.lj2-anel>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.lj2-anel b{font-size:30px;font-weight:800;line-height:1}.lj2-anel b span{font-size:15px;color:#9FB3C1}
+.lj2-anel small{font-size:10.5px;color:#C8D5DE;margin-top:4px;max-width:80px;line-height:1.2}
+.lj2-aviso{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
+.lj2-aviso i{width:40px;height:40px;border-radius:12px;background:#FFF1E6;color:#E65100;display:grid;place-items:center;flex:none}
+.lj2-aviso i svg{width:20px;height:20px}
+.lj2-aviso b{display:block;font-size:14.5px}.lj2-aviso span{font-size:13px;color:var(--muted)}
+.lj2-tit{font-size:19px;margin:22px 0 12px;letter-spacing:-.02em}
+.lj2-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.lj2-p{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.lj2-p:hover{transform:translateY(-3px);box-shadow:0 18px 34px -22px rgba(2,44,69,.45)}
+.lj2-im{position:relative;height:128px;display:grid;place-items:center;background:var(--bg);color:var(--fg)}
+.lj2-im svg{width:54px;height:54px}
+.lj2-im img{width:100%;height:100%;object-fit:cover}
+.lj2-im em{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:800;background:#fff;color:var(--fg);border-radius:999px;padding:3px 8px}
+.lj2-in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.lj2-in b{font-size:14.5px;line-height:1.25}
+.lj2-pt{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto}
+.lj2-pt span{font-size:12px;color:var(--muted);font-weight:700}.lj2-pt strong{font-size:20px;color:var(--text);font-weight:800}
+.lj2-pt small{font-size:11.5px;color:var(--muted);font-weight:600}.lj2-pt small.ok{color:#16a34a}
+.lj2-bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}
+.lj2-bar i{display:block;height:100%;border-radius:9px}
+.lj2-breve{grid-column:1/-1;text-align:center;padding:40px 20px;border:2px dashed var(--border);border-radius:22px}
+.lj2-breve b{display:block;font-size:18px}.lj2-breve span{color:var(--muted);font-size:14px}
+@media (max-width:600px){
+  .lj2-h{padding:20px;border-radius:22px;align-items:flex-start}
+  .lj2-h h1{font-size:23px}
+  .lj2-anel{width:96px;height:96px}.lj2-anel b{font-size:22px}.lj2-anel small{font-size:9.5px}
+  .lj2-g{grid-template-columns:1fr 1fr;gap:10px}
+  .lj2-im{height:100px}.lj2-im svg{width:42px;height:42px}
+}
 </style>
 <style id="cp158">
 /* v168: Meus corretores por período */
@@ -4303,7 +4360,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="content">
       <!-- HOJE -->
       <section class="view" id="v-hoje">
-        <div id="supHoje"></div><div id="metaTopo"></div><!-- v501: meta do mês -->
+        <div id="supHoje"></div><div id="metaTopo"></div><div id="lojaHoje"></div><!-- v501: meta do mês -->
         <div class="page-head"><div><h1 id="saudacao"></h1><div class="sub" id="hojeData"></div></div><button class="btn btn-ghost gest hide" id="btAvisoHoje" onclick="novoAviso()">Publicar aviso</button></div>
         <div id="agendaHoje"></div>
         <div id="dzHojeFaixa"></div>
@@ -6789,8 +6846,8 @@ let _rdT = 0, _rdPend = false, _rdIni = 0;
 function render(){
   if (state && !_rdIni) _rdIni = Date.now();
   const ag = Date.now();
-  if (_rdIni && ag - _rdIni < 30000 && _rdT && ag - _rdT < 500) {
-    if (!_rdPend) { _rdPend = true; setTimeout(() => { _rdPend = false; _rdT = Date.now(); _renderAgora(); }, 500 - (ag - _rdT)); }
+  if (_rdIni && ag - _rdIni < 90000 && _rdT && ag - _rdT < 1200) { /* v508: abertura sem memória guardada (link novo) chega tudo de uma vez: segura mais os desenhos */
+    if (!_rdPend) { _rdPend = true; setTimeout(() => { _rdPend = false; _rdT = Date.now(); _renderAgora(); }, 1200 - (ag - _rdT)); }
     return;
   }
   _rdT = ag; _renderAgora();
@@ -9098,7 +9155,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 507;
+const APP_VERSAO = 508;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22763,14 +22820,35 @@ const LJ_SUGESTAO = [{ nome:'Vale-lanche R$ 30', pts:150 }, { nome:'Vale-combust
 function ljMeusPts(){ if (Date.now() - _ljPts.t < 60000) return _ljPts.v; let v = 0; try { const x = pontosDoMes(mesAtual()).find(y => y.uid === uidAtual); v = x ? Math.max(0, Math.round(x.pontos || 0)) : 0; } catch(e) {} _ljPts = { t:Date.now(), v }; return v; }
 function htmlLoja(){
   if (!ljVe()) return '<div class="zv-vz"><b>Loja fechada</b>A loja volta no próximo mês.</div>';
-  const c = metaCfg(), n = mzConta(), ab = ljAberta(), pts = ljMeusPts(), mostra = !!appCfg.lojaVitrine || souDono(), lst = !mostra ? [] : (ljPremios.length ? ljPremios : LJ_SUGESTAO.map((p, i) => ({ id:'s' + i, ...p }))); /* v505: os prêmios só aparecem para os corretores quando a gerência liberar a vitrine */
-  const card = p => `<div class="lj-p"><div class="lj-im">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : dxSvg('gift')}</div><div class="lj-in"><b>${esc(p.nome)}</b><div class="lj-pt"><strong>${Number(p.pts) || 0}</strong><span>pts</span>${p.qtd ? `<em>${Number(p.qtd)} un.</em>` : ''}</div>${souDono() && ljPremios.length ? `<button class="lj-ed" onclick="ljEditar('${esc(p.id)}')">Editar</button>` : ''}</div></div>`;
-  return `<div class="an-topo"><div><h1>Loja Frade</h1><p class="an-sub">Seus pontos de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())} viram prêmios.</p></div></div>
-    <div class="lj-h"><small>Seu saldo</small><p>${pts} <span>pontos</span></p><div class="lj-pr"><div class="mz-bar"><i style="width:${Math.min(100, n / (c.loja || 20) * 100)}%"></i></div><span>${Math.min(n, c.loja || 20)} de ${c.loja || 20} reservas</span></div></div>
-    ${souDono() ? `<div class="lj-gest"><button class="btn btn-primary" onclick="ljEditar('')">Novo prêmio</button>${!ljPremios.length ? '<button class="btn btn-ghost" onclick="ljSugestoes()">Usar os prêmios sugeridos</button>' : ''}<button class="btn btn-ghost" onclick="ljVitrine()">${appCfg.lojaVitrine ? 'Esconder os prêmios dos corretores' : 'Mostrar os prêmios aos corretores'}</button><button class="btn btn-ghost" onclick="ljAbrirFechar()">${appCfg.lojaAberta ? 'Trancar a loja' : 'Abrir a loja agora'}</button></div>` : ''}
-    ${souDono() ? `<div class="lj-av">${appCfg.lojaVitrine ? 'Os corretores já estão vendo estes prêmios.' : 'Só a gerência vê estes prêmios. Para os corretores aparece "Prêmios em breve".'}${ab ? '' : ` A loja abre na ${c.loja || 20}ª reserva (faltam ${Math.max(0, (c.loja || 20) - n)}); até lá o corretor vê os prêmios trancados.`}</div>` : ''}
-    <div class="lj-g">${lst.map(card).join('') || (mostra ? '<div class="zv-vz" style="grid-column:1/-1"><b>Nenhum prêmio cadastrado</b>Toque em "Novo prêmio" ou use os prêmios sugeridos.</div>' : '<div class="zv-vz" style="grid-column:1/-1"><b>Prêmios em breve</b>A gerência está escolhendo os prêmios deste mês.</div>')}
-    ${ab || souDono() ? '' : `<div class="lj-lk"><i>${dxSvg('lock')}</i><b>Abre na ${c.loja || 20}ª reserva</b><span>${(c.loja || 20) - n > 0 ? `Faltam ${(c.loja || 20) - n} reserva${(c.loja || 20) - n === 1 ? '' : 's'} da equipe.` : ''} Quando abrir, quem juntou mais pontos leva mais.</span></div>`}</div>`;
+  const c = metaCfg(), n = mzConta(), ab = ljAberta(), pts = ljMeusPts(), meta = c.loja || 20, mostra = !!appCfg.lojaVitrine || souDono(), lst = !mostra ? [] : (ljPremios.length ? ljPremios : LJ_SUGESTAO.map((p, i) => ({ id:'s' + i, ...p }))); /* v508: loja nova */
+  const R = 52, C = 2 * Math.PI * R, pr = Math.min(1, n / meta);
+  const ic = nome => { const t = norm(nome || '');
+    if (/lanche|hamb|burger/.test(t)) return '<path d="M4 11h16a8 8 0 0 0-16 0Z"/><path d="M3 15h18M5 19h14a2 2 0 0 0 2-2H3a2 2 0 0 0 2 2Z"/>';
+    if (/combust|gasol|posto/.test(t)) return '<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h5v4H7z"/>';
+    if (/delivery|ifood|pedido/.test(t)) return '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 18h6l-3-7H8M14 6h3l3 7"/>';
+    if (/cinema|filme/.test(t)) return '<path d="M3 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 0 0-4V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M13 4v14" stroke-dasharray="2 2"/>';
+    if (/jantar|restaur|almo/.test(t)) return '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 2-2 6 0 8v10"/>';
+    if (/fone|headset|audio/.test(t)) return '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>';
+    if (/pix|dinheiro|reais|vale/.test(t)) return '<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>';
+    return '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3 8 4s0 4 4 4Zm0 0s1.5-5 4-4 0 4-4 4Z"/>'; };
+  const cores = [['#FFF1E6','#E65100'],['#E8F1FA','#0A4B7A'],['#EEF7EE','#2E7D32'],['#F4ECFB','#6D28D9'],['#FFF7DB','#B7791F'],['#FDEBEC','#C0392B']];
+  const card = (p, i) => { const v = Number(p.pts) || 0, falta = Math.max(0, v - pts), pc = v ? Math.min(100, pts / v * 100) : 0, [bg, fg] = cores[i % cores.length];
+    return `<div class="lj2-p"><div class="lj2-im" style="--bg:${bg};--fg:${fg}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic(p.nome)}</svg>`}${p.qtd ? `<em>${Number(p.qtd)} un.</em>` : ''}</div>
+      <div class="lj2-in"><b>${esc(p.nome)}</b><div class="lj2-pt"><span><strong>${v}</strong> pts</span>${ab ? (falta ? `<small>faltam ${falta}</small>` : '<small class="ok">dá para trocar</small>') : ''}</div>
+      <div class="lj2-bar"><i style="width:${pc}%;background:${fg}"></i></div>${souDono() && ljPremios.length ? `<button class="lj-ed" onclick="ljEditar('${esc(p.id)}')">Editar</button>` : ''}</div></div>`; };
+  return `<div class="lj2">
+    <div class="lj2-h">
+      <div class="lj2-h-t"><small>Loja Frade · ${esc(nomeMes(c.mes).split(' ')[0])}</small><h1>Seus pontos viram prêmios.</h1>
+        <div class="lj2-saldo"><span class="moeda">F</span><div><b>${pts}</b><small>pontos para gastar</small></div></div></div>
+      <div class="lj2-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" class="bg"/><circle cx="60" cy="60" r="${R}" class="fg" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg>
+        <div>${ab ? '<b>Aberta</b><small>pode trocar</small>' : `<b>${Math.min(n, meta)}<span>/${meta}</span></b><small>reservas da equipe</small>`}</div></div>
+    </div>
+    ${ab ? '' : `<div class="lj2-aviso"><i>${dxSvg('lock')}</i><div><b>A loja abre na ${meta}ª reserva da equipe</b><span>Faltam ${Math.max(0, meta - n)}. Vá juntando pontos: quem juntou mais, leva mais.</span></div></div>`}
+    ${souDono() ? `<div class="lj-av">${appCfg.lojaVitrine ? 'Os corretores já estão vendo estes prêmios.' : 'Só a gerência vê estes prêmios. Para os corretores aparece "Prêmios em breve".'}</div>
+      <div class="lj-gest"><button class="btn btn-primary" onclick="ljEditar('')">Novo prêmio</button>${!ljPremios.length ? '<button class="btn btn-ghost" onclick="ljSugestoes()">Usar os prêmios sugeridos</button>' : ''}<button class="btn btn-ghost" onclick="ljVitrine()">${appCfg.lojaVitrine ? 'Esconder os prêmios dos corretores' : 'Mostrar os prêmios aos corretores'}</button><button class="btn btn-ghost" onclick="ljAbrirFechar()">${appCfg.lojaAberta ? 'Trancar a loja' : 'Abrir a loja agora'}</button></div>` : ''}
+    <h2 class="lj2-tit">Prêmios</h2>
+    <div class="lj2-g">${lst.map(card).join('') || (mostra ? '<div class="zv-vz" style="grid-column:1/-1"><b>Nenhum prêmio cadastrado</b>Toque em "Novo prêmio" ou use os prêmios sugeridos.</div>' : '<div class="lj2-breve"><b>Prêmios em breve</b><span>A gerência está escolhendo os prêmios deste mês.</span></div>')}</div>
+  </div>`;
 }
 let _ljFoto = '';
 window.ljEditar = id => {
@@ -22814,6 +22892,9 @@ function pintarDez(){
   const set = (id, h) => { const el = $(id); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
   set('metaTopo', view === 'hoje' ? htmlMetaTopo() : '');
   try { if (view === 'hoje') supCarregar(); supPintar(); } catch(e) {}
+  try { const lh = $('lojaHoje'); if (lh) { const on = view === 'hoje' && ljVe(); const ab = on && ljAberta(), mt = metaCfg().loja || 20, nn = on ? Math.min(mt, mzConta()) : 0;
+    const hh = on ? `<button class="loja-hoje${ab ? ' lib' : ''}" onclick="setView('loja')"><i class="dzf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></i><span><b>Loja Frade</b><small>${ab ? 'Aberta: troque seus pontos' : `Abre com ${mt} reservas · ${nn}/${mt}`}</small></span><em>›</em></button>` : '';
+    if (lh._h !== hh) { lh.innerHTML = hh; lh._h = hh; } } } catch(e) {}
   set('agendaHoje', view === 'hoje' ? htmlAgendaHoje() : '');
   if (view === 'bvisitas') set('bvCorpo', htmlBolsaoVisitas());
   if (view === 'loja') set('ljCorpo', htmlLoja());
