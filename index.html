@@ -3295,6 +3295,8 @@ html.modo-tvr.com-let .tvr{padding-top:calc(3.6vw + max(1vw,env(safe-area-inset-
 /* v515: tela do celular arrastando pros lados — o painel da IA fechado ficava "escondido" fora da tela, à direita, e o iPhone deixava arrastar até ele */
 @media(max-width:900px){.ia-painel:not(.open){display:none!important}}
 @media(max-width:820px){html,body{max-width:100%;overscroll-behavior-x:none}}
+/* v516: o iPhone ainda deixava a tela inteira deslizar pro lado. A página só rola na vertical; listas que rolam de lado continuam rolando (cada uma é uma área de rolagem própria) */
+@media(max-width:820px){html,body{touch-action:pan-y!important}}
 @supports not (overflow:clip){@media(max-width:820px){html,body{overflow-x:hidden!important}}}
 @media(max-width:820px){
   .topbar{padding-top:calc(12px + env(safe-area-inset-top,0px))!important;top:0}
@@ -9159,7 +9161,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 515;
+const APP_VERSAO = 516;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
