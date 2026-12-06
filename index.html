@@ -9155,7 +9155,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 512;
+const APP_VERSAO = 513;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -10827,24 +10827,27 @@ function assinarEtapa2(){
     const pega = d => { const x = limpa({ id:d.id, ...d.data() }); mapa.set(d.id, x); max = Math.max(max, Number(x.atualizadoEm) || 0); };
     const publicar = () => { avaliacoesTodas = [...mapa.values()].filter(a => historicoCompleto || (a.data || '') >= janela); filtrarAvaliacoes(); render(); };
     (async () => {
+      const t0 = Date.now(); let buscouTudo = false;
       try { (await getDocsFromCache(collection(db,'avaliacoes'))).docs.forEach(pega); } catch(e) {}
       let jaTem = false; try { jaTem = localStorage.getItem(chaveFull) === '1'; } catch(e) {}
       if (!jaTem || !mapa.size || !max) {
         // primeira vez neste aparelho (ou período maior): busca tudo uma vez só
-        try { (await getDocs(historicoCompleto ? collection(db,'avaliacoes') : query(collection(db,'avaliacoes'), where('data','>=',janela)))).docs.forEach(pega);
+        try { (await getDocs(historicoCompleto ? collection(db,'avaliacoes') : query(collection(db,'avaliacoes'), where('data','>=',janela)))).docs.forEach(pega); buscouTudo = true;
           try { localStorage.setItem(chaveFull, '1'); } catch(e) {} } catch(e) { silencio(e); }
       }
       // v428: confere com a nuvem se o aparelho tem todas as avaliações do período (1 leitura). Faltando, busca tudo de novo
       try { const qj = historicoCompleto ? collection(db,'avaliacoes') : query(collection(db,'avaliacoes'), where('data','>=',janela));
         const nNuvem = (await getCountFromServer(qj)).data().count, nAqui = [...mapa.values()].filter(a => historicoCompleto || (a.data || '') >= janela).length;
-        if (nAqui !== nNuvem) { const tudo = await getDocs(qj); [...mapa.keys()].forEach(id => { const a = mapa.get(id); if (historicoCompleto || (a.data || '') >= janela) mapa.delete(id); }); tudo.docs.forEach(pega); try { localStorage.setItem(chaveFull, '1'); } catch(e) {} }
+        if (nAqui !== nNuvem) { const tudo = await getDocs(qj); [...mapa.keys()].forEach(id => { const a = mapa.get(id); if (historicoCompleto || (a.data || '') >= janela) mapa.delete(id); }); tudo.docs.forEach(pega); buscouTudo = true; try { localStorage.setItem(chaveFull, '1'); } catch(e) {} }
         window._avalCompleto = true; } catch(e) { silencio(e); }
       if (!vivo) return;
       publicar();
       // v426: o "max" do que está guardado no aparelho não garante que o aparelho tem tudo antes dele (ex.: o carteiro gravou 17 docs
       // às 16h com o app fechado e o aparelho já tinha uma doc das 19h): busca desde a última vez que este aparelho ouviu a nuvem, com folga de 2 horas
       const kSinc = 'avalSinc:' + uidAtual; let ultSinc = 0; try { ultSinc = Number(localStorage.getItem(kSinc)) || 0; } catch(e) {}
-      const desde = Math.max(0, Math.min(max, ultSinc || 0) - 2 * 3600e3);
+      /* v513: aparelho novo (sem avalSinc) caía em desde=0 e abria um ouvinte com TODAS as avaliações (1.600+) — era isso que estourava a memória do iPhone */
+      const base = ultSinc ? Math.min(max || ultSinc, ultSinc) : (buscouTudo ? t0 : (max || t0));
+      const desde = Math.max(0, base - 2 * 3600e3);
       const fim = onSnapshot(query(collection(db,'avaliacoes'), where('atualizadoEm','>', desde)), s => {
         s.docChanges().forEach(ch => { if (ch.type !== 'removed') pega(ch.doc); }); publicar();
         if (!s.metadata.fromCache) { try { localStorage.setItem(kSinc, String(Date.now())); } catch(e) {} } }, silencio);
