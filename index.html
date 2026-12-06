@@ -3609,6 +3609,7 @@ html.natal .mz::before{content:"";position:absolute;left:-10px;top:-16px;width:4
 .agd-form{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:12px}
 .agd-form input:last-of-type{grid-column:1/-1}
 /* botões acima do + (v502: cápsula branca limpa, com o progresso no lugar do cadeado) */
+.lj-av{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#FFF7ED;color:#9A3412;font-size:13px;font-weight:600}
 .dzf{display:none;position:fixed;right:18px;align-items:center;gap:10px;z-index:9;border:0;padding:7px 14px 7px 7px;cursor:pointer;background:var(--card);border-radius:999px;box-shadow:0 8px 22px -8px rgba(2,44,69,.38),0 0 0 1px rgba(2,44,69,.08);font-family:inherit;text-align:left;transition:transform .15s,box-shadow .15s}
 .dzf:hover{transform:translateY(-2px);box-shadow:0 12px 26px -8px rgba(2,44,69,.45),0 0 0 1px rgba(2,44,69,.1)}
 body:has(#app:not(.hide)) .dzf.on{display:flex}
@@ -3622,6 +3623,7 @@ html[data-view="loja"] #dzfLoja,html[data-view="sdrcomp"] #dzfSdr,html.fab-abert
 .dzf.lib .dzf-tx small{color:#16a34a;font-weight:600}
 #dzfLoja{bottom:92px}#dzfSdr{bottom:146px}
 @media (max-width:900px){
+  #dzfLoja{display:none!important}
   #dzfLoja{bottom:calc(146px + env(safe-area-inset-bottom))}#dzfSdr{bottom:calc(200px + env(safe-area-inset-bottom))}
   .dzf{padding:6px}.dzf-tx{display:none}
   html[data-view="hoje"] .dzf{padding:6px 12px 6px 6px}html[data-view="hoje"] .dzf-tx{display:flex}
@@ -6145,7 +6147,8 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <button class="so-sdr hide" onclick="fechar('menuModal');setView('resumo')"><i data-ic="nota"></i>Resumo do dia</button>
       <button onclick="fechar('menuModal');setView('tarefas')"><i data-ic="list"></i>Tarefas</button>
       <button class="bf-nav hide" onclick="fechar('menuModal');setView('blackfriday')"><i data-ic="star"></i>Black Friday</button>
-      <button onclick="fechar('menuModal');setView('salao')"><i data-ic="zap"></i>Desafio relâmpago · TV do salão</button>
+      <button id="menuLoja" class="hide" onclick="fechar('menuModal');setView('loja')"><i data-ic="sacola"></i>Loja Frade</button>
+      <button onclick="fechar('menuModal');setView('salao')"><i data-ic="raio"></i>Desafio relâmpago · TV do salão</button>
       <button class="anjos-nav hide" onclick="fechar('menuModal');setView('anjos')"><i data-ic="star"></i>Anjos</button>
       <button class="nao-sdr" onclick="fechar('menuModal');setView('cartas')"><i data-ic="card"></i>Cartas aprovadas</button>
       <button onclick="fechar('menuModal');setView('calendario')"><i data-ic="cal"></i>Agenda</button>
@@ -8968,7 +8971,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 504;
+const APP_VERSAO = 505;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22633,13 +22636,14 @@ const LJ_SUGESTAO = [{ nome:'Vale-lanche R$ 30', pts:150 }, { nome:'Vale-combust
 function ljMeusPts(){ if (Date.now() - _ljPts.t < 60000) return _ljPts.v; let v = 0; try { const x = pontosDoMes(mesAtual()).find(y => y.uid === uidAtual); v = x ? Math.max(0, Math.round(x.pontos || 0)) : 0; } catch(e) {} _ljPts = { t:Date.now(), v }; return v; }
 function htmlLoja(){
   if (!ljVe()) return '<div class="zv-vz"><b>Loja fechada</b>A loja volta no próximo mês.</div>';
-  const c = metaCfg(), n = mzConta(), ab = ljAberta(), pts = ljMeusPts(), lst = ljPremios.length ? ljPremios : (souDono() ? [] : LJ_SUGESTAO.map((p, i) => ({ id:'s' + i, ...p })));
+  const c = metaCfg(), n = mzConta(), ab = ljAberta(), pts = ljMeusPts(), mostra = !!appCfg.lojaVitrine || souDono(), lst = !mostra ? [] : (ljPremios.length ? ljPremios : LJ_SUGESTAO.map((p, i) => ({ id:'s' + i, ...p }))); /* v505: os prêmios só aparecem para os corretores quando a gerência liberar a vitrine */
   const card = p => `<div class="lj-p"><div class="lj-im">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : dxSvg('gift')}</div><div class="lj-in"><b>${esc(p.nome)}</b><div class="lj-pt"><strong>${Number(p.pts) || 0}</strong><span>pts</span>${p.qtd ? `<em>${Number(p.qtd)} un.</em>` : ''}</div>${souDono() && ljPremios.length ? `<button class="lj-ed" onclick="ljEditar('${esc(p.id)}')">Editar</button>` : ''}</div></div>`;
   return `<div class="an-topo"><div><h1>Loja Frade</h1><p class="an-sub">Seus pontos de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())} viram prêmios.</p></div></div>
     <div class="lj-h"><small>Seu saldo</small><p>${pts} <span>pontos</span></p><div class="lj-pr"><div class="mz-bar"><i style="width:${Math.min(100, n / (c.loja || 20) * 100)}%"></i></div><span>${Math.min(n, c.loja || 20)} de ${c.loja || 20} reservas</span></div></div>
-    ${souDono() ? `<div class="lj-gest"><button class="btn btn-primary" onclick="ljEditar('')">Novo prêmio</button>${!ljPremios.length ? '<button class="btn btn-ghost" onclick="ljSugestoes()">Usar os prêmios sugeridos</button>' : ''}<button class="btn btn-ghost" onclick="ljAbrirFechar()">${appCfg.lojaAberta ? 'Trancar a loja' : 'Abrir a loja agora'}</button></div>` : ''}
-    <div class="lj-g">${lst.map(card).join('') || '<div class="zv-vz" style="grid-column:1/-1"><b>Nenhum prêmio cadastrado</b>Toque em "Novo prêmio" ou use os prêmios sugeridos.</div>'}
-    ${ab ? '' : `<div class="lj-lk"><i>${dxSvg('lock')}</i><b>Abre na ${c.loja || 20}ª reserva</b><span>${(c.loja || 20) - n > 0 ? `Faltam ${(c.loja || 20) - n} reserva${(c.loja || 20) - n === 1 ? '' : 's'} da equipe.` : ''} Quando abrir, quem juntou mais pontos leva mais.</span></div>`}</div>`;
+    ${souDono() ? `<div class="lj-gest"><button class="btn btn-primary" onclick="ljEditar('')">Novo prêmio</button>${!ljPremios.length ? '<button class="btn btn-ghost" onclick="ljSugestoes()">Usar os prêmios sugeridos</button>' : ''}<button class="btn btn-ghost" onclick="ljVitrine()">${appCfg.lojaVitrine ? 'Esconder os prêmios dos corretores' : 'Mostrar os prêmios aos corretores'}</button><button class="btn btn-ghost" onclick="ljAbrirFechar()">${appCfg.lojaAberta ? 'Trancar a loja' : 'Abrir a loja agora'}</button></div>` : ''}
+    ${souDono() ? `<div class="lj-av">${appCfg.lojaVitrine ? 'Os corretores já estão vendo estes prêmios.' : 'Só a gerência vê estes prêmios. Para os corretores aparece "Prêmios em breve".'}${ab ? '' : ` A loja abre na ${c.loja || 20}ª reserva (faltam ${Math.max(0, (c.loja || 20) - n)}); até lá o corretor vê os prêmios trancados.`}</div>` : ''}
+    <div class="lj-g">${lst.map(card).join('') || (mostra ? '<div class="zv-vz" style="grid-column:1/-1"><b>Nenhum prêmio cadastrado</b>Toque em "Novo prêmio" ou use os prêmios sugeridos.</div>' : '<div class="zv-vz" style="grid-column:1/-1"><b>Prêmios em breve</b>A gerência está escolhendo os prêmios deste mês.</div>')}
+    ${ab || souDono() ? '' : `<div class="lj-lk"><i>${dxSvg('lock')}</i><b>Abre na ${c.loja || 20}ª reserva</b><span>${(c.loja || 20) - n > 0 ? `Faltam ${(c.loja || 20) - n} reserva${(c.loja || 20) - n === 1 ? '' : 's'} da equipe.` : ''} Quando abrir, quem juntou mais pontos leva mais.</span></div>`}</div>`;
 }
 let _ljFoto = '';
 window.ljEditar = id => {
@@ -22656,6 +22660,7 @@ window.ljSalvar = async id => { const nome = $('ljNome').value.trim(), pts = Num
   try { await setDoc(doc(db,'loja', id || doc(collection(db,'loja')).id), { nome, pts, qtd, foto:_ljFoto || '', ativo:true, atualizadoEm:Date.now() }, { merge:true }); fechar('dxModal'); toast('Prêmio salvo'); } catch(e) { toast('Não deu para salvar: ' + e.message); } };
 window.ljTirar = async id => { if (!confirm('Tirar este prêmio da loja?')) return; try { await setDoc(doc(db,'loja',id), { ativo:false }, { merge:true }); fechar('dxModal'); } catch(e) { toast('Não deu: ' + e.message); } };
 window.ljSugestoes = async () => { try { const b = writeBatch(db); LJ_SUGESTAO.forEach(p => b.set(doc(collection(db,'loja')), { ...p, qtd:0, foto:'', ativo:true, atualizadoEm:Date.now() })); await b.commit(); toast('Prêmios sugeridos na loja. Toque em Editar para colocar as fotos.'); } catch(e) { toast('Não deu: ' + e.message); } };
+window.ljVitrine = async () => { const v = !appCfg.lojaVitrine; if (v && !confirm('Mostrar os prêmios para todos os corretores?')) return; try { await setDoc(doc(db,'config','app'), { lojaVitrine:v }, { merge:true }); appCfg.lojaVitrine = v; render(); } catch(e) { toast('Não deu: ' + e.message); } };
 window.ljAbrirFechar = async () => { const v = !appCfg.lojaAberta; if (v && !confirm('Abrir a loja agora para todo mundo, antes da 20ª reserva?')) return; try { await setDoc(doc(db,'config','app'), { lojaAberta:v }, { merge:true }); appCfg.lojaAberta = v; render(); } catch(e) { toast('Não deu: ' + e.message); } };
 
 // ---------- competição das SDRs (só para as SDRs; trancada até definir as regras) ----------
@@ -22685,7 +22690,7 @@ function pintarDez(){
   if (view === 'bvisitas') set('bvCorpo', htmlBolsaoVisitas());
   if (view === 'loja') set('ljCorpo', htmlLoja());
   if (view === 'sdrcomp') set('scCorpo', htmlSdrComp());
-  const fl = $('dzfLoja'), fs = $('dzfSdr'); if (fl) fl.classList.toggle('on', ljVe()); try { const nl = $('navLoja'); if (nl) nl.classList.toggle('hide', !ljVe()); const cl = $('cLoja'); if (cl) { const ab = ljAberta(), m = metaCfg().loja || 20; cl.textContent = ab ? 'aberta' : Math.min(m, mzConta()) + '/' + m; cl.classList.remove('hide'); } } catch(e) {} if (fs) fs.classList.toggle('on', scVe() && souSdr());
+  const fl = $('dzfLoja'), fs = $('dzfSdr'); if (fl) fl.classList.toggle('on', ljVe()); try { const ml = $('menuLoja'); if (ml) ml.classList.toggle('hide', !ljVe()); } catch(e) {} try { const nl = $('navLoja'); if (nl) nl.classList.toggle('hide', !ljVe()); const cl = $('cLoja'); if (cl) { const ab = ljAberta(), m = metaCfg().loja || 20; cl.textContent = ab ? 'aberta' : Math.min(m, mzConta()) + '/' + m; cl.classList.remove('hide'); } } catch(e) {} if (fs) fs.classList.toggle('on', scVe() && souSdr());
   try { if (fl && ljVe()) { const ab = ljAberta(), meta = metaCfg().loja || 20, n = Math.min(meta, mzConta()); fl.classList.toggle('lib', ab); const sb = $('dzfLojaSub'); if (sb) sb.textContent = ab ? 'Aberta: troque seus pontos' : `Abre com ${meta} reservas · ${n}/${meta}`; } } catch(e) {}
   try { if (fs) { const lb = !!(appCfg.sdrComp && appCfg.sdrComp.liberada); fs.classList.toggle('lib', lb); const sb = $('dzfSdrSub'); if (sb) sb.textContent = lb ? 'Ver o placar' : 'Começa em breve'; } } catch(e) {}
   document.documentElement.classList.toggle('eq-unica', eqUnicaMes(window.rankMesPts || mesAtual()));
