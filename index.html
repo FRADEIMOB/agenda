@@ -2877,6 +2877,28 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .bg-real button.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
 .bg-det{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 0 10px;padding:8px;max-height:340px;overflow:auto}.bg-det-cats{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px;border-bottom:1px solid var(--border)}.bg-det-cats span{font-size:11.5px;background:var(--card2);border-radius:99px;padding:3px 9px;color:var(--text2)}
 .bg-det-l button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border);background:none;padding:8px 4px;font:inherit;color:inherit;cursor:pointer}.bg-det-l button:last-child{border-bottom:0}.bg-det-l small{color:var(--muted);font-size:12px}.bg-det-l span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bg-det-l b{font-size:13px;font-variant-numeric:tabular-nums}
+
+/* v506: tela de entrada do computador com a fachada da Frade */
+@media (min-width:901px){
+  .login{grid-template-columns:1.25fr 1fr}
+  .login .hero{background:linear-gradient(180deg,rgba(1,27,43,.55) 0%,rgba(1,27,43,.15) 38%,rgba(1,27,43,.92) 78%,#011B2B 100%),url('fundos/fachada-login.jpg') center 35%/cover no-repeat #011B2B;padding:44px 56px 40px}
+  .login .hero>img{display:none}
+  .login .hero-body{margin:auto 0 0;max-width:560px}
+  .login .hero-kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#FFB27A;margin:0 0 14px}
+  .login .hero-kick:before{content:"";width:8px;height:8px;border-radius:50%;background:#FF7A1A}
+  .login .hero h1{font-size:54px;line-height:1.02;letter-spacing:-.01em;margin:0 0 14px;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+  .login .hero p.lead,.login .hero-kick,.login .hero-foot{display:none!important}
+  .login .auth-box .sub{display:none}
+  .login .hero .feat{display:none}
+  .login .hero-foot{margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);color:#9DB2C0}
+  .login .auth{background:#fff;position:relative}
+  .login .auth:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(#FF7A1A,#E65100)}
+  .login .auth-box .brand{display:flex!important;margin-bottom:34px}
+  .login .auth-box h2{font-size:32px;color:#022C45;margin-bottom:26px}
+  .login .auth-box input{height:52px;border-radius:14px;font-size:16px}
+  .login #btnEntrar{height:54px;border-radius:14px;font-size:16px;background:#E65100;border-color:#E65100}
+  .login #btnEntrar:hover{background:#C94600}
+}
 </style>
 <style id="cp158">
 /* v168: Meus corretores por período */
@@ -4132,8 +4154,9 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
   <div class="hero">
     <img src="logo-frade.png" alt="Frade Imóveis" style="width:250px;max-width:70%">
     <div class="hero-body">
-      <h1>Seu dia organizado, do celular ao computador.</h1>
-      <p class="lead">Tarefas, compromissos e lembretes em um só lugar, sincronizados em tempo real em todos os seus aparelhos.</p>
+      <p class="hero-kick" id="heroKick">Frade Imóveis · Minha Casa Minha Vida</p>
+      <h1 id="heroOi">Bom trabalho, equipe Frade.</h1>
+      <p class="lead">Suas visitas, seus leads e o ranking do dia te esperando do outro lado.</p>
       <div class="feat"><div class="feat-ic" data-ic="cal"></div><div><b>Agenda e calendário</b><span>Veja o dia, a semana e o mês de um jeito claro.</span></div></div>
       <div class="feat"><div class="feat-ic" data-ic="house"></div><div><b>Central de visitas</b><span>Cadastre visitas, confirme pelo WhatsApp e dispute o ranking.</span></div></div>
       <div class="feat"><div class="feat-ic" data-ic="chart"></div><div><b>Relatórios por corretor</b><span>Gerentes e coordenadores acompanham a equipe em tempo real.</span></div></div>
@@ -4147,7 +4170,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
   </div>
   <div class="auth">
     <div class="auth-box">
-      <div class="brand"><img src="logo-frade-claro.png" alt="Frade Imóveis" style="width:190px;display:block"></div>
+      <div class="brand"><img src="logo-frade-azul.png" alt="Frade Imóveis" style="width:190px;display:block"></div>
       <h2 id="authTitle">Bem-vindo de volta</h2>
       <p class="sub" id="authSub">Entre para acessar sua agenda.</p>
       <div class="field hide" id="campoNome"><label for="nome">Seu nome completo</label><input id="nome" autocomplete="name" placeholder="Ex.: Ana Flávia Souza"></div>
@@ -6446,7 +6469,7 @@ window.entrar = async () => {
 };
 window.alternarModo = () => {
   modoCriar = !modoCriar;
-  $('authTitle').textContent = modoCriar ? 'Crie sua conta' : 'Bem-vindo de volta';
+  $('authTitle').textContent = modoCriar ? 'Crie sua conta' : 'Bem-vindo de volta'; try { const h = new Date().getHours(), el = document.getElementById('heroOi'); if (el) el.textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', equipe Frade.'; } catch(e) {}
   $('authSub').textContent = modoCriar ? 'Depois do cadastro, o gerente libera o seu acesso.' : 'Entre para acessar sua agenda.';
   $('btnEntrar').textContent = modoCriar ? 'Criar minha conta' : 'Entrar';
   $('switchTxt').textContent = modoCriar ? 'Já tem conta?' : 'Ainda não tem conta?';
@@ -8971,7 +8994,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 505;
+const APP_VERSAO = 506;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
