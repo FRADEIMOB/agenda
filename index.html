@@ -7240,7 +7240,7 @@ const STATUS = ['Pendente','Confirmada','Reagendada','Realizada','Não comparece
 const ST_COR = { Pendente:'#f59e0b', Confirmada:'#10b981', Reagendada:'#3b82f6', Cancelada:'#ef4444', Realizada:'#8b5cf6', 'Não compareceu':'#64748b' };
 const stCls = st => 'st-' + norm(st).replace(/[^a-z0-9]+/g,'-');
 const EH_CELULAR = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-const MESES_JANELA = EH_CELULAR ? 0 : 2; /* v512: no celular só o mês atual (o iPhone travava baixando 2.800 avaliações de uma vez); no computador, 3 meses */ // carrega o mês atual e os 2 anteriores + visitas futuras (economiza o limite gratuito); meses mais antigos vêm pelo seletor
+const MESES_JANELA = EH_CELULAR ? 1 : 2; /* v514: no celular volta a 1 mês atrás — com 0 o ranking da semana/competição pedia novembro e o app recarregava TUDO de novo no meio (2ª onda de memória) */ /* v512: no celular só o mês atual (o iPhone travava baixando 2.800 avaliações de uma vez); no computador, 3 meses */ // carrega o mês atual e os 2 anteriores + visitas futuras (economiza o limite gratuito); meses mais antigos vêm pelo seletor
 let historicoCompleto = false, enviadosConf = new Set();
 const PAPEIS = { gerente:'Gerente', coordenador:'Coordenador', corretor:'Corretor', sdr:'SDR', anjo:'Anjo', correspondente:'Correspondente', adm:'ADM / Correspondente', marketing:'Marketing' };
 // lista de perfis na ordem da empresa: CEO, Gerente, Coordenador, Corretor, SDR (CEO = gerente com cargo de direção)
@@ -9155,7 +9155,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 513;
+const APP_VERSAO = 514;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -10821,7 +10821,7 @@ function assinarEtapa2(){
   // ECONOMIA (plano grátis do Firebase: 50 mil leituras por dia): a gerência tem milhares de avaliações.
   // O app usa o que já está guardado no aparelho e só busca na nuvem o que mudou desde a última vez.
   if (opTudo()) {
-    const janela = inicioJanela(), chaveFull = 'avalFull:' + uidAtual + ':' + janela, mapa = new Map();
+    const janela = (EH_CELULAR && !historicoCompleto && !janelaDesde) ? mesAtual() + '-01' : inicioJanela(), chaveFull = 'avalFull:' + uidAtual + ':' + janela, mapa = new Map();
     let vivo = true, max = 0;
     subsPapel.push(() => { vivo = false; });
     const pega = d => { const x = limpa({ id:d.id, ...d.data() }); mapa.set(d.id, x); max = Math.max(max, Number(x.atualizadoEm) || 0); };
