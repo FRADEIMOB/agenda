@@ -2918,7 +2918,7 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 
 /* v508: loja na tela Hoje do celular (o botão flutuante saiu da frente) */
 #lojaHoje{display:none}
-@media (max-width:900px){#lojaHoje{display:block}}
+/* v509: no celular a loja volta a ser o ícone em cima do + */
 .loja-hoje{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--border);background:var(--card);border-radius:16px;padding:10px 14px 10px 10px;margin:0 0 14px;text-align:left;font-family:inherit;cursor:pointer}
 .loja-hoje .dzf-ic{width:38px;height:38px}
 .loja-hoje span{flex:1;display:flex;flex-direction:column;line-height:1.2}
@@ -3718,10 +3718,9 @@ html[data-view="loja"] #dzfLoja,html[data-view="sdrcomp"] #dzfSdr,html.fab-abert
 .dzf.lib .dzf-tx small{color:#16a34a;font-weight:600}
 #dzfLoja{bottom:92px}#dzfSdr{bottom:146px}
 @media (max-width:900px){
-  #dzfLoja{display:none!important}
-  #dzfLoja{bottom:calc(146px + env(safe-area-inset-bottom))}#dzfSdr{bottom:calc(200px + env(safe-area-inset-bottom))}
+  #dzfLoja{bottom:calc(150px + env(safe-area-inset-bottom))}#dzfSdr{bottom:calc(200px + env(safe-area-inset-bottom))}
   .dzf{padding:6px}.dzf-tx{display:none}
-  html[data-view="hoje"] .dzf{padding:6px 12px 6px 6px}html[data-view="hoje"] .dzf-tx{display:flex}
+  .dzf{right:max(18px,calc(env(safe-area-inset-right) + 18px))}.dzf .dzf-ic{width:40px;height:40px}.dzf .dzf-ic svg{width:21px;height:21px} /* v509: no celular só o ícone, em cima do + */
 }
 /* cápsula: metade das visitas (no lugar da Black Friday) */
 #mbBV{display:none}
@@ -9155,7 +9154,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 508;
+const APP_VERSAO = 509;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
