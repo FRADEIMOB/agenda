@@ -11,7 +11,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {}, link = (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.link) || d.link || './';
   e.waitUntil(clients.matchAll({ type:'window', includeUncontrolled:true }).then(ws => {
-    for (const w of ws) if (w.url.includes('/agenda/') && 'focus' in w) {
+    for (const w of ws) if (w.url.startsWith(self.registration.scope) && 'focus' in w) { // v510: vale para o link novo também
       // v420: app já aberto -> vai para a aba da notificação (ex.: #bolsao) sem recarregar
       try { w.postMessage({ tipo:'abrir-aba', link }); } catch (er) {}
       return w.focus();
@@ -19,7 +19,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(link);
   }));
 });
-const CACHE = 'minha-agenda-v509';
+const CACHE = 'minha-agenda-v510';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
 
 self.addEventListener('install', e => {
