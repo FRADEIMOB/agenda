@@ -9186,7 +9186,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 517;
+const APP_VERSAO = 518;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -9806,13 +9806,16 @@ function somaPontos(a, b){ const o = { ...a };
 // 26/10/2026: visita só pontua se for realizada (para todos); SDR sem pontos de ligação, doc 10 e visita realizada 70
 const DEGRAUS_GERAL = { vPendente:[['2000-01-01', 0]], vConfirmada:[['2000-01-01', 0]], vFalta:[['2000-01-01', 0]],
   /* v501 (Allan, 03/12): dezembro: ligação não pontua mais, visita realizada vale 20, contrato assinado vale 50 (reserva já vale 50) */
-  ligacao:[['2026-12-01', 0]], vRealizada:[['2026-12-01', 20]], vendaAssinada:[['2026-12-01', 50]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
+  /* v518 (Allan, 07/12): a tabela da tela de Pontuação foi zerada; os valores ficam fixos aqui. Até 02/12 vale a tabela de novembro; a pontuação de dezembro conta a partir de 03/12 (depois da reunião geral) */
+  ligacao:[['2000-01-01', 2], ['2026-12-03', 0]], vRealizada:[['2000-01-01', 15], ['2026-12-03', 20]], vendaAssinada:[['2026-12-03', 50]],
+  venda:[['2000-01-01', 25], ['2026-11-27', 50]], vendaInd:[['2000-01-01', 50]], docGeral:[['2026-10-22', 5]], docSdr:[['2026-10-22', 5]],
+  presenca:[['2026-10-21', 10]], presencaTarde:[['2026-10-22', 10]], ausencia:[['2000-01-01', -15]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
 // v298: regra nova das documentações (cada ficha mandada conta no dia; na SDR resumo e conversa são um só, vale o maior do dia)
 // GUARDADA para a atualização do próximo mês, a pedido do Allan (a pontuação das SDRs caiu demais). Vazio = desligada, vale a regra antiga.
 // Para ligar: coloque a data de início, ex.: '2026-11-01' (precisa do carteiro v262).
 const DOCS_NOVA_DESDE = '2026-11-01'; /* v322: regra nova de documentações valendo a partir de novembro */
 const docsNova = d => !!DOCS_NOVA_DESDE && String(d || '') >= DOCS_NOVA_DESDE;
-const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 0]], docGeral:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 0]] }; /* v501: em dezembro a SDR não pontua mais por documentação */ // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
+const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', 5]], docGeral:[['2026-10-27', 10], ['2026-11-01', 5]], agendSdrReal:[['2026-12-03', 30]], presenca:[['2026-10-21', 0]], presencaTarde:[['2026-10-22', 0]], ausencia:[['2000-01-01', 0]] }; /* v518: SDR continua sem presença e sem ausência: a SDR continua ganhando 5 por doc em dezembro (Allan, 07/12) */ /* v501: em dezembro a SDR não pontua mais por documentação */ // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
 // v266: visita da SDR: vale 70 se for realizada, mas só as visitas MARCADAS a partir de 27/10 (as marcadas antes ficam com a pontuação antiga)
 const SDR_VISITA_NOVA = { desde:'2026-10-27', ate:'2026-10-31', realizada:70 }; // v271: visitas MARCADAS de 27 a 31/10
 // v269: venda (reserva) de cliente que veio de visita da SDR realizada: pontos para a SDR. Antes de 27/10 = 15, a partir de 27/10 = 70 (pela data da reserva)
@@ -9932,7 +9935,7 @@ function pontosDoMesBase(m, val, corte){
     const ps = RK().find(p => p.uid === c.uid) || {}, x = pega({ corretorUid:c.uid || '', corretorNome:ps.nome || c.nome || '', equipe:ps.equipe || c.equipe || '' });
     x.assinadas = (x.assinadas || 0) + 1; x.pontos += n('vendaAssinada'); }));
   // v501: a partir de dezembro a SDR ganha 50 pontos em cada contrato assinado de cliente que veio dela
-  if (usaReservas) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && v.ass >= '2026-12-01' && sdrDeV(v)).forEach(v => { const s = sdrDeV(v), ps = RK().find(p => p.uid === s.uid) || {};
+  if (usaReservas) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && v.ass >= '2026-12-03' && sdrDeV(v)).forEach(v => { const s = sdrDeV(v), ps = RK().find(p => p.uid === s.uid) || {};
     const x = pega({ corretorUid:s.uid, corretorNome:ps.nome || s.nome || 'SDR', equipe:ps.equipe || '' }); x.assSdr = (x.assSdr || 0) + 1; x.pontos += 50; });
   (Array.isArray(appCfg.recrutamentos) ? appCfg.recrutamentos : []).filter(r => r.uid && noMes(r.dia)).forEach(r => {
     const ps = RK().find(p => p.uid === r.uid) || {}, x = pega({ corretorUid:r.uid, corretorNome:ps.nome || r.nome || '', equipe:ps.equipe || '' });
