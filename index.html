@@ -9186,7 +9186,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 519;
+const APP_VERSAO = 520;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -9807,13 +9807,13 @@ function somaPontos(a, b){ const o = { ...a };
 const DEGRAUS_GERAL = { vPendente:[['2000-01-01', 0]], vConfirmada:[['2000-01-01', 0]], vFalta:[['2000-01-01', 0]],
   /* v501 (Allan, 03/12): dezembro: ligação não pontua mais, visita realizada vale 20, contrato assinado vale 50 (reserva já vale 50) */
   /* v518 (Allan, 07/12): a pontuação de dezembro conta a partir de 03/12 (reunião geral) */
-  ligacao:[['2026-12-03', 0]], vRealizada:[['2026-12-03', 20]], vendaAssinada:[['2026-12-03', 50]], docGeral:[['2026-12-03', 5]], docSdr:[['2026-12-03', 5]], presenca:[['2026-12-03', 10]], presencaTarde:[['2026-12-03', 10]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
+  ligacao:[['2026-12-01', 0]], vRealizada:[['2026-12-01', 20]], vendaAssinada:[['2026-12-01', 50]], docGeral:[['2026-12-01', 5]], docSdr:[['2026-12-01', 5]], presenca:[['2026-12-01', 10]], presencaTarde:[['2026-12-01', 10]] }; // v265: visita só pontua se for realizada, para todo mundo e sempre
 // v298: regra nova das documentações (cada ficha mandada conta no dia; na SDR resumo e conversa são um só, vale o maior do dia)
 // GUARDADA para a atualização do próximo mês, a pedido do Allan (a pontuação das SDRs caiu demais). Vazio = desligada, vale a regra antiga.
 // Para ligar: coloque a data de início, ex.: '2026-11-01' (precisa do carteiro v262).
 const DOCS_NOVA_DESDE = '2026-11-01'; /* v322: regra nova de documentações valendo a partir de novembro */
 const docsNova = d => !!DOCS_NOVA_DESDE && String(d || '') >= DOCS_NOVA_DESDE;
-const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-03', 5]], docGeral:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-03', 5]], presenca:[['2026-12-03', 0]], presencaTarde:[['2026-12-03', 0]] }; /* v518: SDR continua com 5 por doc */ /* v501: em dezembro a SDR não pontua mais por documentação */ // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
+const DEGRAUS_SDR = { ligacao:[['2026-10-27', 0], ['2026-11-01', null]], docSdr:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 5]], docGeral:[['2026-10-27', 10], ['2026-11-01', null], ['2026-12-01', 5]], presenca:[['2026-12-01', 0]], presencaTarde:[['2026-12-01', 0]] }; /* v518: SDR continua com 5 por doc */ /* v501: em dezembro a SDR não pontua mais por documentação */ // v271: só na semana 27 a 31/10 (Allan ainda decide novembro); null = volta ao valor da tela de Pontuação // v271: toda doc da SDR (resumo, planilha, WhatsApp) vale 10 a partir de 27/10 // v262: começa em 27/10 (pedido do Allan)
 // v266: visita da SDR: vale 70 se for realizada, mas só as visitas MARCADAS a partir de 27/10 (as marcadas antes ficam com a pontuação antiga)
 const SDR_VISITA_NOVA = { desde:'2026-10-27', ate:'2026-10-31', realizada:70 }; // v271: visitas MARCADAS de 27 a 31/10
 // v269: venda (reserva) de cliente que veio de visita da SDR realizada: pontos para a SDR. Antes de 27/10 = 15, a partir de 27/10 = 70 (pela data da reserva)
@@ -9933,7 +9933,7 @@ function pontosDoMesBase(m, val, corte){
     const ps = RK().find(p => p.uid === c.uid) || {}, x = pega({ corretorUid:c.uid || '', corretorNome:ps.nome || c.nome || '', equipe:ps.equipe || c.equipe || '' });
     x.assinadas = (x.assinadas || 0) + 1; x.pontos += n('vendaAssinada'); }));
   // v501: a partir de dezembro a SDR ganha 50 pontos em cada contrato assinado de cliente que veio dela
-  if (usaReservas) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && v.ass >= '2026-12-03' && sdrDeV(v)).forEach(v => { const s = sdrDeV(v), ps = RK().find(p => p.uid === s.uid) || {};
+  if (usaReservas) rankingVendas.filter(v => !caiuV(v) && v.ass && noMes(v.ass) && v.ass >= '2026-12-01' && sdrDeV(v)).forEach(v => { const s = sdrDeV(v), ps = RK().find(p => p.uid === s.uid) || {};
     const x = pega({ corretorUid:s.uid, corretorNome:ps.nome || s.nome || 'SDR', equipe:ps.equipe || '' }); x.assSdr = (x.assSdr || 0) + 1; x.pontos += 50; });
   (Array.isArray(appCfg.recrutamentos) ? appCfg.recrutamentos : []).filter(r => r.uid && noMes(r.dia)).forEach(r => {
     const ps = RK().find(p => p.uid === r.uid) || {}, x = pega({ corretorUid:r.uid, corretorNome:ps.nome || r.nome || '', equipe:ps.equipe || '' });
@@ -10351,7 +10351,7 @@ window.verPontosDe = i => {
   const L = [...mapa.values()].map(({ nome, partes }) => { if (!partes.length) return null;
     const valem = partes.filter(r => r[2] !== 0 && r[2] !== null), usa = valem.length && valem.length < partes.length ? valem : partes, fora = partes.length - usa.length ? partes.filter(r => !usa.includes(r)).reduce((a, r) => a + (Number(r[1]) || 0), 0) : 0;
     const vs = [...new Set(usa.map(r => r[2]))], q = usa.reduce((a, r) => a + (Number(r[1]) || 0), 0), pts = usa.some(r => r[3] === null) ? null : usa.reduce((a, r) => a + (Number(r[3]) || 0), 0);
-    return [nome + (fora ? ` (mais ${fora} antes da data, sem ponto)` : ''), q, vs.length === 1 ? vs[0] : 'varia', pts]; }).filter(r => r && Number(r[1]));
+    return [nome, q, vs.length === 1 ? vs[0] : '', pts]; }).filter(r => r && Number(r[1]) && r[3] !== 0);
   $('ptDetTit').textContent = x.nome; $('ptDetTot').textContent = x.pontos + ' ponto' + (x.pontos === 1 ? '' : 's');
   $('ptDetLista').innerHTML = L.length ? `<table class="rank"><thead><tr><th>O quê</th><th>Qtd.</th><th>Vale</th><th>Pontos</th></tr></thead><tbody>${L.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2] === null ? '—' : r[2]}</td><td><b>${r[3] === null ? '—' : r[3]}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">Nada registrado neste mês.</div>';
   const dsI = Object.entries(P.desdeItens || {}).filter(([, d]) => d), nota = dsI.length ? `Itens com data de início só contam a partir dela: ${dsI.map(([k, d]) => esc(nomePonto(k)) + ' desde ' + dataBR(d).slice(0, 5)).join(', ')}.` : '';
