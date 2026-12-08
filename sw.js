@@ -23,10 +23,10 @@ self.addEventListener('notificationclick', e => {
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda';
-const ARQUIVOS = ['./', './index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
+const ARQUIVOS = ['./index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache:'reload' })))).catch(() => {})); // v522b: sempre a cópia nova da internet, e o app só uma vez
   self.skipWaiting();
 });
 
@@ -43,12 +43,12 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return; // Firebase e fontes seguem direto
   if (url.pathname.endsWith('/sw.js')) return; // a conferência de versão sempre vai na internet
   const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
-  const rede = fetch(req, { cache:'no-cache' }).then(res => guardar(req, res));
+  const rede = fetch(req, { cache:'no-cache' }).then(res => guardar(pagina ? './index.html' : req, res));
   if (pagina) {
-    // página: espera a internet no máximo 1,5 s; se demorar, abre a cópia guardada (e a nova fica guardada para a próxima)
-    e.respondWith(caches.match(req, { ignoreSearch:true }).then(guardada => {
+    // página: espera a internet no máximo 0,9 s; se demorar, abre a cópia guardada (e a nova fica guardada para a próxima)
+    e.respondWith(caches.match('./index.html').then(guardada => {
       if (!guardada) return rede.catch(() => caches.match('./index.html'));
-      const espera = new Promise(r => setTimeout(() => r(guardada), 1500));
+      const espera = new Promise(r => setTimeout(() => r(guardada), 900));
       return Promise.race([rede.catch(() => guardada), espera]);
     }));
     e.waitUntil(rede.catch(() => {}));
