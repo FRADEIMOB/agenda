@@ -418,6 +418,12 @@ html[data-theme="dark"] .st-pendente{color:#fcd34d}html[data-theme="dark"] .st-c
 .fc-real{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.fc-real div{border:1px solid var(--border);border-radius:12px;padding:10px 12px}.fc-real span{font-size:12.5px;color:var(--muted);display:block}.fc-real b{font-size:18px;display:block}.fc-real small{font-size:12px;color:var(--muted)}.fc-real .re{border-color:var(--ok)}
 /* v417: no celular o e-mail comprido não estica mais a linha; seletores e botões ocupam a largura certa */
 .pend>*{min-width:0}.pend>div:first-child span{display:block;overflow-wrap:anywhere}.pend .pend-obs{display:block;margin-top:2px}
+/* v529: cartão de aprovação: nome e e-mail com espaço próprio (o e-mail longo quebrava letra por letra) */
+.pend{grid-template-columns:minmax(240px,1fr) auto auto auto auto}
+.pend>div:first-child span{overflow-wrap:break-word;word-break:break-word}
+#treinoLista .pend{grid-template-columns:minmax(240px,1fr) auto auto}
+.pend span b{display:inline}
+@media(max-width:1180px){.pend{grid-template-columns:1fr 1fr auto auto}.pend>div:first-child{grid-column:1/-1}#treinoLista .pend{grid-template-columns:1fr auto}}
 .team-row{display:flex;gap:8px;align-items:center;padding:8px 0}
 .team-row input{flex:1}
 .team-row .emo{width:64px;flex:none;text-align:center}
@@ -9232,7 +9238,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 528;
+const APP_VERSAO = 529;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11005,7 +11011,8 @@ function docsDaAvUnico(a){
   const base = { dia:diaDocAv(a), uid:uidDaAv(a) };
   if (!(DOCS_NOVA_DESDE && Array.isArray(a.envios) && a.envios.length)) return [base];
   const l = a.envios.map(e => { const [dia, aba] = String(e).split('|'); return { dia, uid:!aba || aba.trim() === String(a.aba || '').trim() ? uidDaAv(a) : uidDaAv({ aba }) }; }).filter(x => x.dia && docsNova(x.dia)).sort((x, y) => x.dia.localeCompare(y.dia));
-  const dif = (x, y) => Math.abs((parseISO(x) - parseISO(y)) / 864e5);
+  // v529: decisão do Allan (08/12): dezembro começa do zero. Ficha mandada em dezembro conta em dezembro, mesmo que o cliente tenha aparecido em novembro
+  const dif = (x, y) => ((String(x) >= '2026-12-01') !== (String(y) >= '2026-12-01')) ? 99 : Math.abs((parseISO(x) - parseISO(y)) / 864e5);
   if (a.origem === 'whatsapp') { if (!docsNova(base.dia) || !l.length) l.unshift(base); const out = []; let ult = ''; l.forEach(x => { if (ult && dif(x.dia, ult) <= 7) return; ult = x.dia; out.push(x); }); return out; }
   const perto = x => base.dia && dif(x.dia, base.dia) <= 7, juntas = l.filter(perto);
   const out = [juntas.length ? { ...base, dia:[base.dia, ...juntas.map(x => x.dia)].filter(Boolean).sort()[0] } : base]; let ult = '';
@@ -16379,8 +16386,15 @@ async function carregarQrGen(){
 }
 const ciToken = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(x => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 56]).join(''); };
 // v208: a recepção e a TV mostram o MESMO código. Quem passar dos 30 s gira; quem chegar antes reaproveita o código atual
+// v529: o aparelho da recepção estava com o relógio adiantado. O código passa a usar a hora do servidor, não a do aparelho
+let _relDif = null;
+async function relogioDif(){ if (_relDif !== null) return _relDif;
+  try { const t0 = Date.now(), r = await fetch('sw.js?h=' + t0, { method:'HEAD', cache:'no-store' }), s = Date.parse(r.headers.get('date') || ''), t1 = Date.now();
+    _relDif = isNaN(s) ? 0 : (s + 500) - (t0 + t1) / 2; if (Math.abs(_relDif) < 60e3) _relDif = 0;
+    if (Math.abs(_relDif) >= 5 * 60e3) toast(`O relógio deste aparelho está ${Math.round(Math.abs(_relDif) / 60e3)} min ${_relDif < 0 ? 'adiantado' : 'atrasado'}. O código usa a hora certa do servidor.`); } catch(e) { _relDif = 0; }
+  return _relDif; }
 async function tokenQrAtual(){
-  const sn = await getDoc(doc(db,'checkin_qr','atual')), d = sn.exists() ? sn.data() : null, agora = Date.now();
+  const sn = await getDoc(doc(db,'checkin_qr','atual')), d = sn.exists() ? sn.data() : null, agora = Date.now() + await relogioDif();
   if (d && d.token && (d.em || 0) > agora - 30000 && (d.exp || 0) > agora + 30000) return d.token;
   const t = ciToken(); await setDoc(doc(db,'checkin_qr','atual'), { token:t, anterior:(d && d.token) || t, exp:agora + 75000, em:agora, por:perfil.nome }); return t;
 }
