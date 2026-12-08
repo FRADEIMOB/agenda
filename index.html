@@ -9269,7 +9269,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 531;
+const APP_VERSAO = 532;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23044,7 +23044,7 @@ function htmlBolsaoVisitas(){
   if (pega && !dentro) h2 += `<div class="zv-aviso">Faça o check-in no escritório para pegar visitas. O bolsão é só para quem está presente.</div>`;
   if (souSdr()) h2 += `<div class="zv-sdr" style="margin-top:12px">Em dezembro toda visita que você marcar vem para cá. Quem estiver no escritório pega e atende.</div>`;
   // v531: a visita pega continua aparecendo aqui, com quem pegou, para a gerência e a SDR conseguirem rastrear
-  const pegas = zvLista.filter(x => x.status === 'pego' && x.dia >= h).sort((a, b) => (a.dia + (a.hora || '')).localeCompare(b.dia + (b.hora || '')));
+  const pegas = zvLista.filter(x => x.status === 'pego').sort((a, b) => { const fa = a.dia >= h, fb = b.dia >= h; if (fa !== fb) return fa ? -1 : 1; const ka = a.dia + (a.hora || ''), kb = b.dia + (b.hora || ''); return fa ? ka.localeCompare(kb) : kb.localeCompare(ka); }); /* v532: todas as pegas do mês (próximas primeiro, depois as que já passaram) */
   const blocoPegas = () => !pegas.length ? '' : `<p class="zv-dl zv-dl-pg">Já pegas · ${pegas.length}</p>` + pegas.map(x => `<div class="zv-c zv-pega"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${x.dia === h ? 'hoje' : x.dia === somaDias(h, 1) ? 'amanhã' : dxDdMm(x.dia)}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small><span class="zv-quem"><i>${esc(dxIni(x.pegoNome || ''))}</i>Pega por ${esc(primeiro(nomeBonito(x.pegoNome || '')))}</span></div>`
     + (souGerente() || x.pegoPor === uidAtual || x.sdrUid === uidAtual ? `<button class="zv-pg zv-pg2" onclick="zvFicha('${x.id}')">Ficha</button>` : '') + '</div>').join('');
   if (!livres.length) return h2 + '<div class="zv-vz"><span class="zv-vz-ic"></span><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>' + blocoPegas();
