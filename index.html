@@ -9232,7 +9232,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 527;
+const APP_VERSAO = 528;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11014,7 +11014,7 @@ function docsDaAvUnico(a){
 }
 // v431: a partir de 22/11 o mesmo cliente não soma planilha + grupo (pedido do Allan, 21/11). Os dias anteriores ficam exatamente como estavam.
 const DOCS_UNICO_DESDE = '2026-11-22';
-function docsDaAvRank(a){ if (a && a.origem === 'whatsapp' && !(Array.isArray(a.envios) && a.envios.length) && /^cliente$/i.test(String(a.nome || '').trim()) && diaDocAv(a) >= '2026-12-01') return []; /* v527: resposta da Prime sem ficha mandada pelo corretor (vira "CLIENTE") não é doc */ const v = docsDaAv(a); if (!v.some(x => x.dia && x.dia >= DOCS_UNICO_DESDE)) return v; return [...v.filter(x => !x.dia || x.dia < DOCS_UNICO_DESDE), ...docsDaAvUnico(a).filter(x => x.dia && x.dia >= DOCS_UNICO_DESDE)]; }
+function docsDaAvRank(a){ if (a && a.origem === 'whatsapp' && !(Array.isArray(a.envios) && a.envios.length) && /^cliente(\s+cpf\b|$)/i.test(String(a.nome || '').trim()) && diaDocAv(a) >= '2026-12-01') return []; /* v527: resposta da Prime sem ficha mandada pelo corretor (vira "CLIENTE") não é doc */ const v = docsDaAv(a); if (!v.some(x => x.dia && x.dia >= DOCS_UNICO_DESDE)) return v; return [...v.filter(x => !x.dia || x.dia < DOCS_UNICO_DESDE), ...docsDaAvUnico(a).filter(x => x.dia && x.dia >= DOCS_UNICO_DESDE)]; }
 /* v346: docs de um período do jeito do ranking: cada ficha conta no dia e para quem mandou, o mesmo cliente uma vez por pessoa e por dia.
    Desempenho, Painel e Meu dia usam isto (antes contavam uma doc por cliente, pela 1ª data, e não batiam com os pontos). */
 function docsNoPeriodo(lista, de, ate){
