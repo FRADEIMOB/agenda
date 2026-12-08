@@ -6329,6 +6329,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="sheet-body menu-list">
       <button class="so-sdr hide" onclick="fechar('menuModal');setView('resumo')"><i data-ic="nota"></i>Resumo do dia</button>
       <button onclick="fechar('menuModal');setView('tarefas')"><i data-ic="list"></i>Tarefas</button>
+      <button id="menuRH" class="hide" onclick="fechar('menuModal');setView('rh')"><i data-ic="prancheta"></i><span class="rh-lbl">RH</span></button>
       <button class="bf-nav hide" onclick="fechar('menuModal');setView('blackfriday')"><i data-ic="star"></i>Black Friday</button>
       <button id="menuLoja" class="hide" onclick="fechar('menuModal');setView('loja')"><i data-ic="sacola"></i>Loja Frade</button>
       <button onclick="fechar('menuModal');setView('salao')"><i data-ic="raio"></i>Desafio relâmpago · TV do salão</button>
@@ -9221,7 +9222,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 522;
+const APP_VERSAO = 523;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22876,7 +22877,7 @@ window.rhCopiar = async () => {
   try { await navigator.clipboard.writeText(txt); toast('Copiado. É só colar no Onvio.'); } catch(e) { toast('Não deu para copiar'); }
 };
 function rhPintar(){
-  const on = rhVe(); try { const nb = $('navRH'); if (nb) { nb.classList.toggle('hide', !on); const sp = nb.querySelector('.rh-lbl'); if (sp) sp.textContent = souGerente() ? 'RH' : 'Meu cadastro'; } } catch(e) {}
+  const on = rhVe(); try { ['navRH','menuRH'].map(i => $(i)).filter(Boolean).forEach(nb => { nb.classList.toggle('hide', !on); const sp = nb.querySelector('.rh-lbl'); if (sp) sp.textContent = souGerente() ? 'RH' : 'Meu cadastro'; }); } catch(e) {}
   if (!on) return; try { rhAssinar(); } catch(e) {}
   if (view === 'rh') { const el = $('rhCorpo'), h = htmlRH(); if (el && el._h !== h && !(el.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { el.innerHTML = h; el._h = h; } }
 }
