@@ -19,7 +19,10 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(link);
   }));
 });
-const CACHE = 'minha-agenda-v521';
+// minha-agenda-v522 (o app confere esta marca para saber se saiu versão nova)
+// v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
+// (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
+const CACHE = 'minha-agenda';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
 
 self.addEventListener('install', e => {
@@ -32,18 +35,25 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Páginas: tenta a internet primeiro (sempre a versão mais nova) e usa a cópia guardada se estiver sem sinal
+const guardar = (req, res) => { if (res && res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)).catch(() => {}); } return res; };
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Firebase e fontes seguem direto
-  e.respondWith(
-    // páginas e arquivos do app sempre conferem se há versão nova (sem usar cópia velha do navegador)
-    fetch(req, { cache:'no-cache' }).then(res => {
-      const copia = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {});
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
+  if (url.pathname.endsWith('/sw.js')) return; // a conferência de versão sempre vai na internet
+  const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
+  const rede = fetch(req, { cache:'no-cache' }).then(res => guardar(req, res));
+  if (pagina) {
+    // página: espera a internet no máximo 1,5 s; se demorar, abre a cópia guardada (e a nova fica guardada para a próxima)
+    e.respondWith(caches.match(req, { ignoreSearch:true }).then(guardada => {
+      if (!guardada) return rede.catch(() => caches.match('./index.html'));
+      const espera = new Promise(r => setTimeout(() => r(guardada), 1500));
+      return Promise.race([rede.catch(() => guardada), espera]);
+    }));
+    e.waitUntil(rede.catch(() => {}));
+    return;
+  }
+  // ícones e imagens do app: abre o que está guardado e atualiza por trás
+  e.respondWith(caches.match(req).then(g => g ? (e.waitUntil(rede.catch(() => {})), g) : rede.catch(() => caches.match(req))));
 });

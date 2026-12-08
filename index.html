@@ -6911,8 +6911,8 @@ let _rdT = 0, _rdPend = false, _rdIni = 0;
 function render(){
   if (state && !_rdIni) _rdIni = Date.now();
   const ag = Date.now();
-  if (_rdIni && ag - _rdIni < 90000 && _rdT && ag - _rdT < 1200) { /* v508: abertura sem memória guardada (link novo) chega tudo de uma vez: segura mais os desenhos */
-    if (!_rdPend) { _rdPend = true; setTimeout(() => { _rdPend = false; _rdT = Date.now(); _renderAgora(); }, 1200 - (ag - _rdT)); }
+  if (_rdIni && ag - _rdIni < 90000 && _rdT && ag - _rdT < 450) { /* v522: desenha mais rápido na abertura */ /* v508: abertura sem memória guardada (link novo) chega tudo de uma vez: segura mais os desenhos */
+    if (!_rdPend) { _rdPend = true; setTimeout(() => { _rdPend = false; _rdT = Date.now(); _renderAgora(); }, 450 - (ag - _rdT)); }
     return;
   }
   _rdT = ag; _renderAgora();
@@ -9221,7 +9221,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 521;
+const APP_VERSAO = 522;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
