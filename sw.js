@@ -19,7 +19,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(link);
   }));
 });
-// minha-agenda-v534 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v535 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda';

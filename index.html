@@ -4395,12 +4395,12 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <button data-view="whatsapp" class="zap-nav hide" onclick="setView('whatsapp')"><i data-ic="wa"></i>WhatsApp <small class="zap-teste" id="zapTesteTag">teste</small><span class="count red hide" id="cZap">0</span></button>
       <button data-view="visitas" onclick="setView('visitas')"><i data-ic="house"></i>Visitas<span class="count" id="cVisitas">0</span></button>
       <button data-view="bolsao" onclick="setView('bolsao')"><i data-ic="caixa"></i>Bolsão de leads<span class="count hide" id="cBolsao">0</span></button>
-      <button data-view="rh" id="navRH" class="hide" onclick="setView('rh')"><i data-ic="prancheta"></i><span class="rh-lbl">RH</span></button>
-      <button data-view="bvisitas" id="navBV" class="hide" onclick="setView('bvisitas')"><i data-ic="pin"></i>Bolsão de visitas<span class="count red hide" id="cBV">0</span></button>
-      <button data-view="loja" id="navLoja" class="hide" onclick="setView('loja')"><i data-ic="sacola"></i>Loja Frade<span class="count hide" id="cLoja"></span></button>
+      <button data-view="rh" id="navRH" class="hide" onclick="setView('rh')"><i data-ic="cracha"></i><span class="rh-lbl">RH</span></button>
+      <button data-view="bvisitas" id="navBV" class="hide" onclick="setView('bvisitas')"><i data-ic="calplus"></i>Bolsão de visitas<span class="count red hide" id="cBV">0</span></button>
+      <button data-view="loja" id="navLoja" class="hide" onclick="setView('loja')"><i data-ic="vitrine"></i>Loja Frade<span class="count hide" id="cLoja"></span></button>
       <button data-view="blackfriday" class="bf-nav hide" onclick="setView('blackfriday')"><i data-ic="star"></i><b style="font-weight:900;font-style:italic">BLACK FRIDAY</b><span class="count red hide" id="cBF">0</span></button>
       <button data-view="salao" onclick="setView('salao')"><i data-ic="raio"></i>Desafio relâmpago</button>
-      <button data-view="anjos" class="anjos-nav hide" onclick="setView('anjos')"><i data-ic="asas"></i>Anjos<span class="count red hide" id="cAnjos">0</span></button>
+      <button data-view="anjos" class="anjos-nav hide" onclick="setView('anjos')"><i data-ic="anjo"></i>Anjos<span class="count red hide" id="cAnjos">0</span></button>
       <button data-view="resumo" class="so-sdr hide" onclick="setView('resumo')"><i data-ic="nota"></i>Resumo do dia<span class="count red hide" id="cResumo">!</span></button>
       <div class="nav-title" style="margin-top:14px">Resultados</div>
       <button data-view="painel" class="direcao-only hide" onclick="setView('painel')"><i data-ic="painel"></i>Painel executivo</button>
@@ -6376,11 +6376,11 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="sheet-body menu-list">
       <button class="so-sdr hide" onclick="fechar('menuModal');setView('resumo')"><i data-ic="nota"></i>Resumo do dia</button>
       <button onclick="fechar('menuModal');setView('tarefas')"><i data-ic="list"></i>Tarefas</button>
-      <button id="menuRH" class="hide" onclick="fechar('menuModal');setView('rh')"><i data-ic="prancheta"></i><span class="rh-lbl">RH</span></button>
+      <button id="menuRH" class="hide" onclick="fechar('menuModal');setView('rh')"><i data-ic="cracha"></i><span class="rh-lbl">RH</span></button>
       <button class="bf-nav hide" onclick="fechar('menuModal');setView('blackfriday')"><i data-ic="star"></i>Black Friday</button>
-      <button id="menuLoja" class="hide" onclick="fechar('menuModal');setView('loja')"><i data-ic="sacola"></i>Loja Frade</button>
+      <button id="menuLoja" class="hide" onclick="fechar('menuModal');setView('loja')"><i data-ic="vitrine"></i>Loja Frade</button>
       <button onclick="fechar('menuModal');setView('salao')"><i data-ic="raio"></i>Desafio relâmpago · TV do salão</button>
-      <button class="anjos-nav hide" onclick="fechar('menuModal');setView('anjos')"><i data-ic="star"></i>Anjos</button>
+      <button class="anjos-nav hide" onclick="fechar('menuModal');setView('anjos')"><i data-ic="anjo"></i>Anjos</button>
       <button class="nao-sdr" onclick="fechar('menuModal');setView('cartas')"><i data-ic="card"></i>Cartas aprovadas</button>
       <button onclick="fechar('menuModal');setView('calendario')"><i data-ic="cal"></i>Agenda</button>
       <button onclick="fechar('menuModal');setView('empreendimentos')"><i data-ic="predio"></i>Imóveis</button>
@@ -6445,6 +6445,9 @@ catch(e) { db = getFirestore(fb); }
 
 // ================= Ícones =================
 const IC = {
+  vitrine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>', // v535
+  anjo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="3.5" rx="3.5" ry="1.3"/><circle cx="12" cy="9.5" r="3"/><path d="M6.5 21v-.5a5.5 5.5 0 0 1 11 0v.5"/><path d="M7 12.5C4.5 12.5 2.5 11 2 8.5c2 0 3.8.8 5 2.2M17 12.5c2.5 0 4.5-1.5 5-4-2 0-3.8.8-5 2.2"/></svg>', // v535
+  cracha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M10 3v2.5h4V3"/><circle cx="12" cy="11" r="2.8"/><path d="M8 18c.8-1.8 2.3-2.6 4-2.6s3.2.8 4 2.6"/></svg>', // v535
   prancheta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
   raio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   sacola:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
@@ -9269,7 +9272,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 534;
+const APP_VERSAO = 535;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
