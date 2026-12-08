@@ -420,7 +420,7 @@ html[data-theme="dark"] .st-pendente{color:#fcd34d}html[data-theme="dark"] .st-c
 .pend>*{min-width:0}.pend>div:first-child span{display:block;overflow-wrap:anywhere}.pend .pend-obs{display:block;margin-top:2px}
 
 /* v531: visitas já pegas no bolsão */
-.zv-pg2{background:#fff!important;color:#1f2d4f!important;border:1px solid #d8dde5!important}
+.zv-click{cursor:pointer}.zv-pg2{background:#fff!important;color:#1f2d4f!important;border:1px solid #d8dde5!important}
 /* v529: cartão de aprovação: nome e e-mail com espaço próprio (o e-mail longo quebrava letra por letra) */
 .pend{grid-template-columns:minmax(240px,1fr) auto auto auto auto}
 .pend>div:first-child span{overflow-wrap:break-word;word-break:break-word}
@@ -9269,7 +9269,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 532;
+const APP_VERSAO = 533;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23035,25 +23035,21 @@ function htmlBolsaoVisitas(){
   const pegasMes = zvLista.filter(x => x.status === 'pego').length;
   let h2 = `<div class="zv-hero"><div class="zv-hero-tx"><span class="zv-tag">Dezembro · visitas das SDRs</span><h1>Bolsão de visitas</h1><p>Visitas marcadas pelas SDRs. Quem está no escritório pega e atende.</p></div>${st}</div>
     <div class="zv-kp"><div class="k-livre"><b>${livres.length}</b><span>Disponíveis</span></div><div class="k-hoje"><b>${pegosHoje.length}</b><span>Pegas hoje</span></div><div class="k-mes"><b>${souSdr() ? zvLista.filter(x => x.sdrUid === uidAtual).length : souGerente() ? pegasMes : meus.length}</b><span>${souSdr() ? 'Suas no mês' : souGerente() ? 'Pegas no mês' : 'Com você'}</span></div></div>
-    <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvAba='livres';render()">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvAba='quem';render()">Quem pegou</button></div>`;
-  if (zvAba === 'quem') {
-    const l = zvLista.filter(x => x.status === 'pego').sort((a, b) => (b.pegoEm || 0) - (a.pegoEm || 0)).slice(0, 60);
-    h2 += l.length ? `<div class="zv-fd">${l.map(x => `<div class="zv-f ${x.pegoPor === uidAtual ? 'eu' : ''}"><span class="zv-av">${esc(dxIni(x.pegoNome))}</span><p><b>${esc(primeiro(nomeBonito(x.pegoNome || '')))}</b> pegou <b>${esc(x.cliente || 'cliente')}</b><small>${esc(x.empreendimento || '')}${x.empreendimento ? ' • ' : ''}${x.dia === h ? 'hoje' : dxDdMm(x.dia)} • ${esc(dxAtras(x.pegoEm))}</small></p><em>${esc(x.hora || '')}</em>${x.pegoPor === uidAtual || souGerente() || x.sdrUid === uidAtual ? `<button onclick="zvFicha('${x.id}')">Ficha</button>` : ''}</div>`).join('')}</div>` : '<div class="zv-vz"><b>Ninguém pegou visita ainda</b>Quando alguém pegar, aparece aqui na hora.</div>';
-    return h2;
-  }
+    <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvAba='livres';render()">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvAba='quem';render()">Quem pegou${zvLista.some(x => x.status === 'pego') ? ` · ${zvLista.filter(x => x.status === 'pego').length}` : ''}</button></div>`;
+  // v533: as visitas pegas ficam na aba "Quem pegou", com quem atendeu
+  const pegas = zvLista.filter(x => x.status === 'pego').sort((a, b) => { const fa = a.dia >= h, fb = b.dia >= h; if (fa !== fb) return fa ? -1 : 1; const ka = a.dia + (a.hora || ''), kb = b.dia + (b.hora || ''); return fa ? ka.localeCompare(kb) : kb.localeCompare(ka); }); /* v532: todas as pegas do mês (próximas primeiro, depois as que já passaram) */
+  const blocoPegas = () => !pegas.length ? '' : `<p class="zv-dl zv-dl-pg">Visitas pegas no mês · ${pegas.length}</p>` + pegas.map(x => `<div class="zv-c zv-pega ${souGerente() || x.pegoPor === uidAtual ? 'zv-click' : ''}" ${souGerente() || x.pegoPor === uidAtual ? `onclick="zvFicha('${x.id}')"` : ''}><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${x.dia === h ? 'hoje' : x.dia === somaDias(h, 1) ? 'amanhã' : dxDdMm(x.dia)}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small><span class="zv-quem"><i>${esc(dxIni(x.pegoNome || ''))}</i>Pega por ${esc(primeiro(nomeBonito(x.pegoNome || '')))}</span></div>`
+    + (souGerente() || x.pegoPor === uidAtual ? `<button class="zv-pg zv-pg2" onclick="event.stopPropagation();zvFicha('${x.id}')">Ver ficha</button>` : '') + '</div>').join('');
+  if (zvAba === 'quem') return h2 + (pegas.length ? blocoPegas() : '<div class="zv-vz"><span class="zv-vz-ic"></span><b>Nenhuma visita pega ainda</b>Quando alguém pegar uma visita do bolsão, ela aparece aqui.</div>');
   if (pega && !dentro) h2 += `<div class="zv-aviso">Faça o check-in no escritório para pegar visitas. O bolsão é só para quem está presente.</div>`;
   if (souSdr()) h2 += `<div class="zv-sdr" style="margin-top:12px">Em dezembro toda visita que você marcar vem para cá. Quem estiver no escritório pega e atende.</div>`;
-  // v531: a visita pega continua aparecendo aqui, com quem pegou, para a gerência e a SDR conseguirem rastrear
-  const pegas = zvLista.filter(x => x.status === 'pego').sort((a, b) => { const fa = a.dia >= h, fb = b.dia >= h; if (fa !== fb) return fa ? -1 : 1; const ka = a.dia + (a.hora || ''), kb = b.dia + (b.hora || ''); return fa ? ka.localeCompare(kb) : kb.localeCompare(ka); }); /* v532: todas as pegas do mês (próximas primeiro, depois as que já passaram) */
-  const blocoPegas = () => !pegas.length ? '' : `<p class="zv-dl zv-dl-pg">Já pegas · ${pegas.length}</p>` + pegas.map(x => `<div class="zv-c zv-pega"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${x.dia === h ? 'hoje' : x.dia === somaDias(h, 1) ? 'amanhã' : dxDdMm(x.dia)}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small><span class="zv-quem"><i>${esc(dxIni(x.pegoNome || ''))}</i>Pega por ${esc(primeiro(nomeBonito(x.pegoNome || '')))}</span></div>`
-    + (souGerente() || x.pegoPor === uidAtual || x.sdrUid === uidAtual ? `<button class="zv-pg zv-pg2" onclick="zvFicha('${x.id}')">Ficha</button>` : '') + '</div>').join('');
-  if (!livres.length) return h2 + '<div class="zv-vz"><span class="zv-vz-ic"></span><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>' + blocoPegas();
+  if (!livres.length) return h2 + '<div class="zv-vz"><span class="zv-vz-ic"></span><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>';
   let ult = '';
   livres.forEach(x => { if (x.dia !== ult) { ult = x.dia; h2 += `<p class="zv-dl">${x.dia === h ? 'HOJE' : x.dia === somaDias(h, 1) ? 'AMANHÃ' : dxDiaSem(x.dia) + ' ' + dxDdMm(x.dia)}</p>`; }
     const cf = pega ? zvConflito(x) : null;
     h2 += `<div class="zv-c ${cf ? 'trava' : ''}"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${dxDiaSem(x.dia).toLowerCase()}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small></div>`
       + (pega ? (cf ? `<span class="zv-w">Você tem visita às ${esc(cf.com)}. Libera às ${esc(cf.libera)}</span>` : `<button class="zv-pg" ${dentro ? '' : 'disabled'} onclick="zvPegar('${x.id}')">Pegar</button>`) : souGerente() ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ficha</button>` : (x.sdrUid === uidAtual ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ver</button>` : '')) + '</div>'; });
-  return h2 + blocoPegas();
+  return h2;
 }
 const dxAtras = em => { const s = Math.max(0, Math.floor((Date.now() - (Number(em) || 0)) / 1000)); if (s < 60) return 'agora'; if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min'; if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h'; return 'há ' + Math.floor(s / 86400) + ' d'; };
 let _zvPegando = false;
@@ -23079,10 +23075,11 @@ window.zvPegar = async id => {
 window.zvFicha = async (id, nova) => {
   const x = zvLista.find(y => y.id === id); if (!x) return; let fd = {};
   try { const f = await getDoc(doc(db,'bolsao_visitas_ficha',id)); fd = f.exists() ? f.data() : {}; } catch(e) { toast('Só quem pegou a visita vê a ficha completa'); return; }
+  let vv = null; if (x.status === 'pego') { try { const s = await getDoc(doc(db,'visitas',id)); vv = s.exists() ? s.data() : null; } catch(e) {} } /* v533: a ficha mostra como a visita terminou */
   const tel = fd.telefone || '', dig = soDig(tel).replace(/^55(?=\d{10,11}$)/, ''), wa = dig ? 'https://wa.me/55' + dig : '';
   const linha = (k, v) => v ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
   const corpo = `${nova ? `<span class="zv-ok">${dxSvg('check', 16)}A visita é sua</span>` : ''}<h3 style="font-size:21px;font-weight:800;margin-top:6px">${esc(nomeBonito(fd.cliente || x.cliente || 'Cliente'))}</h3><p class="muted" style="font-size:13px;font-weight:600;margin-top:2px">${x.dia === hojeISO() ? 'Hoje' : dxDiaSem(x.dia).toLowerCase() + ', ' + dxDdMm(x.dia)}${x.hora ? ', ' + esc(x.hora) : ''}${(fd.empreendimento || x.empreendimento) ? ' • ' + esc(fd.empreendimento || x.empreendimento) : ''}</p>
-    <div class="zv-rows">${linha('WhatsApp', tel)}${linha('Origem', [fd.origem, fd.indicadoPor || fd.origemDetalhe].filter(Boolean).join(' • '))}${linha('Situação', fd.avaliacao)}${linha('Marcada por', nomeBonito(x.sdrNome || '') + ' (SDR)')}${x.pegoNome ? linha('Quem pegou', nomeBonito(x.pegoNome)) : ''}</div>
+    <div class="zv-rows">${linha('WhatsApp', tel)}${linha('Origem', [fd.origem, fd.indicadoPor || fd.origemDetalhe].filter(Boolean).join(' • '))}${linha('Situação', fd.avaliacao)}${linha('Marcada por', nomeBonito(x.sdrNome || '') + ' (SDR)')}${vv ? linha('Atendeu', nomeBonito(vv.corretorNome || '')) + linha('Como terminou', vv.status || '') + linha('Imóvel', vv.empreendimento || '') + linha('Data', dxDdMm(vv.date || x.dia) + (vv.time ? ' às ' + vv.time : '')) : ''}${x.pegoNome ? linha('Quem pegou', nomeBonito(x.pegoNome)) : ''}</div>
     ${fd.obs ? `<div class="zv-obs"><b>OBSERVAÇÃO DA SDR</b>${esc(fd.obs)}</div>` : ''}`;
   dxModal(nova ? 'Visita pega' : 'Ficha da visita', corpo, wa && (x.pegoPor === uidAtual || souGerente()) ? `<a class="btn btn-primary" style="background:#16a34a" href="${wa}" target="_blank" rel="noopener">Chamar no WhatsApp</a><button class="btn btn-ghost" onclick="fechar('dxModal');setView('visitas')">Ver em Visitas</button>` : '');
 };
