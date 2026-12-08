@@ -2982,6 +2982,12 @@ html.dark .nt-bfp-tx{color:#e6eef5}
   .lj2-g{grid-template-columns:1fr 1fr;gap:10px}
   .lj2-im{height:100px}.lj2-im svg{width:42px;height:42px}
 }
+/* v524: assinatura virtual */
+.rh-ass-pad{position:relative;border:2px dashed var(--border);border-radius:14px;background:var(--card2);height:170px;margin-top:8px}
+.rh-ass-pad canvas{width:100%;height:100%;display:block;touch-action:none;border-radius:12px;cursor:crosshair}
+.rh-ass-dica{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;pointer-events:none}.rh-ass-pad.usado .rh-ass-dica{display:none}
+.rh-ass-bts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.rh-ass-ok{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff}.rh-ass-ok img{max-height:70px;max-width:60%}.rh-ass-ok small{color:#64748b;flex:1}
 /* v521: aba RH */
 .rh-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 24px;margin-bottom:16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#022C45 0%,#0d4a6e 70%,#13597f 100%);overflow:hidden;box-shadow:0 14px 34px -18px rgba(2,44,69,.7)}
 .rh-hero::after{content:'';position:absolute;right:-80px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(230,81,0,.55),transparent 65%);pointer-events:none}
@@ -9222,7 +9228,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 523;
+const APP_VERSAO = 524;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22855,7 +22861,8 @@ function htmlRH(){
       <div class="rh-ring" style="--p:${pc}"><b>${pc}%</b><span>preenchido</span></div></div>
     ${ger ? `<div class="rh-st"><span>Status do cadastro</span><select onchange="rhMuda('statusCadastro',this.value)">${RH_STATUS.map(s => `<option ${((d.statusCadastro || 'EM PREENCHIMENTO') === s) ? 'selected' : ''}>${s}</option>`).join('')}</select></div>` : (d.statusCadastro ? `<div class="rh-st"><span>Status</span><b>${esc(d.statusCadastro)}</b></div>` : '')}
     ${secs}
-    <div class="rh-acoes"><button class="btn btn-primary" onclick="rhSalvar()">Salvar</button>${ger ? `<button class="btn btn-ghost" onclick="rhCopiar()">Copiar para o Onvio</button>` : ''}</div>`;
+    ${rhAssHtml(d, ger, alvo)}
+    <div class="rh-acoes"><button class="btn btn-primary" onclick="rhSalvar()">Salvar</button><button class="btn btn-ghost" onclick="rhDoc()">🖨️ Gerar documento para imprimir</button>${ger ? `<button class="btn btn-ghost" onclick="rhCopiar()">Copiar para o Onvio</button>` : ''}</div>`;
 }
 window.rhAbrir = id => { rhAberto = id; rhForm = null; render(); try { window.scrollTo(0, 0); } catch(e) {} };
 window.rhFechar = () => { rhAberto = ''; rhForm = null; render(); };
@@ -22865,11 +22872,70 @@ window.rhSalvar = async () => {
   if (!rhForm || rhSalvando) return; const ger = souGerente(), alvo = rhForm._uid; if (!ger && alvo !== uidAtual) return;
   const dados = {}; RH_SEC.forEach(s => s.c.forEach(c => { const k = c[0]; if (c[3] && !ger) return; if (rhForm[k] !== undefined) dados[k] = rhLimpa(k, rhForm[k]); }));
   if (ger && rhForm.statusCadastro) dados.statusCadastro = rhForm.statusCadastro;
+  if (rhForm._assNova) { dados.assinatura = rhForm._assNova; dados.assinadoEm = Date.now(); dados.assinadoPor = uidAtual; delete rhForm._assNova; } /* v524: assinatura virtual */
   dados.atualizadoEm = Date.now(); dados.atualizadoPor = uidAtual;
   rhSalvando = true;
   try { await setDoc(doc(db,'rh_cadastros',alvo), dados, { merge:true }); Object.assign(rhForm, dados); toast(ger ? 'Cadastro salvo' : 'Seu cadastro foi salvo'); render(); }
   catch(e) { toast('Não deu para salvar: ' + (e.code || e.message)); }
   rhSalvando = false;
+};
+// v524: assinatura virtual (quem assina é a própria funcionária, com o dedo, na tela) e documento para imprimir
+function rhAssHtml(d, ger, alvo){
+  const eu = alvo === uidAtual, quando = d.assinadoEm ? new Date(d.assinadoEm).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }) : '';
+  const img = d._assNova || d.assinatura;
+  return `<details class="rh-sec ${d.assinatura ? 'cheia' : ''}" open><summary><span class="rh-num">${d.assinatura ? '✓' : '✍'}</span><b>Assinatura</b><em>${d.assinatura ? 'assinado' : 'pendente'}</em></summary>
+    <p class="rh-n">Declaro que as informações deste cadastro são verdadeiras e autorizo o uso delas para a minha admissão.</p>
+    ${img && !(eu && rhAssEdit) ? `<div class="rh-ass-ok"><img src="${img}" alt="Assinatura"><small>${quando ? 'Assinado em ' + esc(quando) : 'Assinatura nova (toque em Salvar)'}</small>${eu ? `<button type="button" class="btn btn-ghost btn-sm" onclick="rhAssRefazer()">Assinar de novo</button>` : ''}</div>`
+      : eu ? `<div class="rh-ass-pad"><canvas id="rhAssCv" onpointerdown="rhAssIni(event)"></canvas><span class="rh-ass-dica">Assine aqui com o dedo</span></div><div class="rh-ass-bts"><button type="button" class="btn btn-ghost btn-sm" onclick="rhAssLimpar()">Limpar</button><button type="button" class="btn btn-primary btn-sm" onclick="rhAssOk()">Confirmar assinatura</button></div>`
+      : `<p class="rh-n">${ger ? 'A funcionária ainda não assinou. Ela assina pelo próprio celular, em "Meu cadastro".' : ''}</p>`}</details>`;
+}
+let rhAssEdit = false, _rhAssTem = false;
+window.rhAssRefazer = () => { rhAssEdit = true; if (rhForm) delete rhForm._assNova; render(); };
+window.rhAssIni = e => {
+  const cv = e.currentTarget; if (!cv.dataset.ok) { const r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = r.width * k; cv.height = r.height * k; const c = cv.getContext('2d'); c.scale(k, k); c.lineWidth = 2.4; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#0f2a5c'; cv.dataset.ok = '1';
+    const pt = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    let ativo = false;
+    cv.addEventListener('pointerdown', ev => { ativo = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); c.beginPath(); c.moveTo(x, y); c.lineTo(x + .1, y + .1); c.stroke(); _rhAssTem = true; cv.parentNode.classList.add('usado'); });
+    cv.addEventListener('pointermove', ev => { if (!ativo) return; const [x, y] = pt(ev); c.lineTo(x, y); c.stroke(); });
+    ['pointerup','pointercancel','pointerleave'].forEach(t => cv.addEventListener(t, () => { ativo = false; }));
+    cv.dispatchEvent(new PointerEvent('pointerdown', e)); }
+};
+window.rhAssLimpar = () => { const cv = $('rhAssCv'); if (!cv) return; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); _rhAssTem = false; cv.parentNode.classList.remove('usado'); };
+window.rhAssOk = () => {
+  const cv = $('rhAssCv'); if (!cv || !_rhAssTem) { toast('Faça a sua assinatura no quadro'); return; }
+  // recorta o espaço em branco e reduz para ficar leve
+  const c = cv.getContext('2d'), { width:W, height:H } = cv, px = c.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const m = 8, w = Math.min(W, x1 - x0 + m * 2), hh = Math.min(H, y1 - y0 + m * 2), esc2 = Math.min(1, 520 / w), o = document.createElement('canvas'); o.width = Math.round(w * esc2); o.height = Math.round(hh * esc2);
+  o.getContext('2d').drawImage(cv, Math.max(0, x0 - m), Math.max(0, y0 - m), w, hh, 0, 0, o.width, o.height);
+  rhForm._assNova = o.toDataURL('image/png'); rhAssEdit = false; _rhAssTem = false; render(); toast('Assinatura pronta. Toque em Salvar.');
+};
+window.rhDoc = () => {
+  const d = rhForm || {}, alvo = d._uid, pessoa = perfisTodos.find(p => p.id === alvo) || (alvo === uidAtual ? perfil : {}) || {}, E = s => esc(String(s ?? '')), base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const val = (k, t) => { const v = d[k]; if (!v) return ''; if (t === 'date') { const [a, m, dd] = String(v).split('-'); return dd ? `${dd}/${m}/${a}` : v; } if (k === 'cpf' && /^\d{11}$/.test(v)) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4'); return v; };
+  const secs = RH_SEC.map((s, i) => `<div class="rd-sec">${i + 1}. ${E(s.t.toUpperCase())}</div><div class="rd-g">${s.c.map(c => `<div class="${c[2] === 'area' ? 'w' : ''}"><span>${E(c[1].toUpperCase())}</span><b>${E(val(c[0], c[2])).replace(/\n/g, '<br>') || '&nbsp;'}</b></div>`).join('')}</div>`).join('');
+  const ass = d._assNova || d.assinatura, quando = d.assinadoEm ? new Date(d.assinadoEm).toLocaleString('pt-BR', { dateStyle:'long', timeStyle:'short' }) : '';
+  const nome = d.nome || String(pessoa.nome || '').toUpperCase(), hoje = new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha de admissão · ${E(nome)}</title><style>
+@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#e9edf3;font:12px/1.4 Arial,Helvetica,sans-serif;color:#1b2433}
+.bar{position:sticky;top:0;display:flex;gap:10px;justify-content:center;padding:10px;background:#1f2d4f}.bar button{border:0;border-radius:10px;padding:10px 18px;font:700 14px Arial;cursor:pointer}.bar .p{background:#ef7d22;color:#fff}
+.doc{width:794px;max-width:100%;margin:16px auto;background:#fff;padding:30px 36px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.top{display:flex;align-items:center;background:#1f2d4f;min-height:90px}.lg{background:#17233f;height:90px;display:flex;align-items:center;padding:0 20px}.lg img{width:140px}.tt{padding:0 20px}.tt h1{margin:0;color:#ef7d22;font-size:21px}.tt small{color:#dfe6f2;font-size:11.5px}
+.rd-sec{background:#1f2d4f;color:#fff;font-weight:700;font-size:11px;padding:6px 10px;margin-top:16px;letter-spacing:.3px}
+.rd-g{display:grid;grid-template-columns:1fr 1fr 1fr;border-left:1px solid #d8dde5;border-top:1px solid #d8dde5}.rd-g div{border-right:1px solid #d8dde5;border-bottom:1px solid #d8dde5;padding:5px 8px;display:grid;min-height:38px}.rd-g .w{grid-column:1/-1}
+.rd-g span{font-size:8.5px;color:#6b7686;letter-spacing:.3px}.rd-g b{font-size:11.5px;color:#1f2d4f;word-break:break-word}
+.dec{margin-top:18px;text-align:justify;font-size:11.5px}.ass{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}.ass>div{text-align:center}.ass img{max-height:70px;max-width:100%;display:block;margin:0 auto 2px}.ass .l{border-top:1px solid #6b7686;padding-top:5px}.ass b{display:block;font-size:11.5px}.ass span{font-size:9.5px;color:#6b7686}
+.pe{margin-top:22px;border-top:1px solid #d8dde5;padding-top:6px;text-align:center;font-size:9px;color:#7a8494}
+@media print{body{background:#fff}.bar{display:none}.doc{margin:0;box-shadow:none;padding:0;width:auto}.rd-sec,.top,.lg{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rd-g div{break-inside:avoid}.ass{break-inside:avoid}}
+</style></head><body><div class="bar"><button class="p" onclick="print()">🖨️ Imprimir / salvar em PDF</button><button onclick="close()">Fechar</button></div>
+<div class="doc"><div class="top"><div class="lg"><img src="${base}logo-frade.png" alt="Frade Imóveis"></div><div class="tt"><h1>FICHA DE CADASTRO PARA ADMISSÃO</h1><small>Frade Imóveis · ${E(d.statusCadastro || 'EM PREENCHIMENTO')}</small></div></div>
+${secs}
+<p class="dec">Declaro, para os devidos fins, que as informações prestadas nesta ficha são verdadeiras e completas, e autorizo a FRADE IMÓVEIS e o seu escritório de contabilidade a utilizá-las para a minha admissão e para as obrigações trabalhistas e previdenciárias.</p>
+<div class="ass"><div>${ass ? `<img src="${ass}" alt="Assinatura">` : '<div style="height:70px"></div>'}<div class="l"><b>${E(nome)}</b><span>${ass ? 'Assinado eletronicamente' + (quando ? ' em ' + E(quando) : '') : 'Funcionária'}</span></div></div>
+<div><div style="height:70px"></div><div class="l"><b>FRADE IMÓVEIS</b><span>Gerência</span></div></div></div>
+<div class="pe">Documento gerado pelo App Frade em ${E(hoje)}.</div></div></body></html>`;
+  const w = window.open('', '_blank'); if (!w) { toast('Libere as janelas (pop-up) para gerar o documento'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
 };
 window.rhCopiar = async () => {
   if (!rhForm) return; const d = rhForm;
