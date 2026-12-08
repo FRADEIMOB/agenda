@@ -9269,7 +9269,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 533;
+const APP_VERSAO = 534;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23007,6 +23007,7 @@ const zvPapelPega = () => ['corretor','anjo','coordenador'].includes(perfil?.pap
 const zvVeAba = () => souAtivo() && zvAtivo() && !souCeo() && !souCorresp() && (souGerente() || souSdr() || zvPapelPega());
 const zvNoEscritorio = () => !!meuCheckin && !meuCheckin.saida && !ciFora(meuCheckin);
 let zvLista = [], _zvSub = null, _zvMes = '', zvAba = 'livres';
+window.zvTab = a => { zvAba = a; render(); }; // v533: a aba não trocava (o clique mexia numa cópia da variável)
 function zvAssinar(){
   if (!zvVeAba()) return; const m = mesAtual(); if (_zvSub && _zvMes === m) return; try { _zvSub && _zvSub(); } catch(e) {} _zvMes = m;
   _zvSub = onSnapshot(query(collection(db,'bolsao_visitas'), where('mes','==', m)), s => { const antes = new Set(zvLista.map(x => x.id)); zvLista = s.docs.map(d => ({ id:d.id, ...d.data() }));
@@ -23035,7 +23036,7 @@ function htmlBolsaoVisitas(){
   const pegasMes = zvLista.filter(x => x.status === 'pego').length;
   let h2 = `<div class="zv-hero"><div class="zv-hero-tx"><span class="zv-tag">Dezembro · visitas das SDRs</span><h1>Bolsão de visitas</h1><p>Visitas marcadas pelas SDRs. Quem está no escritório pega e atende.</p></div>${st}</div>
     <div class="zv-kp"><div class="k-livre"><b>${livres.length}</b><span>Disponíveis</span></div><div class="k-hoje"><b>${pegosHoje.length}</b><span>Pegas hoje</span></div><div class="k-mes"><b>${souSdr() ? zvLista.filter(x => x.sdrUid === uidAtual).length : souGerente() ? pegasMes : meus.length}</b><span>${souSdr() ? 'Suas no mês' : souGerente() ? 'Pegas no mês' : 'Com você'}</span></div></div>
-    <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvAba='livres';render()">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvAba='quem';render()">Quem pegou${zvLista.some(x => x.status === 'pego') ? ` · ${zvLista.filter(x => x.status === 'pego').length}` : ''}</button></div>`;
+    <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvTab('livres')">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvTab('quem')">Quem pegou${zvLista.some(x => x.status === 'pego') ? ` · ${zvLista.filter(x => x.status === 'pego').length}` : ''}</button></div>`;
   // v533: as visitas pegas ficam na aba "Quem pegou", com quem atendeu
   const pegas = zvLista.filter(x => x.status === 'pego').sort((a, b) => { const fa = a.dia >= h, fb = b.dia >= h; if (fa !== fb) return fa ? -1 : 1; const ka = a.dia + (a.hora || ''), kb = b.dia + (b.hora || ''); return fa ? ka.localeCompare(kb) : kb.localeCompare(ka); }); /* v532: todas as pegas do mês (próximas primeiro, depois as que já passaram) */
   const blocoPegas = () => !pegas.length ? '' : `<p class="zv-dl zv-dl-pg">Visitas pegas no mês · ${pegas.length}</p>` + pegas.map(x => `<div class="zv-c zv-pega ${souGerente() || x.pegoPor === uidAtual ? 'zv-click' : ''}" ${souGerente() || x.pegoPor === uidAtual ? `onclick="zvFicha('${x.id}')"` : ''}><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${x.dia === h ? 'hoje' : x.dia === somaDias(h, 1) ? 'amanhã' : dxDdMm(x.dia)}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small><span class="zv-quem"><i>${esc(dxIni(x.pegoNome || ''))}</i>Pega por ${esc(primeiro(nomeBonito(x.pegoNome || '')))}</span></div>`
