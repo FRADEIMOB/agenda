@@ -824,6 +824,10 @@ html body:has(#app) #statsTarefas#statsTarefas,html body #cardAgendaHoje#cardAge
   html body #menuModal.modal>.sheet{background:var(--card);border:0;box-shadow:18px 0 40px -12px rgba(2,6,23,.35)}
   html body #menuModal .sheet-head{display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,#0E2A3E,#16405C);color:#fff;border:0;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px 16px;border-radius:0 20px 0 0}
   html body #menuModal .mn-tit{display:none}
+  /* v526: sem barra de rolagem nem faixa branca no canto do menu */
+  html body #menuModal.modal>.sheet{overflow:hidden!important}
+  html body #menuModal .sheet-body,html body #menuModal.modal>.sheet{scrollbar-width:none}
+  html body #menuModal .sheet-body::-webkit-scrollbar,html body #menuModal.modal>.sheet::-webkit-scrollbar{display:none;width:0;height:0}
   html body #menuModal .mn-user{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
   html body #menuModal .mn-av{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#EE8A3C;color:#fff;font:800 18px/1 inherit;flex:none}
   html body #menuModal .mn-av{overflow:hidden}html body #menuModal .mn-av img{width:100%;height:100%;object-fit:cover;display:block}
@@ -9228,7 +9232,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 525;
+const APP_VERSAO = 527;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11010,7 +11014,7 @@ function docsDaAvUnico(a){
 }
 // v431: a partir de 22/11 o mesmo cliente não soma planilha + grupo (pedido do Allan, 21/11). Os dias anteriores ficam exatamente como estavam.
 const DOCS_UNICO_DESDE = '2026-11-22';
-function docsDaAvRank(a){ const v = docsDaAv(a); if (!v.some(x => x.dia && x.dia >= DOCS_UNICO_DESDE)) return v; return [...v.filter(x => !x.dia || x.dia < DOCS_UNICO_DESDE), ...docsDaAvUnico(a).filter(x => x.dia && x.dia >= DOCS_UNICO_DESDE)]; }
+function docsDaAvRank(a){ if (a && a.origem === 'whatsapp' && !(Array.isArray(a.envios) && a.envios.length) && /^cliente$/i.test(String(a.nome || '').trim()) && diaDocAv(a) >= '2026-12-01') return []; /* v527: resposta da Prime sem ficha mandada pelo corretor (vira "CLIENTE") não é doc */ const v = docsDaAv(a); if (!v.some(x => x.dia && x.dia >= DOCS_UNICO_DESDE)) return v; return [...v.filter(x => !x.dia || x.dia < DOCS_UNICO_DESDE), ...docsDaAvUnico(a).filter(x => x.dia && x.dia >= DOCS_UNICO_DESDE)]; }
 /* v346: docs de um período do jeito do ranking: cada ficha conta no dia e para quem mandou, o mesmo cliente uma vez por pessoa e por dia.
    Desempenho, Painel e Meu dia usam isto (antes contavam uma doc por cliente, pela 1ª data, e não batiam com os pontos). */
 function docsNoPeriodo(lista, de, ate){
