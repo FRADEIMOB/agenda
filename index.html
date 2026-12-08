@@ -418,6 +418,9 @@ html[data-theme="dark"] .st-pendente{color:#fcd34d}html[data-theme="dark"] .st-c
 .fc-real{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.fc-real div{border:1px solid var(--border);border-radius:12px;padding:10px 12px}.fc-real span{font-size:12.5px;color:var(--muted);display:block}.fc-real b{font-size:18px;display:block}.fc-real small{font-size:12px;color:var(--muted)}.fc-real .re{border-color:var(--ok)}
 /* v417: no celular o e-mail comprido não estica mais a linha; seletores e botões ocupam a largura certa */
 .pend>*{min-width:0}.pend>div:first-child span{display:block;overflow-wrap:anywhere}.pend .pend-obs{display:block;margin-top:2px}
+
+/* v531: visitas já pegas no bolsão */
+.zv-pg2{background:#fff!important;color:#1f2d4f!important;border:1px solid #d8dde5!important}
 /* v529: cartão de aprovação: nome e e-mail com espaço próprio (o e-mail longo quebrava letra por letra) */
 .pend{grid-template-columns:minmax(240px,1fr) auto auto auto auto}
 .pend>div:first-child span{overflow-wrap:break-word;word-break:break-word}
@@ -3841,6 +3844,34 @@ html[data-view="loja"] #dzfLoja,html[data-view="sdrcomp"] #dzfSdr,html.fab-abert
 .zv-rows span{color:var(--muted);font-weight:600}.zv-rows b{font-weight:700;text-align:right}
 .zv-obs{background:color-mix(in srgb,var(--border) 45%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--text2);margin-top:10px;line-height:1.45}
 .zv-obs b{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+/* v531: bolsão de visitas redesenhado */
+.zv-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#022C45 0%,#0d4a6e 70%,#13597f 100%);overflow:hidden;box-shadow:0 14px 34px -18px rgba(2,44,69,.7)}
+.zv-hero:after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(239,125,34,.35),transparent 70%)}
+.zv-hero-tx{position:relative;z-index:1}.zv-hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;color:#fff}.zv-hero p{font-size:13.5px;color:#cfe0ee;margin:0}
+.zv-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:#ef7d22;border-radius:99px;padding:4px 10px}
+.zv-hero .zv-in{position:relative;z-index:1;background:rgba(255,255,255,.14);color:#fff}.zv-hero .zv-in i{background:#34d399}.zv-hero .zv-in.fora{background:rgba(245,158,11,.25);color:#fff}
+.zv-kp{gap:12px;margin-top:14px}
+.zv-kp div{position:relative;border-radius:16px;padding:14px 16px 14px 20px;box-shadow:0 6px 18px -14px rgba(2,44,69,.5);overflow:hidden}
+.zv-kp div:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:#ef7d22}
+.zv-kp .k-hoje:before{background:#10b981}.zv-kp .k-mes:before{background:#0d4a6e}
+.zv-kp b{font-size:26px}.zv-kp span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.zv-seg{margin:16px 0 6px;border-radius:14px;padding:4px}.zv-seg button{padding:10px;font-size:13.5px}
+.zv-dl{font-size:11.5px;letter-spacing:.06em;margin:18px 2px 2px;color:#0d4a6e}.zv-dl-pg{color:#059669}
+.zv-c{border-radius:18px;padding:14px;gap:14px;box-shadow:0 6px 18px -16px rgba(2,44,69,.6);transition:transform .15s,box-shadow .15s}
+.zv-c:hover{transform:translateY(-1px);box-shadow:0 10px 22px -14px rgba(2,44,69,.55)}
+.zv-h{width:64px;background:#022C45;color:#fff;border-radius:12px;padding:9px 4px}.zv-h b{color:#fff;font-size:17px}.zv-h span{color:#cfe0ee;font-size:10.5px}
+.zv-sep{display:none}
+.zv-pg{background:#ef7d22;border-radius:12px;padding:10px 18px;font-size:13px}
+.zv-c.trava .zv-h{background:#94a3b8}
+.zv-pega{background:var(--card)!important;opacity:1;border-left:4px solid #10b981}.zv-pega .zv-h{background:#e7f6ef}.zv-pega .zv-h b{color:#065f46}.zv-pega .zv-h span{color:#047857}
+.zv-quem{margin-top:7px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#065f46;background:#ecfdf5;border-radius:99px;padding:5px 12px 5px 5px;flex:none}
+.zv-quem i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#10b981;color:#fff;display:grid;place-items:center;font-size:10.5px}
+.zv-pega .zv-pg2{margin-left:auto}
+.zv-vz{background:var(--card);border:1px dashed var(--border);border-radius:18px;margin-top:10px;padding:30px 16px}
+.zv-vz-ic{display:block;width:46px;height:46px;margin:0 auto 10px;border-radius:14px;background:linear-gradient(135deg,#ef7d22,#f59e0b);opacity:.9;mask:radial-gradient(circle at 50% 50%,#000 60%,transparent 61%)}
+.zv-fd{border-radius:18px;padding:2px 14px}
+@media(max-width:700px){.zv-hero{flex-direction:column;align-items:flex-start;padding:18px}.zv-hero h1{font-size:22px}.zv-kp b{font-size:22px}.zv-kp div{padding:12px 10px 12px 16px}.zv-pg{padding:9px 14px}}
+
 .zv-aviso{border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;margin-top:12px;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
 [data-theme="dark"] .zv-aviso{background:#2a1a0e;color:#fdba74;border-color:#5a3412}
 .zv-sdr{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.4}
@@ -9238,7 +9269,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 530;
+const APP_VERSAO = 531;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23000,8 +23031,10 @@ function htmlBolsaoVisitas(){
   const h = hojeISO(), livres = zvLivres(), pegosHoje = zvLista.filter(x => x.status === 'pego' && x.pegoDia === h), meus = zvLista.filter(x => x.pegoPor === uidAtual && x.dia >= h);
   const dentro = zvNoEscritorio(), pega = zvPapelPega();
   const st = souSdr() ? '<span class="zv-in"><i></i>Suas visitas caem aqui</span>' : souGerente() ? '<span class="zv-in"><i></i>Gerência</span>' : dentro ? '<span class="zv-in"><i></i>No escritório</span>' : '<span class="zv-in fora"><i></i>Fora do escritório</span>';
-  let h2 = `<div class="zv-top"><div><h1>Bolsão de visitas</h1><p class="an-sub">Visitas marcadas pelas SDRs. Quem está no escritório pega.</p></div>${st}</div>
-    <div class="zv-kp"><div><b>${livres.length}</b><span>disponíveis</span></div><div><b>${pegosHoje.length}</b><span>pegas hoje</span></div><div><b>${souSdr() ? zvLista.filter(x => x.sdrUid === uidAtual).length : meus.length}</b><span>${souSdr() ? 'suas no mês' : 'com você'}</span></div></div>
+  // v531: tela redesenhada (topo, números e cartões)
+  const pegasMes = zvLista.filter(x => x.status === 'pego').length;
+  let h2 = `<div class="zv-hero"><div class="zv-hero-tx"><span class="zv-tag">Dezembro · visitas das SDRs</span><h1>Bolsão de visitas</h1><p>Visitas marcadas pelas SDRs. Quem está no escritório pega e atende.</p></div>${st}</div>
+    <div class="zv-kp"><div class="k-livre"><b>${livres.length}</b><span>Disponíveis</span></div><div class="k-hoje"><b>${pegosHoje.length}</b><span>Pegas hoje</span></div><div class="k-mes"><b>${souSdr() ? zvLista.filter(x => x.sdrUid === uidAtual).length : souGerente() ? pegasMes : meus.length}</b><span>${souSdr() ? 'Suas no mês' : souGerente() ? 'Pegas no mês' : 'Com você'}</span></div></div>
     <div class="zv-seg"><button class="${zvAba === 'livres' ? 'on' : ''}" onclick="zvAba='livres';render()">Disponíveis</button><button class="${zvAba === 'quem' ? 'on' : ''}" onclick="zvAba='quem';render()">Quem pegou</button></div>`;
   if (zvAba === 'quem') {
     const l = zvLista.filter(x => x.status === 'pego').sort((a, b) => (b.pegoEm || 0) - (a.pegoEm || 0)).slice(0, 60);
@@ -23010,13 +23043,17 @@ function htmlBolsaoVisitas(){
   }
   if (pega && !dentro) h2 += `<div class="zv-aviso">Faça o check-in no escritório para pegar visitas. O bolsão é só para quem está presente.</div>`;
   if (souSdr()) h2 += `<div class="zv-sdr" style="margin-top:12px">Em dezembro toda visita que você marcar vem para cá. Quem estiver no escritório pega e atende.</div>`;
-  if (!livres.length) return h2 + '<div class="zv-vz"><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>';
+  // v531: a visita pega continua aparecendo aqui, com quem pegou, para a gerência e a SDR conseguirem rastrear
+  const pegas = zvLista.filter(x => x.status === 'pego' && x.dia >= h).sort((a, b) => (a.dia + (a.hora || '')).localeCompare(b.dia + (b.hora || '')));
+  const blocoPegas = () => !pegas.length ? '' : `<p class="zv-dl zv-dl-pg">Já pegas · ${pegas.length}</p>` + pegas.map(x => `<div class="zv-c zv-pega"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${x.dia === h ? 'hoje' : x.dia === somaDias(h, 1) ? 'amanhã' : dxDdMm(x.dia)}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small><span class="zv-quem"><i>${esc(dxIni(x.pegoNome || ''))}</i>Pega por ${esc(primeiro(nomeBonito(x.pegoNome || '')))}</span></div>`
+    + (souGerente() || x.pegoPor === uidAtual || x.sdrUid === uidAtual ? `<button class="zv-pg zv-pg2" onclick="zvFicha('${x.id}')">Ficha</button>` : '') + '</div>').join('');
+  if (!livres.length) return h2 + '<div class="zv-vz"><span class="zv-vz-ic"></span><b>Nenhuma visita disponível agora</b>Assim que uma SDR marcar, ela aparece aqui.</div>' + blocoPegas();
   let ult = '';
   livres.forEach(x => { if (x.dia !== ult) { ult = x.dia; h2 += `<p class="zv-dl">${x.dia === h ? 'HOJE' : x.dia === somaDias(h, 1) ? 'AMANHÃ' : dxDiaSem(x.dia) + ' ' + dxDdMm(x.dia)}</p>`; }
     const cf = pega ? zvConflito(x) : null;
     h2 += `<div class="zv-c ${cf ? 'trava' : ''}"><div class="zv-h"><b>${esc(x.hora || '--:--')}</b><span>${dxDiaSem(x.dia).toLowerCase()}</span></div><div class="zv-sep"></div><div class="zv-i"><b>${esc(x.cliente || 'Cliente')}</b><small>${esc(x.empreendimento || 'Imóvel a definir')}</small><small>Marcada por ${esc(primeiro(nomeBonito(x.sdrNome || '')))}</small></div>`
       + (pega ? (cf ? `<span class="zv-w">Você tem visita às ${esc(cf.com)}. Libera às ${esc(cf.libera)}</span>` : `<button class="zv-pg" ${dentro ? '' : 'disabled'} onclick="zvPegar('${x.id}')">Pegar</button>`) : souGerente() ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ficha</button>` : (x.sdrUid === uidAtual ? `<button class="zv-pg" onclick="zvFicha('${x.id}')">Ver</button>` : '')) + '</div>'; });
-  return h2;
+  return h2 + blocoPegas();
 }
 const dxAtras = em => { const s = Math.max(0, Math.floor((Date.now() - (Number(em) || 0)) / 1000)); if (s < 60) return 'agora'; if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min'; if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h'; return 'há ' + Math.floor(s / 86400) + ' d'; };
 let _zvPegando = false;
