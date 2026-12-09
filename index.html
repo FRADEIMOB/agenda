@@ -9272,7 +9272,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 536;
+const APP_VERSAO = 537;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23079,7 +23079,7 @@ window.zvPegar = async id => {
 window.zvFicha = async (id, nova) => {
   const x = zvLista.find(y => y.id === id); if (!x) return; let fd = {};
   try { const f = await getDoc(doc(db,'bolsao_visitas_ficha',id)); fd = f.exists() ? f.data() : {}; } catch(e) { toast('Só quem pegou a visita vê a ficha completa'); return; }
-  let vv = null; if (x.status === 'pego') { try { const s = await getDoc(doc(db,'visitas',id)); vv = s.exists() ? s.data() : null; } catch(e) {} } /* v533: a ficha mostra como a visita terminou */
+  let vv = null; if (x.status === 'pego') { try { const s = await getDoc(doc(db,'visitas',x.visitaId || id)); vv = s.exists() ? s.data() : null; } catch(e) {} } /* v533: a ficha mostra como a visita terminou */
   const tel = fd.telefone || '', dig = soDig(tel).replace(/^55(?=\d{10,11}$)/, ''), wa = dig ? 'https://wa.me/55' + dig : '';
   const linha = (k, v) => v ? `<div><span>${k}</span><b>${esc(v)}</b></div>` : '';
   const corpo = `${nova ? `<span class="zv-ok">${dxSvg('check', 16)}A visita é sua</span>` : ''}<h3 style="font-size:21px;font-weight:800;margin-top:6px">${esc(nomeBonito(fd.cliente || x.cliente || 'Cliente'))}</h3><p class="muted" style="font-size:13px;font-weight:600;margin-top:2px">${x.dia === hojeISO() ? 'Hoje' : dxDiaSem(x.dia).toLowerCase() + ', ' + dxDdMm(x.dia)}${x.hora ? ', ' + esc(x.hora) : ''}${(fd.empreendimento || x.empreendimento) ? ' • ' + esc(fd.empreendimento || x.empreendimento) : ''}</p>
