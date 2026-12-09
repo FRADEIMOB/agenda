@@ -6757,13 +6757,14 @@ let _supT = 0, _supL = [];
 async function supCarregar(forca){
   if (!souGerente() || souCeo() || !auth.currentUser) return; if (!forca && Date.now() - _supT < 60000) return; _supT = Date.now();
   try { const t = await auth.currentUser.getIdToken(); const r = await fetch(CARTEIRO_URL, { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ tipo:'sup_listar' }) });
-    const j = await r.json(); _supL = j.ok ? j.pedidos || [] : []; supPintar(); } catch(e) {}
+    const j = await r.json(); const oc = appCfg.supOcultos || {}; _supL = (j.ok ? j.pedidos || [] : []).filter(p => !(Number(oc[p.uid]) >= (Number(p.criadoEm) || 0))); supPintar(); } catch(e) {} /* v538: pedidos dispensados pela gerência somem */
 }
 function supPintar(){
   const el = $('supHoje'); if (!el) return;
-  const h = view === 'hoje' && _supL.length ? `<div class="sup-card"><h4>🔐 Pedidos de troca de e-mail (${_supL.length})</h4>${_supL.map(p => `<div class="it"><div>${esc(p.nome)}<small>novo e-mail: ${esc(p.novoEmail)}${p.status === 'codigo' ? ' · código já enviado' : ''}</small></div><button class="btn btn-primary" style="padding:9px 14px" onclick="supMandarCodigo('${esc(p.uid)}')">${p.status === 'codigo' ? 'Mandar de novo' : 'Enviar código'}</button></div>`).join('')}</div>` : '';
+  const h = view === 'hoje' && _supL.length ? `<div class="sup-card"><h4>🔐 Pedidos de troca de e-mail (${_supL.length})</h4>${_supL.map(p => `<div class="it"><div>${esc(p.nome)}<small>novo e-mail: ${esc(p.novoEmail)}${p.status === 'codigo' ? ' · código já enviado' : ''}</small></div><div style="display:flex;gap:6px"><button class="btn btn-primary" style="padding:9px 14px" onclick="supMandarCodigo('${esc(p.uid)}')">${p.status === 'codigo' ? 'Mandar de novo' : 'Enviar código'}</button><button class="btn btn-ghost" style="padding:9px 12px" onclick="supDispensar('${esc(p.uid)}')">Dispensar</button></div></div>`).join('')}</div>` : '';
   if (el._h !== h) { el.innerHTML = h; el._h = h; }
 }
+window.supDispensar = async uid => { try { const agora = Date.now(); await setDoc(doc(db,'config','app'), { supOcultos:{ [uid]:agora } }, { merge:true }); appCfg.supOcultos = { ...(appCfg.supOcultos || {}), [uid]:agora }; _supL = _supL.filter(p => p.uid !== uid); supPintar(); toast('Pedido dispensado'); } catch(e) { toast('Não deu certo: ' + e.message); } };
 window.supMandarCodigo = async uid => {
   try { const t = await auth.currentUser.getIdToken(); const r = await fetch(CARTEIRO_URL, { method:'POST', headers:{ Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ tipo:'sup_codigo', id:uid }) });
     const j = await r.json(); if (!j.ok) { toast(j.erro || 'Não deu certo'); return; }
@@ -9272,7 +9273,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 537;
+const APP_VERSAO = 538;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -16147,9 +16148,14 @@ window.abrirCamera = async () => {
 };
 const ciBtGps = () => `<button type="button" class="btn btn-primary btn-block ci-gpsbt" style="margin-top:12px" onclick="fecharCamera();chegueiEscritorio()">📍 Fazer check-in pela localização</button>`;
 window.fecharCamera = () => { clearTimeout(_ciLoop); if (_ciStream) { _ciStream.getTracks().forEach(t => t.stop()); _ciStream = null; } fechar('ciCamModal'); };
+// v538: antes de criar o check-in confere se ele já existe (celular lento que ainda não carregou) e usa a hora do servidor (celular com relógio errado era barrado com "sem permissão")
+async function ciJaExiste(){ try { const sn = await getDoc(doc(db,'checkins', ciId(uidAtual))); if (sn.exists()) { meuCheckin = { id:sn.id, ...sn.data() }; render(); return true; } } catch(e) {} return false; }
+const ciAgora = async () => Date.now() + await relogioDif();
+const ciErroTx = e => /permission|insufficient/i.test((e && (e.code || e.message)) || '') ? 'Não deu para marcar agora. Feche e abra o app e tente de novo (confira se a data e a hora do celular estão no automático).' : 'Erro: ' + ((e && e.message) || e);
 async function fazerCheckin(token){
+  if (!meuCheckin) await ciJaExiste();
   if (meuCheckin) { if (precisaTarde(meuCheckin)) return checkinTarde('qr'); if (ciFora(meuCheckin) || meuCheckin.saida) return voltarEscritorio('qr'); toast('Você já marcou a presença hoje ✓'); return; }
-  const agora = Date.now();
+  const agora = await ciAgora();
   try { const w = setDoc(doc(db,'checkins', ciId(uidAtual)), { dia:ciHoje(), mes:mesAtual(), uid:uidAtual, nome:perfil.nome, equipe:perfil.equipe || '', papel:perfil.papel, entrada:agora, via:'qr', token });
     toast('Marcando a presença…');
     await w; marcarPresencaRanking('escritorio'); avisarCarteiro('checkin', ciId(uidAtual)); festejar(`✅ Presença marcada às ${hm(agora)}!`); }
@@ -16171,12 +16177,13 @@ window.chegueiEscritorio = async () => {
       toast(`Você está a ${dist >= 1000 ? (dist / 1000).toFixed(1).replace('.', ',') + ' km' : dist + ' m'} do escritório. Marque quando chegar, ou use "Estou em atendimento externo".`); return; }
     via = 'gps';
   } else if (gps) via = 'gps';
-  if (meuCheckin) return voltarEscritorio(via, gps, dist);
-  const agora = Date.now();
+  if (!meuCheckin) await ciJaExiste();
+  if (meuCheckin) { if (ciFora(meuCheckin) || meuCheckin.saida) return voltarEscritorio(via, gps, dist); volta(); toast('Você já marcou a presença hoje ✓'); return; }
+  const agora = await ciAgora();
   try { const w = setDoc(doc(db,'checkins', ciId(uidAtual)), { dia:ciHoje(), mes:mesAtual(), uid:uidAtual, nome:perfil.nome, equipe:perfil.equipe || '', papel:perfil.papel, entrada:agora, via, ...(gps ? { local:gps } : {}), ...(dist !== null ? { dist } : {}) });
     marcarPresencaRanking('escritorio'); festejar(`✅ Presença marcada às ${hm(agora)}!`);
-    w.then(() => avisarCarteiro('checkin', ciId(uidAtual))).catch(e => { volta(); toast('Erro: ' + e.message); }); }
-  catch(e) { volta(); toast('Erro: ' + e.message); }
+    w.then(() => avisarCarteiro('checkin', ciId(uidAtual))).catch(e => { volta(); toast(ciErroTx(e)); }); }
+  catch(e) { volta(); toast(ciErroTx(e)); }
 };
 // v193: quando a localização falha, explica o que fazer naquele celular e oferece o código da recepção
 function ajudaGps(tipo, prec, dist){
@@ -16197,19 +16204,19 @@ async function voltarEscritorio(via, gps, dist){
   if (c.saida) { upd.saida = deleteField(); upd.externos = [...(c.externos || []), { onde:'Saiu do escritório', desde:c.saida, voltou:agora }]; }
   if (c.externoAgora) { upd.externos = [...(c.externos || []), { ...c.externoAgora, voltou:agora }]; upd.externoAgora = deleteField(); }
   if (c.via === 'externo' && !c.chegouEscritorio) { upd.chegouEscritorio = agora; upd.chegouVia = via; }
-  try { await updateDoc(doc(db,'checkins', ciId(uidAtual)), upd); if (c.saida) avisarCarteiro('checkin', ciId(uidAtual)); toast(`🏢 De volta ao escritório às ${hm(agora)}`); } catch(e) { toast('Erro: ' + e.message); }
+  try { await updateDoc(doc(db,'checkins', ciId(uidAtual)), upd); if (c.saida) avisarCarteiro('checkin', ciId(uidAtual)); toast(`🏢 De volta ao escritório às ${hm(agora)}`); } catch(e) { toast(ciErroTx(e)); }
 }
 window.abrirExterno = () => { $('ciExtOnde').value = ''; $('ciExtBt').textContent = meuCheckin ? 'Sair para o atendimento' : 'Marcar presença externa'; abrir('ciExtModal'); setTimeout(() => $('ciExtOnde').focus(), 200); };
 window.checkinExterno = async () => {
   const onde = $('ciExtOnde').value.trim(); if (!onde) { toast('Diga onde você vai estar'); return; }
   $('ciExtBt').disabled = true;
-  const local = $('ciExtGps').checked ? await pegarGps() : null, agora = Date.now(), ext = { onde, desde:agora, ...(local ? { local } : {}) };
-  try {
+  const local = $('ciExtGps').checked ? await pegarGps() : null, agora = await ciAgora(), ext = { onde, desde:agora, ...(local ? { local } : {}) };
+  try { if (!meuCheckin) await ciJaExiste();
     if (!meuCheckin) { await setDoc(doc(db,'checkins', ciId(uidAtual)), { dia:ciHoje(), mes:mesAtual(), uid:uidAtual, nome:perfil.nome, equipe:perfil.equipe || '', papel:perfil.papel, entrada:agora, via:'externo', onde, externoAgora:ext, ...(local ? { local } : {}) }); marcarPresencaRanking('externo');
       avisarCarteiro('checkin', ciId(uidAtual)); toast('🚗 Presença externa marcada'); }
     else { await updateDoc(doc(db,'checkins', ciId(uidAtual)), { externoAgora:ext }); avisarCarteiro('externo', ciId(uidAtual)); toast('🚗 Bom atendimento! Toque em "Cheguei no escritório" quando voltar.'); }
     fechar('ciExtModal');
-  } catch(e) { toast('Erro: ' + e.message); }
+  } catch(e) { toast(ciErroTx(e)); }
   $('ciExtBt').disabled = false;
 };
 // v227: percebe quando quem marcou presença no escritório sai de lá (com o app aberto ou ao voltar para ele) e pergunta se é visita externa
@@ -16228,7 +16235,7 @@ function entradaVigia(){ const c = meuCheckin, cfg = ciCfg(), hj = new Date();
 let _autoIndo = false;
 async function ciAuto(gps, dist){
   if (_autoIndo) return; _autoIndo = true;
-  try { const c = meuCheckin, agora = Date.now(), h = hojeISO();
+  try { if (!meuCheckin) await ciJaExiste(); const c = meuCheckin, agora = await ciAgora(), h = hojeISO();
     if (!c) { await setDoc(doc(db,'checkins', ciId(uidAtual)), { dia:ciHoje(), mes:mesAtual(), uid:uidAtual, nome:perfil.nome, equipe:perfil.equipe || '', papel:perfil.papel, entrada:agora, via:'gps', auto:true, local:gps, dist });
       marcarPresencaRanking('escritorio'); avisarCarteiro('checkin', ciId(uidAtual)); festejar(`✅ Presença marcada sozinha às ${hm(agora)} (você chegou no escritório)`); }
     else if (ciFora(c)) { await voltarEscritorio('gps', gps, dist); }
