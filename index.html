@@ -3370,7 +3370,7 @@ html.modo-tvr.com-let .tvr{padding-top:calc(3.6vw + max(1vw,env(safe-area-inset-
 /* v154: perfis ADM / Correspondente e Marketing */
 .so-adm,.so-mkt{display:none!important}html.modo-adm .so-adm,html.modo-mkt .so-mkt{display:flex!important}
 html.modo-adm .mobilebar>button[data-view]:not(.so-adm),
-html.modo-mkt .mobilebar>button[data-view]:not(.so-mkt):not([data-view="ranking"]),
+html.modo-mkt .mobilebar>button[data-view]:not(.so-mkt):not([data-view="ranking"]):not([data-view="empreendimentos"]),
 html.modo-adm #btnTopo,html.modo-adm #fab,html.modo-adm .profile .p-stats,html.modo-adm .zap-fab,html.modo-adm .disc-fab,
 html.modo-mkt #btnTopo,html.modo-mkt #fab,html.modo-mkt .profile .p-stats,html.modo-mkt .zap-fab,html.modo-mkt .disc-fab{display:none!important}
 html.modo-adm .nav .mk-nav{display:none!important}
@@ -9273,7 +9273,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 538;
+const APP_VERSAO = 539;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
