@@ -9273,7 +9273,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 541;
+const APP_VERSAO = 542;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -12937,7 +12937,7 @@ let _ewAutoN = 0, _ewFila = Promise.resolve();
 // v448: nome padrão dos imóveis do grupo: "Bairro · Empreendimento · R$ preço". Tira do nome o que vem do arquivo (tabela, mês, ano, datas)
 // e o contato; sem nome do empreendimento entra "Casa" ou "Apartamento"; sem preço entra "preço a confirmar" (só a gerência vê até completar).
 const EMP_MINUS = new Set(['de','da','do','das','dos','e','em','no','na','com']);
-const tituloPt = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).map((w, i) => i && EMP_MINUS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const tituloPt = t => String(t || '').toLowerCase().split(/\s+/).filter(Boolean).map((w, i) => /^(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/.test(w) ? w.toUpperCase() : i && EMP_MINUS.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' '); // v542: II, III, IV ficam em maiúsculas
 function nomeEmpPadrao(x){
   const ACENTO = { bancarios:'Bancários', industrias:'Indústrias', mucumagro:'Muçumagro', milenio:'Milênio', jose:'José', americo:'Américo', joao:'João', manaira:'Manaíra', satiro:'Sátiro', cuia:'Cuiá', varjao:'Varjão', ceu:'Céu', oitizero:'Oitizeiro', funcionarios:'Funcionários', cidade:'Cidade', universitaria:'Universitária', esperanca:'Esperança', boa:'Boa', mangabeira:'Mangabeira', ii:'II' };
   const bairro = tituloPt(String(x.local || '').split(',')[0].replace(/^casa\s+/i, '').trim()).split(' ').map(w => ACENTO[norm(w)] || w).join(' ');
