@@ -9273,7 +9273,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 540;
+const APP_VERSAO = 541;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -12883,6 +12883,17 @@ window.addEventListener('message', ev => {
   if (d.tipo === 'frade-emp-fim') { try { localStorage.setItem('waLeit_imoveis', JSON.stringify({ em:d.em || Date.now(), itens:d.itens || 0 })); } catch(e) {} toast(`Grupo de imóveis lido: ${d.itens || 0} imóveis novos ou atualizados.`); }
   if (d.tipo === 'frade-pedido' && window._waLeitPedido) { try { ev.source.postMessage(window._waLeitPedido, 'https://web.whatsapp.com'); } catch(e) {} }
 });
+/* v541: o WhatsApp Web isola a aba dele, então a janela aberta pelo botão não consegue mais devolver as mensagens.
+   Entrada direta para a leitura feita pelo Claude: grava as mensagens e fecha a leitura igual ao fluxo antigo. */
+window.fradeReceberLeitura = async (msgs, info = {}) => {
+  if (!Array.isArray(msgs) || !souGerente()) return { erro:'sem permissão' };
+  const r = await receberCredWa(msgs, null);
+  try { localStorage.setItem('waLeit_credito', JSON.stringify({ em:Date.now(), grupos:info.grupos || 0, msgs:msgs.length })); } catch(e) {}
+  if ($('waLeitInfo')) $('waLeitInfo').innerHTML = htmlWaLeitInfo('credito');
+  toast(`Grupos de crédito lidos: ${info.grupos || 0} grupos, ${msgs.length} mensagens.`);
+  clearTimeout(_zcT); _zcT = setTimeout(processarZapCredito, 1500);
+  return r;
+};
 // a aba do WhatsApp avisa quando o app terminou de abrir
 setInterval(() => { try { if (window.opener && souAtivo() && !window._empWaAvisou) { window.opener.postMessage({ tipo:'frade-pronto' }, 'https://web.whatsapp.com'); window._empWaAvisou = true; } } catch(e) {} }, 1500);
 function abrirEmpWa(){
@@ -18784,7 +18795,6 @@ function semanasSemRoxo(mes){
     const roxo = s => !!s && (s.lead || s.doc) && (!s.doc || s.lead / s.doc > 10), roxos = [];
     d.semanas.forEach((w, i) => { const r2 = d.linhas.filter(l => roxo(l.sem[i])).map(l => nomeBonito(l.nome).split(' ')[0]); roxos.push(r2); if (!r2.length) ok++; });
     return { ok, total:d.semanas.length, parcial:!!r.parcial, roxos };
-    return { ok, total:d.semanas.length, parcial:!!r.parcial };
   } catch(e) { return null; }
 }
 function salNumsDe(x){
