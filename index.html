@@ -9342,7 +9342,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 552;
+const APP_VERSAO = 553;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11649,15 +11649,15 @@ function cwResumoGeral(){ const ps = cwSoEu() ? [{ uid:uidAtual, nome:perfil.nom
 function htmlCwHoje(){
   if (!(souAnjo() || cwSoEu())) return ''; const ag = Date.now(); let g = window._cwHC && ag - window._cwHC.t < 4000 ? window._cwHC.g : null; if (!g) { g = cwResumoGeral(); window._cwHC = { t:ag, g }; } if (!g.ps) return '';
   const cn = $('cCart'); if (cn) cn.textContent = g.n || '';
-  return `<button type="button" class="cw-hoje" onclick="setView('carteira')"><span class="cw-hoje-ic">${IC.carteira}</span><span class="cw-hoje-t"><b>${cwSoEu() ? 'Minha carteira' : 'Carteira dos afilhados'}</b><small>${g.n ? `${g.n} cliente${g.n > 1 ? 's' : ''} parado${g.n > 1 ? 's' : ''}${g.sem ? ` · ${g.sem} sem feedback` : ''}` : 'Tudo em dia'}</small></span><span class="cw-hoje-seta">›</span></button>`; }
+  return `<button type="button" class="cw-hoje" onclick="setView('carteira')"><span class="cw-hoje-ic">${IC.carteira}</span><span class="cw-hoje-t"><b>${cwSoEu() ? 'Minha carteira' : 'Carteira dos afilhados'}</b><small>${g.n ? `${g.n} cliente${g.n > 1 ? 's' : ''} parado${g.n > 1 ? 's' : ''}${g.sem ? ` · ${g.sem} sem atualização` : ''}` : 'Tudo em dia'}</small></span><span class="cw-hoje-seta">›</span></button>`; }
 const cwKey = ref => { try { const k = ckCli(ref)[0]; if (k) return k; } catch(e) {} const n = norm(ref.cliente || ref.nome || '').replace(/[^a-z0-9]+/g, '_').slice(0, 40); return n ? 'n_' + n : ''; };
 const cwFbs = ref => { const k = cwKey(ref); if (!k) return []; return (rankingAtiv || []).flatMap(r => ((r.fb || {})[k] || [])).filter(x => x && x.t).sort((a, b) => (b.em || 0) - (a.em || 0)); };
 window.cwSalvarFb = async () => { const ref = window._cwFichaObj, el = $('cwFbTxt'); if (!ref || !el) return; const t = el.value.trim(); if (!t) { el.focus(); return; }
-  const k = cwKey(ref); if (!k) { toast('Cliente sem telefone ou nome para guardar o feedback'); return; }
+  const k = cwKey(ref); if (!k) { toast('Cliente sem telefone ou nome para guardar a atualização'); return; }
   const m = mesAtual(), item = { t:t.slice(0, 600), em:Date.now(), por:perfil?.nome || '', uid:uidAtual };
   try { await gravar(setDoc(doc(db,'ranking_ativ', m + '_' + uidAtual), { mes:m, uid:uidAtual, nome:perfil?.nome || '', equipe:perfil?.equipe || '', fb:{ [k]:arrayUnion(item) }, atualizadoEm:Date.now() }, { merge:true }));
     const r0 = (rankingAtiv || []).find(r => r.id === m + '_' + uidAtual); if (r0) { r0.fb = r0.fb || {}; r0.fb[k] = [...(r0.fb[k] || []), item]; } else rankingAtiv.push({ id:m + '_' + uidAtual, mes:m, uid:uidAtual, fb:{ [k]:[item] } });
-    toast('Feedback salvo'); cwFicha(window._cwFichaI); renderCarteira(true); } catch(e) { toast('Não foi possível salvar: ' + e.message); } };
+    toast('Atualização salva'); cwFicha(window._cwFichaI); renderCarteira(true); } catch(e) { toast('Não foi possível salvar: ' + e.message); } };
 window.cwSalvarNome = async () => { const ref = window._cwFichaObj, el = $('cwNomeTxt'); if (!ref || !el) return; const t = el.value.trim().replace(/\s+/g, ' '); if (t.length < 3) { el.focus(); return; }
   const k = cwKey(ref); if (!k) { toast('Cliente sem CPF ou telefone'); return; } const m = mesAtual();
   try { await gravar(setDoc(doc(db,'ranking_ativ', m + '_' + uidAtual), { mes:m, uid:uidAtual, nome:perfil?.nome || '', equipe:perfil?.equipe || '', nm:{ [k]:t.slice(0, 80) }, atualizadoEm:Date.now() }, { merge:true }));
@@ -11747,8 +11747,8 @@ window.cwFicha = i => {
   el.innerHTML = `<div class="tc-sheet cf-sheet" role="dialog" aria-label="Ficha de ${esc(nome)}"><div class="tc-top cf-top"><button type="button" class="cf-x" onclick="cwFichaFecha()" aria-label="Fechar">✕</button><small>Ficha do cliente</small><b>${esc(nome)}</b></div>
     <div class="cf-corpo">${nomeReal ? '' : `<div class="cf-nome"><input id="cwNomeTxt" class="cf-txt" maxlength="80" placeholder="Nome do cliente"><button type="button" class="btn btn-primary cf-bt" onclick="cwSalvarNome()">Salvar nome</button></div>`}<div class="cf-dados">${dados}</div>
     <div class="cf-acoes">${zapBt}<button type="button" class="btn btn-primary cf-bt" onclick="cwFichaVisita()">Marcar visita</button></div>
-    ${(() => { const fbs = cwFbs(ref); return `<div class="cf-sec cf-fb"><h4>Feedback do corretor${fbs.length ? ` <em>${fbs.length}</em>` : ''}</h4>${fbs.map(f => `<div class="cf-fbi"><p>${esc(f.t)}</p><small>${esc(primeiro(nomeBonito(f.por || '')))} · ${new Date(f.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })} às ${new Date(f.em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div>`).join('') || '<div class="cw-vazio">Nenhum feedback ainda</div>'}
-      <textarea id="cwFbTxt" class="cf-txt" rows="3" maxlength="600" placeholder="Como está esse cliente? Qual o próximo passo?"></textarea><button type="button" class="btn btn-primary btn-block cf-fbbt" onclick="cwSalvarFb()">Salvar feedback</button></div>`; })()}
+    ${(() => { const fbs = cwFbs(ref); return `<div class="cf-sec cf-fb"><h4>Atualização do cliente${fbs.length ? ` <em>${fbs.length}</em>` : ''}</h4>${fbs.map(f => `<div class="cf-fbi"><p>${esc(f.t)}</p><small>${esc(primeiro(nomeBonito(f.por || '')))} · ${new Date(f.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })} às ${new Date(f.em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div>`).join('') || '<div class="cw-vazio">Nenhuma atualização ainda</div>'}
+      <textarea id="cwFbTxt" class="cf-txt" rows="3" maxlength="600" placeholder="Nova atualização"></textarea><button type="button" class="btn btn-primary btn-block cf-fbbt" onclick="cwSalvarFb()">Salvar atualização</button></div>`; })()}
     ${sec('Crédito', avs.length, htmlAv)}${sec('Cartas', cts.length, htmlCt)}${sec('Visitas', vis.length, htmlVis)}${htmlRes ? sec('Reservas', res.length, htmlRes) : ''}</div></div>`;
   window._cwFichaRef = { nome, tel }; window._cwFichaObj = ref; window._cwFichaI = i;
   document.body.appendChild(el);
@@ -11792,7 +11792,7 @@ function renderCarteira(soDados){
   const brl = n => Number(n) ? 'R$ ' + Number(n).toLocaleString('pt-BR', { maximumFractionDigits:0 }) : '';
   const linha = (ref, nome, info, extra = '') => { const i = window._cwR.push(ref) - 1;
     const fb = cwFbs(ref)[0];
-    return `<div class="cw-it" role="button" tabindex="0" onclick="cwFicha(${i})" onkeydown="if(event.key==='Enter')cwFicha(${i})"><span><b>${esc(nomeBonito(nome || 'Cliente'))}</b><small>${info.filter(Boolean).join(' · ')}</small>${fb ? `<small class="cw-fb">💬 ${esc(fb.t.slice(0, 90))}${fb.t.length > 90 ? '…' : ''} <i>${new Date(fb.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })}</i></small>` : '<small class="cw-fb sem">Sem feedback do corretor</small>'}</span>${extra}${zap(ref.telefone || ref.tel, nome)}</div>`; };
+    return `<div class="cw-it" role="button" tabindex="0" onclick="cwFicha(${i})" onkeydown="if(event.key==='Enter')cwFicha(${i})"><span><b>${esc(nomeBonito(nome || 'Cliente'))}</b><small>${info.filter(Boolean).join(' · ')}</small>${fb ? `<small class="cw-fb">💬 ${esc(fb.t.slice(0, 90))}${fb.t.length > 90 ? '…' : ''} <i>${new Date(fb.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })}</i></small>` : '<small class="cw-fb sem">Sem atualização</small>'}</span>${extra}${zap(ref.telefone || ref.tel, nome)}</div>`; };
   const l = x[cwFoco];
   const itens = cwFoco === 'semVis' || cwFoco === 'visSemVenda'
     ? l.map(a => { const o = a.ref || {}; return linha(o, a.nome, [esc(String(o.status || 'Aprovado').toLowerCase().replace(/^\w/, c => c.toUpperCase())) + ' em ' + dia(a.d), fone(o.telefone), o.renda ? 'renda ' + (isNaN(Number(o.renda)) ? esc(o.renda) : brl(o.renda)) : '', o.parcela ? 'parcela ' + esc(o.parcela) : '', o.empreendimento ? esc(o.empreendimento) : '', a.fez ? 'visitou em ' + dia(a.fez) : '', a.vai ? '<em class="ok">visita ' + dia(a.vai.date) + '</em>' : '']); })
