@@ -3086,11 +3086,14 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .ac-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .cf-sheet{max-height:92vh;display:flex;flex-direction:column}.cf-top{position:relative}.cf-x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;color:#fff;opacity:.8;font-size:18px;padding:4px 8px}
 .cf-corpo{padding:16px 20px 22px;overflow:auto}.cf-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.cf-i small{display:block;font-size:11.5px;color:var(--text2);font-weight:600}.cf-i b{font-size:14px}
-.cf-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}.cf-bt{flex:1;display:inline-flex;align-items:center;justify-content:center;min-width:100px;padding:11px 12px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none}a.cf-bt{border:1px solid var(--border);color:var(--text)}a.cf-bt:first-child{color:#128c4a;border-color:color-mix(in srgb,#25d366 40%,var(--border));background:color-mix(in srgb,#25d366 8%,transparent)}
+.cf-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}.cf-bt{flex:1;display:inline-flex;align-items:center;justify-content:center;min-width:100px;padding:11px 12px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none}a.cf-bt{border:1px solid var(--border)!important;color:var(--text)!important;background:var(--card)!important}a.cf-bt:first-child{color:#128c4a!important;border-color:color-mix(in srgb,#25d366 45%,var(--border))!important;background:color-mix(in srgb,#25d366 10%,var(--card))!important}
 .cf-sec h4{margin:16px 0 6px;font-size:13px;font-weight:800;color:var(--text2);display:flex;gap:6px;align-items:center}.cf-sec h4 em{font-style:normal;background:var(--soft,#eef0f5);border-radius:99px;padding:0 8px;font-size:12px}
 .cf-l{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}.cf-l>span:nth-child(2){flex:1;min-width:0}.cf-l b{display:block;font-size:13.5px}.cf-l small{font-size:12px;color:var(--text2)}.cf-l[role=button]{cursor:pointer}
 .cf-st{flex:none;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);max-width:118px;text-align:center}
 .cw-it small em.ok{color:#059669}
+.cw-hoje{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#0b2545,#13315c);color:#fff;box-shadow:0 8px 22px rgba(11,37,69,.22)}.cw-hoje-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#ff9a5a}.cw-hoje-ic svg{width:22px;height:22px}.cw-hoje-t{flex:1;min-width:0}.cw-hoje-t b{display:block;font-size:16px}.cw-hoje-t small{font-size:13px;color:#c7d2e3}.cw-hoje-seta{font-size:24px;opacity:.7}
+.cw-fb{display:block;margin-top:3px;color:var(--text)!important;font-style:italic}.cw-fb i{font-style:normal;color:var(--muted);font-size:11px}.cw-fb.sem{color:#b45309!important;font-style:normal;font-weight:600;font-size:11.5px}
+.cf-fb{background:color-mix(in srgb,var(--accent) 5%,transparent);border-radius:14px;padding:2px 12px 12px;margin-top:12px}.cf-fbi{padding:8px 0;border-top:1px solid var(--border)}.cf-fbi p{margin:0;font-size:14px;white-space:pre-wrap}.cf-fbi small{font-size:11.5px;color:var(--text2)}.cf-txt{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:var(--card);color:var(--text);resize:vertical}.cf-fbbt{margin-top:8px}
 .tc-fundo{position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.55);display:flex;align-items:flex-end;justify-content:center;animation:tcIn .25s ease}
 @keyframes tcIn{from{opacity:0}to{opacity:1}}
 .tc-sheet{width:min(460px,100%);background:var(--card);border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 -20px 50px rgba(0,0,0,.3)}
@@ -4421,6 +4424,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <nav class="nav">
       <div class="nav-title">Dia a dia</div>
       <button data-view="hoje" onclick="setView('hoje')"><i data-ic="home"></i>Hoje<span class="count" id="cHoje">0</span></button>
+      <button data-view="carteira" class="cart-nav hide" onclick="setView('carteira')"><i data-ic="carteira"></i><span class="cart-rot">Carteira dos afilhados</span><span class="count" id="cCart"></span></button>
       <button data-view="tarefas" onclick="setView('tarefas')"><i data-ic="list"></i>Tarefas<span class="count" id="cTarefas">0</span></button>
       <button data-view="calendario" onclick="setView('calendario')"><i data-ic="cal"></i>Calendário</button>
       <button data-view="whatsapp" class="zap-nav hide" onclick="setView('whatsapp')"><i data-ic="wa"></i>WhatsApp <small class="zap-teste" id="zapTesteTag">teste</small><span class="count red hide" id="cZap">0</span></button>
@@ -4453,7 +4457,6 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <button data-view="apresentacao" class="gerente-only hide" onclick="setView('apresentacao')"><i data-ic="tela"></i>Apresentação</button>
       <button data-view="tvrank" class="gest hide" onclick="setView('tvrank')"><i data-ic="tv"></i>Rankings na TV</button>
       <button data-view="acomp" class="acomp-nav hide" onclick="setView('acomp')"><i data-ic="eye"></i>Meus corretores</button>
-      <button data-view="carteira" class="acomp-nav hide" onclick="setView('carteira')"><i data-ic="carteira"></i>Carteira dos afilhados</button>
       <button data-view="funil" class="funil-nav hide" onclick="setView('funil')"><i data-ic="funil"></i>Funil de ligações</button>
       <button data-view="relatorios" onclick="setView('relatorios')"><i data-ic="chart"></i>Relatórios</button>
       <button data-view="aulas" onclick="setView('aulas')"><i data-ic="play"></i>Aulas<span class="count hide" id="cAulas">0</span></button>
@@ -4492,7 +4495,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
         <div class="page-head"><div><h1 id="saudacao"></h1><div class="sub" id="hojeData"></div></div><button class="btn btn-ghost gest hide" id="btAvisoHoje" onclick="novoAviso()">Publicar aviso</button></div>
         <div id="agendaHoje"></div>
         <div id="dzHojeFaixa"></div>
-        <div id="bfHojeFaixa"></div>
+        <div id="cwHojeFaixa"></div><div id="bfHojeFaixa"></div>
         <details class="avx hide" id="avxBox"><summary class="avx-s"><span class="avx-n" id="avxN">0</span><span class="avx-t"><b id="avxTit">Avisos</b><small id="avxSub"></small></span><span class="avx-seta" aria-hidden="true">›</span></summary>
           <div class="avx-c"><div id="avisosHoje"></div><div id="anjoTopoHoje"></div><div id="conviteNotif"></div></div></details><!-- v489: avisos juntos num bloco que abre ao tocar -->
         <div class="hoje-topo">
@@ -6429,7 +6432,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <button class="nao-sdr" onclick="fechar('menuModal');setView('avaliacoes')"><i data-ic="prancheta"></i>Avaliações de crédito</button>
       <button class="an-nav hide" onclick="fechar('menuModal');setView('analises')"><i data-ic="pasta"></i>Correspondente (teste)</button>
       <button class="acomp-nav hide" onclick="fechar('menuModal');setView('acomp')"><i data-ic="eye"></i>Meus corretores</button>
-      <button class="acomp-nav hide" onclick="fechar('menuModal');setView('carteira')"><i data-ic="carteira"></i>Carteira dos afilhados</button>
+      <button class="cart-nav hide" onclick="fechar('menuModal');setView('carteira')"><i data-ic="carteira"></i><span class="cart-rot">Carteira dos afilhados</span></button>
       <button class="funil-nav hide" onclick="fechar('menuModal');setView('funil')"><i data-ic="trend"></i>Funil de ligações</button>
       <button onclick="fechar('menuModal');setView('simulador')"><i data-ic="calc"></i>Simulador Caixa</button>
       <button class="gerente-only hide" onclick="fechar('menuModal');abrirSimIA()"><i data-ic="spark"></i>IA atendente (teste)</button>
@@ -6895,7 +6898,7 @@ window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'sdrs' && (!souGerente() || souCeo())) v = 'hoje';
   if (v === 'funil' && !podeFunil()) v = 'hoje';
   if (v === 'acomp' && !podeAcomp()) v = 'hoje';
-  if (v === 'carteira' && !podeAcomp()) v = 'hoje';
+  if (v === 'carteira' && !podeCarteira()) v = 'hoje';
   if (souTv()) v = 'tvrank'; // v543: o login da TV só abre o ranking
   if (v === 'tvrank' && !podeGerir() && !abaLiberada('tvrank') && !souTv()) v = 'hoje';
   document.documentElement.classList.toggle('modo-tvr', v === 'tvrank');
@@ -7993,6 +7996,7 @@ function renderPapel(){
   document.querySelectorAll('.zap-nav').forEach(e => e.classList.toggle('hide', !podeZap() && !abaLiberada('whatsapp')));
   document.querySelectorAll('.funil-nav').forEach(e => e.classList.toggle('hide', !podeFunil()));
   document.querySelectorAll('.acomp-nav').forEach(e => e.classList.toggle('hide', !podeAcomp()));
+  document.querySelectorAll('.cart-nav').forEach(e => e.classList.toggle('hide', !podeCarteira())); document.querySelectorAll('.cart-rot').forEach(e => e.textContent = cwSoEu() ? 'Minha carteira' : 'Carteira dos afilhados');
   aplicarAbasOcultas();
 }
 function bannerAcesso(){
@@ -9335,7 +9339,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 549;
+const APP_VERSAO = 550;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11631,6 +11635,26 @@ window.acVerLeads = uid => { const x = (window._acLinhas || []).find(y => y.p.ui
 // v546 (Allan, 14/12): carteira dos afilhados. Para cada corretor do anjo (ou da equipe, na gerência): aprovados que ainda não
 // visitaram, aprovados que visitaram e não fecharam, visitas realizadas sem venda, faltas sem remarcar e visitas pendentes
 let cwSel = '', cwFoco = '', cwFiltro = '';
+// v550 (Allan, 14/12): o corretor também abre a carteira (só os clientes dele) e deixa o feedback de cada cliente; o anjo lê
+const cwSoEu = () => souAtivo() && perfil?.papel === 'corretor';
+const podeCarteira = () => podeAcomp() || cwSoEu();
+window.podeCarteira = podeCarteira;
+// v550: atalho no topo do Hoje e número no menu, para o anjo (e o corretor) chegarem na carteira em um toque
+function cwResumoGeral(){ const ps = cwSoEu() ? [{ uid:uidAtual, nome:perfil.nome, papel:'corretor' }] : souAnjo() ? acPessoas() : [];
+  let n = 0, sem = 0; ps.forEach(p => { try { const x = cwDados(p); n += x.semVis.length + x.visSemVenda.length + x.realSem.length + x.faltou.length + x.pend.length; sem += [...x.semVis, ...x.visSemVenda, ...x.realSem, ...x.faltou].filter(o => !cwFbs(o.ref || o).length).length; } catch(e) {} });
+  return { n, sem, ps:ps.length }; }
+function htmlCwHoje(){
+  if (!(souAnjo() || cwSoEu())) return ''; const ag = Date.now(); let g = window._cwHC && ag - window._cwHC.t < 4000 ? window._cwHC.g : null; if (!g) { g = cwResumoGeral(); window._cwHC = { t:ag, g }; } if (!g.ps) return '';
+  const cn = $('cCart'); if (cn) cn.textContent = g.n || '';
+  return `<button type="button" class="cw-hoje" onclick="setView('carteira')"><span class="cw-hoje-ic">${IC.carteira}</span><span class="cw-hoje-t"><b>${cwSoEu() ? 'Minha carteira' : 'Carteira dos afilhados'}</b><small>${g.n ? `${g.n} cliente${g.n > 1 ? 's' : ''} parado${g.n > 1 ? 's' : ''}${g.sem ? ` · ${g.sem} sem feedback` : ''}` : 'Tudo em dia'}</small></span><span class="cw-hoje-seta">›</span></button>`; }
+const cwKey = ref => { try { const k = ckCli(ref)[0]; if (k) return k; } catch(e) {} const n = norm(ref.cliente || ref.nome || '').replace(/[^a-z0-9]+/g, '_').slice(0, 40); return n ? 'n_' + n : ''; };
+const cwFbs = ref => { const k = cwKey(ref); if (!k) return []; return (rankingAtiv || []).flatMap(r => ((r.fb || {})[k] || [])).filter(x => x && x.t).sort((a, b) => (b.em || 0) - (a.em || 0)); };
+window.cwSalvarFb = async () => { const ref = window._cwFichaObj, el = $('cwFbTxt'); if (!ref || !el) return; const t = el.value.trim(); if (!t) { el.focus(); return; }
+  const k = cwKey(ref); if (!k) { toast('Cliente sem telefone ou nome para guardar o feedback'); return; }
+  const m = mesAtual(), item = { t:t.slice(0, 600), em:Date.now(), por:perfil?.nome || '', uid:uidAtual };
+  try { await gravar(setDoc(doc(db,'ranking_ativ', m + '_' + uidAtual), { mes:m, uid:uidAtual, nome:perfil?.nome || '', equipe:perfil?.equipe || '', fb:{ [k]:arrayUnion(item) }, atualizadoEm:Date.now() }, { merge:true }));
+    const r0 = (rankingAtiv || []).find(r => r.id === m + '_' + uidAtual); if (r0) { r0.fb = r0.fb || {}; r0.fb[k] = [...(r0.fb[k] || []), item]; } else rankingAtiv.push({ id:m + '_' + uidAtual, mes:m, uid:uidAtual, fb:{ [k]:[item] } });
+    toast('Feedback salvo'); cwFicha(window._cwFichaI); renderCarteira(true); } catch(e) { toast('Não foi possível salvar: ' + e.message); } };
 window.cwTab = k => { cwFoco = k; renderCarteira(true); };
 window.cwFilt = k => { cwFiltro = cwFiltro === k ? '' : k; renderCarteira(true); };
 window.cwEscolher = v => { cwSel = v; cwFoco = ''; renderCarteira(); window.scrollTo?.(0, 0); };
@@ -11690,8 +11714,10 @@ window.cwFicha = i => {
   el.innerHTML = `<div class="tc-sheet cf-sheet" role="dialog" aria-label="Ficha de ${esc(nome)}"><div class="tc-top cf-top"><button type="button" class="cf-x" onclick="cwFichaFecha()" aria-label="Fechar">✕</button><small>Ficha do cliente</small><b>${esc(nome)}</b></div>
     <div class="cf-corpo"><div class="cf-dados">${dados}</div>
     <div class="cf-acoes">${zapBt}<button type="button" class="btn btn-primary cf-bt" onclick="cwFichaVisita()">Marcar visita</button></div>
+    ${(() => { const fbs = cwFbs(ref); return `<div class="cf-sec cf-fb"><h4>Feedback do corretor${fbs.length ? ` <em>${fbs.length}</em>` : ''}</h4>${fbs.map(f => `<div class="cf-fbi"><p>${esc(f.t)}</p><small>${esc(primeiro(nomeBonito(f.por || '')))} · ${new Date(f.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })} às ${new Date(f.em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div>`).join('') || '<div class="cw-vazio">Nenhum feedback ainda</div>'}
+      <textarea id="cwFbTxt" class="cf-txt" rows="3" maxlength="600" placeholder="Como está esse cliente? Qual o próximo passo?"></textarea><button type="button" class="btn btn-primary btn-block cf-fbbt" onclick="cwSalvarFb()">Salvar feedback</button></div>`; })()}
     ${sec('Crédito', avs.length, htmlAv)}${sec('Cartas', cts.length, htmlCt)}${sec('Visitas', vis.length, htmlVis)}${htmlRes ? sec('Reservas', res.length, htmlRes) : ''}</div></div>`;
-  window._cwFichaRef = { nome, tel };
+  window._cwFichaRef = { nome, tel }; window._cwFichaObj = ref; window._cwFichaI = i;
   document.body.appendChild(el);
 };
 window.cwFichaFecha = () => document.getElementById('cwFichaM')?.remove();
@@ -11699,8 +11725,10 @@ window.cwFichaVisita = () => { const f = window._cwFichaRef || {}; cwFichaFecha(
   setTimeout(() => { try { if ($('vmCliente')) $('vmCliente').value = f.nome || ''; if ($('vmFone')) $('vmFone').value = f.tel || ''; } catch(e) {} }, 120); };
 function renderCarteira(soDados){
   if (!$('cwCorpo')) return;
-  if (!soDados) acAssinar();
-  const pessoas = acPessoas().filter(p => p.papel !== 'sdr'), h = hojeISO();
+  if (!soDados && !cwSoEu()) acAssinar();
+  const pessoas = cwSoEu() ? [{ uid:uidAtual, nome:perfil.nome, equipe:perfil.equipe || '', papel:'corretor' }] : acPessoas().filter(p => p.papel !== 'sdr'), h = hojeISO();
+  if (cwSoEu()) cwSel = uidAtual;
+  const h1 = document.querySelector('#v-carteira h1'); if (h1) h1.textContent = cwSoEu() ? 'Minha carteira' : 'Carteira dos afilhados';
   if (cwSel && !pessoas.some(p => p.uid === cwSel)) cwSel = '';
   if ($('cwFiltros')) $('cwFiltros').innerHTML = '';
   const anjosCw = rkPessoas.filter(a => a.papel === 'anjo' && a.status === 'ativo').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -11722,7 +11750,7 @@ function renderCarteira(soDados){
   }
   const x = cwDados(pessoas.find(p => p.uid === cwSel));
   if (!cwFoco || !CW_SEC.some(([k]) => k === cwFoco)) cwFoco = (CW_SEC.find(([k]) => x[k].length) || CW_SEC[0])[0];
-  $('cwResumo').innerHTML = `<div class="cw-cab"><button type="button" class="cw-volta" onclick="cwEscolher('')">‹ Todos</button><span class="cw-av g">${ini(x.p.nome)}</span><b>${esc(nomeBonito(x.p.nome))}</b></div>
+  $('cwResumo').innerHTML = `<div class="cw-cab">${cwSoEu() ? '' : `<button type="button" class="cw-volta" onclick="cwEscolher('')">‹ Todos</button>`}<span class="cw-av g">${ini(x.p.nome)}</span><b>${esc(nomeBonito(x.p.nome))}</b></div>
     <div class="cw-tabs" role="tablist">${CW_SEC.map(([k, t, c]) => `<button type="button" role="tab" style="--c:${c}" class="${cwFoco === k ? 'on' : ''}" onclick="cwTab('${k}')"><b>${x[k].length}</b><span>${t}</span></button>`).join('')}</div>`;
   const zap = (tel, nome) => { const d = soDig(tel || ''); if (d.length < 10) return ''; return `<a class="cw-zap" href="https://wa.me/${d.replace(/^(?!55)/, '55')}?text=${encodeURIComponent('Oi, ' + primeiro(nomeBonito(nome || '')) + '! Tudo bem?')}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Chamar no WhatsApp" aria-label="WhatsApp">${IC.wa || 'WhatsApp'}</a>`; };
   const baixa = v => cwFoco === 'pend' && v.date <= h ? `<button type="button" class="cw-bx ok" onclick="event.stopPropagation();mudarStatus('${v.id}','Realizada')">Veio</button><button type="button" class="cw-bx" onclick="event.stopPropagation();mudarStatus('${v.id}','Não compareceu')">Não veio</button>` : cwFoco === 'faltou' ? `<button type="button" class="cw-bx" onclick="event.stopPropagation();editarVisita('${v.id}')">Remarcar</button>` : '';
@@ -11730,7 +11758,8 @@ function renderCarteira(soDados){
   const fone = t => { const d = soDig(t || '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : ''; };
   const brl = n => Number(n) ? 'R$ ' + Number(n).toLocaleString('pt-BR', { maximumFractionDigits:0 }) : '';
   const linha = (ref, nome, info, extra = '') => { const i = window._cwR.push(ref) - 1;
-    return `<div class="cw-it" role="button" tabindex="0" onclick="cwFicha(${i})" onkeydown="if(event.key==='Enter')cwFicha(${i})"><span><b>${esc(nomeBonito(nome || 'Cliente'))}</b><small>${info.filter(Boolean).join(' · ')}</small></span>${extra}${zap(ref.telefone || ref.tel, nome)}</div>`; };
+    const fb = cwFbs(ref)[0];
+    return `<div class="cw-it" role="button" tabindex="0" onclick="cwFicha(${i})" onkeydown="if(event.key==='Enter')cwFicha(${i})"><span><b>${esc(nomeBonito(nome || 'Cliente'))}</b><small>${info.filter(Boolean).join(' · ')}</small>${fb ? `<small class="cw-fb">💬 ${esc(fb.t.slice(0, 90))}${fb.t.length > 90 ? '…' : ''} <i>${new Date(fb.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })}</i></small>` : '<small class="cw-fb sem">Sem feedback do corretor</small>'}</span>${extra}${zap(ref.telefone || ref.tel, nome)}</div>`; };
   const l = x[cwFoco];
   const itens = cwFoco === 'semVis' || cwFoco === 'visSemVenda'
     ? l.map(a => { const o = a.ref || {}; return linha(o, a.nome, [esc(String(o.status || 'Aprovado').toLowerCase().replace(/^\w/, c => c.toUpperCase())) + ' em ' + dia(a.d), fone(o.telefone), o.renda ? 'renda ' + (isNaN(Number(o.renda)) ? esc(o.renda) : brl(o.renda)) : '', o.parcela ? 'parcela ' + esc(o.parcela) : '', o.empreendimento ? esc(o.empreendimento) : '', a.fez ? 'visitou em ' + dia(a.fez) : '', a.vai ? '<em class="ok">visita ' + dia(a.vai.date) + '</em>' : '']); })
@@ -16031,6 +16060,7 @@ function pintarBF(){
   if (bar) { bar.classList.toggle('bf-duo', bvOn ? bzVis2 : ((pode || spoiler) && bzVis)); bar.classList.toggle('bv-duo', bvOn && bzVis2); }
   if (pode && perfilOk && carregado.ranking && !document.getElementById('frAbre')) setTimeout(bfBoasVindas, 600);
   { const ah = $('avisosHoje'); if (ah) { let hh = ''; try { hh = view === 'hoje' ? htmlAvisosHoje() : ''; } catch(e) {} if (ah._h !== hh) { ah.innerHTML = hh; ah._h = hh; } } }
+  { const cf = $('cwHojeFaixa'); if (cf) { let hh = ''; try { hh = view === 'hoje' ? htmlCwHoje() : ''; } catch(e) {} if (cf._h !== hh) { cf.innerHTML = hh; cf._h = hh; } } }
   const fh = $('bfHojeFaixa'); if (fh) { const hh = view === 'hoje' ? htmlBfHojeFaixa() : ''; if (fh._h !== hh) { fh.innerHTML = hh; fh._h = hh; } }
   const el = $('bfCorpo'); if (!el || view !== 'blackfriday') { if (_bfTick) { clearInterval(_bfTick); _bfTick = null; } return; }
   if (el.contains(document.activeElement) && document.activeElement.matches?.('summary,button')) {}
