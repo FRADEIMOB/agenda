@@ -3090,6 +3090,8 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .cf-sec h4{margin:16px 0 6px;font-size:13px;font-weight:800;color:var(--text2);display:flex;gap:6px;align-items:center}.cf-sec h4 em{font-style:normal;background:var(--soft,#eef0f5);border-radius:99px;padding:0 8px;font-size:12px}
 .cf-l{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}.cf-l>span:nth-child(2){flex:1;min-width:0}.cf-l b{display:block;font-size:13.5px}.cf-l small{font-size:12px;color:var(--text2)}.cf-l[role=button]{cursor:pointer}
 .cf-st{flex:none;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);max-width:118px;text-align:center}
+.cf-av{justify-content:space-between;align-items:flex-start}.cf-av>span:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}.cf-av .cf-st{white-space:nowrap;max-width:none;font-size:11px}
+.cf-hist{display:flex;flex-wrap:wrap;gap:4px}.cf-hist i{font-style:normal;font-size:11px;color:var(--muted,#64748b);background:rgba(100,116,139,.1);border-radius:6px;padding:2px 7px}
 .cw-it small em.ok{color:#059669}
 .cw-hoje{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#0b2545,#13315c);color:#fff;box-shadow:0 8px 22px rgba(11,37,69,.22)}.cw-hoje-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#ff9a5a}.cw-hoje-ic svg{width:22px;height:22px}.cw-hoje-t{flex:1;min-width:0}.cw-hoje-t b{display:block;font-size:16px}.cw-hoje-t small{font-size:13px;color:#c7d2e3}.cw-hoje-seta{font-size:24px;opacity:.7}
 .cw-fb{display:block;margin-top:3px;color:var(--text)!important;font-style:italic}.cw-fb i{font-style:normal;color:var(--muted);font-size:11px}.cw-fb.sem{color:#b45309!important;font-style:normal;font-weight:600;font-size:11.5px}
@@ -9339,7 +9341,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 550;
+const APP_VERSAO = 551;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11661,6 +11663,16 @@ window.cwEscolher = v => { cwSel = v; cwFoco = ''; renderCarteira(); window.scro
 window.cwSetFoco = f => { cwFoco = cwFoco === f ? '' : f; renderCarteira(); };
 const cwAbre = new Set(); window.cwMais = k => { cwAbre.add(k); renderCarteira(true); };
 const CW_SEC = [['semVis','Aprovado sem visita','#ea580c','aprovado sem visita','aprovados sem visita'],['visSemVenda','Aprovado que visitou','#7c3aed','aprovado visitou','aprovados visitaram'],['realSem','Visita sem venda','#2563eb','visita sem venda','visitas sem venda'],['faltou','Faltou','#dc2626','falta','faltas'],['pend','Pendente','#d97706','pendente','pendentes']];
+// v551: o cliente fica com quem tem o registro mais recente (avaliação ou visita); nome real no lugar de "Cliente CPF"
+function cwUltDono(ref){ let best = null;
+  (avaliacoes || []).forEach(a => { try { if (!fdMesmo(a, ref)) return; const u = uidDaAv(a), d = a.data || ''; if (u && (!best || d > best.d)) best = { u, d }; } catch(e) {} });
+  fdVisTodas().forEach(v => { try { if (v.status === 'Cancelada' || !v.corretorUid || !fdMesmo(v, ref)) return; const d = v.criadoEm ? String(v.criadoEm).slice(0, 10) : (v.date || ''); if (!best || d > best.d) best = { u:v.corretorUid, d }; } catch(e) {} });
+  return best ? best.u : ''; }
+const cwRuim = n => !n || /cpf|^\s*cliente\s*$/i.test(n) || /^[\d.\-*\s]+$/.test(n);
+function cwNomeCli(ref){ const n0 = ref.cliente || ref.nome || ''; if (!cwRuim(n0)) return n0;
+  const l = [...(avaliacoes || []), ...(cartas || []), ...fdVisTodas()].filter(o => { try { return o !== ref && fdMesmo(o, ref); } catch(e) { return false; } }).map(o => o.cliente || o.nome || '').filter(n => !cwRuim(n));
+  return l.sort((a, b) => b.length - a.length)[0] || 'Cliente sem nome'; }
+const cwCpf = c => { const d = soDig(c || ''); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : ''; };
 function cwDados(p){
   const h = hojeISO(), ini = mesAnterior(1) + '-01', ativa = v => v.status !== 'Cancelada';
   const vis = fdVisTodas().filter(v => v.corretorUid === p.uid && ativa(v));
@@ -11672,13 +11684,15 @@ function cwDados(p){
     .forEach(a => { if (!aprov.some(x => fdMesmo(a, x.ref))) aprov.push({ nome:a.nome || 'Cliente', d:a.aprovadoEm || a.data || '', tel:a.telefone || '', ref:a }); });
   (cartas || []).filter(c => c.corretorUid === p.uid && !c.arquivado && ['Aprovada','Em negociação'].includes(c.status) && (c.data || '') >= ini)
     .forEach(c => { if (!aprov.some(x => fdMesmo(c, x.ref))) aprov.push({ nome:c.cliente || 'Cliente', d:c.data || '', tel:c.telefone || '', ref:c }); });
-  const semVenda = aprov.filter(a => !vendeu(a.ref)).sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+  aprov.forEach(a => { a.nome = cwNomeCli(a.ref); });
+  const doOutro = o => { const u = cwUltDono(o); return !!u && u !== p.uid; };
+  const semVenda = aprov.filter(a => !vendeu(a.ref) && !doOutro(a.ref)).sort((a, b) => (b.d || '').localeCompare(a.d || ''));
   const semVis = [], visSemVenda = [];
   semVenda.forEach(a => { const vs = vis.filter(v => fdMesmo(v, a.ref)), fez = vs.filter(v => v.status === 'Realizada').map(v => v.date).sort().pop(),
     vai = vs.filter(v => v.date >= h && !['Realizada','Não compareceu'].includes(v.status)).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')))[0];
     const it = { ...a, fez, vai }; (fez ? visSemVenda : semVis).push(it); });
-  const realSem = umPorCli(vis.filter(v => v.status === 'Realizada' && (v.date || '') >= ini && !vendeu(v)).sort((a, b) => (b.date || '').localeCompare(a.date || '')));
-  const faltou = umPorCli(vis.filter(v => v.status === 'Não compareceu' && (v.date || '') >= ini && !vis.some(o => o.id !== v.id && o.status !== 'Não compareceu' && fdMesmo(o, v) && (o.date || '') >= v.date)).sort((a, b) => (b.date || '').localeCompare(a.date || '')));
+  const realSem = umPorCli(vis.filter(v => v.status === 'Realizada' && (v.date || '') >= ini && !vendeu(v) && !doOutro(v)).sort((a, b) => (b.date || '').localeCompare(a.date || '')));
+  const faltou = umPorCli(vis.filter(v => v.status === 'Não compareceu' && (v.date || '') >= ini && !doOutro(v) && !vis.some(o => o.id !== v.id && o.status !== 'Não compareceu' && fdMesmo(o, v) && (o.date || '') >= v.date)).sort((a, b) => (b.date || '').localeCompare(a.date || '')));
   const pend = umPorCli(vis.filter(v => ['Pendente','Confirmada','Reagendada'].includes(v.status) && (v.date || '') >= ini).sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')))).reverse(); // v546: um por cliente (a visita mais recente)
   const mIni = mesAtual() + '-01', mov = vis.filter(v => (v.date || '') >= mIni).length + (avaliacoes || []).filter(a => (a.corretorUid === p.uid || uidDaAv(a) === p.uid) && (a.data || '') >= mIni).length + resAll().filter(r => (r.dia || '') >= mIni && ((r.corretorUids || []).includes(p.uid))).length;
   return { p, semVis, visSemVenda, realSem, faltou, pend, mov };
@@ -11688,7 +11702,7 @@ function cwZap(tel, nome){ const d = soDig(tel || ''); if (d.length < 10) return
 // v549: ficha completa do cliente (avaliações, cartas, visitas e reservas do mesmo cliente)
 window.cwFicha = i => {
   const ref = (window._cwR || [])[i]; if (!ref) return;
-  const nome = nomeBonito(ref.cliente || ref.nome || 'Cliente'), h = hojeISO();
+  const nome = nomeBonito(cwNomeCli(ref)), h = hojeISO();
   const avs = (avaliacoes || []).filter(a => fdMesmo(a, ref)).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   const cts = (cartas || []).filter(c => !c.arquivado && fdMesmo(c, ref));
   const vis = fdVisTodas().filter(v => fdMesmo(v, ref)).sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
@@ -11696,15 +11710,18 @@ window.cwFicha = i => {
   const tel = ref.telefone || ref.tel || avs.find(a => a.telefone)?.telefone || vis.find(v => v.telefone)?.telefone || '';
   const d = soDig(tel).replace(/^55(?=\d{10,11}$)/, ''), foneTxt = d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : '';
   const brl = n => Number(n) ? 'R$ ' + Number(n).toLocaleString('pt-BR', { maximumFractionDigits:0 }) : '';
-  const a0 = avs[0] || {}, cor = (avs[0] || cts[0] || vis[0] || ref).corretorNome || '';
+  const a0 = avs[0] || {}, donoU = cwUltDono(ref) || ref.corretorUid || '', cor = (pessoasRk().find(q => q.uid === donoU) || {}).nome || ref.corretorNome || '';
+  const cpf = cwCpf(ref.cpf || avs.find(a => soDig(a.cpf || '').length === 11)?.cpf || cts.find(c => soDig(c.cpf || '').length === 11)?.cpf || '');
   const item = (rot, val) => val ? `<div class="cf-i"><small>${rot}</small><b>${val}</b></div>` : '';
   const dataTs = t => { try { return dataBR(new Date(t).toISOString().slice(0, 10)).slice(0, 5); } catch(e) { return ''; } };
-  const dados = [item('Telefone', esc(foneTxt)), item('Corretor', esc(nomeBonito(cor))), item('Renda', a0.renda ? (isNaN(Number(a0.renda)) ? esc(a0.renda) : brl(a0.renda)) : cts[0]?.renda ? brl(cts[0].renda) : ''),
+  const dados = [item('Telefone', esc(foneTxt)), item('CPF', esc(cpf)), item('Corretor', esc(nomeBonito(cor))), item('Renda', a0.renda ? (isNaN(Number(a0.renda)) ? esc(a0.renda) : brl(a0.renda)) : cts[0]?.renda ? brl(cts[0].renda) : ''),
     item('Parcela', esc(a0.parcela || '')), item('Empreendimento', esc(cts[0]?.empreendimento || vis[0]?.empreendimento || '')), item('Origem', esc(vis[0]?.origem || ''))].join('');
   const sec = (t, n, corpo) => `<div class="cf-sec"><h4>${t}${n ? ` <em>${n}</em>` : ''}</h4>${corpo}</div>`;
   const nada = '<div class="cw-vazio">Nada registrado</div>';
-  const htmlAv = avs.length ? avs.map(a => { const c = (GRUPOS_V[infoStatus(a.status).g] || {}).c || '#64748b'; const hist = (a.historico || []).slice(-4).map(x => `${dataTs(x.em)} ${esc(String(x.status || '').toLowerCase())}`).join(' → ');
-    return `<div class="cf-l"><span class="cf-st" style="--c:${c}">${esc(a.status || 'Sem status')}</span><span><b>Avaliação de ${a.data ? dataBR(a.data).slice(0, 5) : '—'}</b><small>${[esc(nomeBonito(a.corretorNome || '')), hist].filter(Boolean).join(' · ')}</small></span></div>`; }).join('') : nada;
+  const htmlAv = avs.length ? avs.map(a => { const c = (GRUPOS_V[infoStatus(a.status).g] || {}).c || '#64748b';
+    const hs = (a.historico || []).map(x => ({ d:dataTs(x.em), st:String(x.status || '').trim().toUpperCase() })).filter(x => x.st).filter((x, k, arr) => !k || x.st !== arr[k - 1].st);
+    const hist = hs.length > 1 ? `<span class="cf-hist">${hs.slice(-4).map(x => `<i>${esc(x.d)} ${esc(x.st.toLowerCase())}</i>`).join('')}</span>` : '';
+    return `<div class="cf-l cf-av"><span><b>${a.data ? dataBR(a.data).slice(0, 5) : '—'} · ${esc(primeiro(nomeBonito(a.corretorNome || '')) || 'Sem corretor')}</b>${hist}</span><span class="cf-st" style="--c:${c}">${esc(String(a.status || 'Sem status').toLowerCase())}</span></div>`; }).join('') : nada;
   const htmlCt = cts.length ? cts.map(c => `<div class="cf-l"><span class="cf-st" style="--c:${C_COR[c.status] || '#64748b'}">${esc(c.status)}</span><span><b>Carta de ${dataBR(c.data || '').slice(0, 5)}${c.validade ? ' · vale até ' + dataBR(c.validade).slice(0, 5) : ''}</b><small>${[brl(c.valor) && 'valor ' + brl(c.valor), brl(c.subsidio) && 'subsídio ' + brl(c.subsidio), c.banco ? esc(c.banco) : '', c.empreendimento ? esc(c.empreendimento) : ''].filter(Boolean).join(' · ')}</small></span></div>`).join('') : nada;
   const htmlVis = vis.length ? vis.map(v => `<div class="cf-l" role="button" tabindex="0" onclick="cwFichaFecha();editarVisita('${v.id}')"><span class="cf-st" style="--c:${ST_COR[v.status] || '#64748b'}">${esc(v.status)}</span><span><b>${v.date === h ? 'Hoje' : dataBR(v.date || '').slice(0, 5)}${v.time ? ' às ' + esc(v.time) : ''}${v.empreendimento ? ' · ' + esc(v.empreendimento) : ''}</b><small>${[esc(nomeBonito(v.corretorNome || '')), v.sdrNome ? 'SDR ' + esc(primeiro(v.sdrNome)) : '', v.resultado === 'fechou' ? 'fechou' : v.resultado === 'nao_fechou' ? 'não fechou' + (v.resultadoMotivo ? ': ' + esc(v.resultadoMotivo) : '') : '', v.obs ? esc(String(v.obs).slice(0, 80)) : ''].filter(Boolean).join(' · ')}</small></span><span class="cw-seta">›</span></div>`).join('') : nada;
   const htmlRes = res.length ? res.map(r => `<div class="cf-l">${pillEtapa(etapaDe(r))}<span><b>${esc(r.empreendimento || 'Reserva')} · ${dataBR(r.dia || '').slice(0, 5)}</b><small>${[brl(r.valor), esc(r.corretorTexto || '')].filter(Boolean).join(' · ')}</small></span></div>`).join('') : '';
