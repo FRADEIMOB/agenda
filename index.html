@@ -9342,7 +9342,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 553;
+const APP_VERSAO = 554;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11748,7 +11748,7 @@ window.cwFicha = i => {
     <div class="cf-corpo">${nomeReal ? '' : `<div class="cf-nome"><input id="cwNomeTxt" class="cf-txt" maxlength="80" placeholder="Nome do cliente"><button type="button" class="btn btn-primary cf-bt" onclick="cwSalvarNome()">Salvar nome</button></div>`}<div class="cf-dados">${dados}</div>
     <div class="cf-acoes">${zapBt}<button type="button" class="btn btn-primary cf-bt" onclick="cwFichaVisita()">Marcar visita</button></div>
     ${(() => { const fbs = cwFbs(ref); return `<div class="cf-sec cf-fb"><h4>Atualização do cliente${fbs.length ? ` <em>${fbs.length}</em>` : ''}</h4>${fbs.map(f => `<div class="cf-fbi"><p>${esc(f.t)}</p><small>${esc(primeiro(nomeBonito(f.por || '')))} · ${new Date(f.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })} às ${new Date(f.em).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</small></div>`).join('') || '<div class="cw-vazio">Nenhuma atualização ainda</div>'}
-      <textarea id="cwFbTxt" class="cf-txt" rows="3" maxlength="600" placeholder="Nova atualização"></textarea><button type="button" class="btn btn-primary btn-block cf-fbbt" onclick="cwSalvarFb()">Salvar atualização</button></div>`; })()}
+      ${cwSoEu() ? '' : '<textarea id="cwFbTxt" class="cf-txt" rows="3" maxlength="600" placeholder="Nova atualização"></textarea><button type="button" class="btn btn-primary btn-block cf-fbbt" onclick="cwSalvarFb()">Salvar atualização</button>'}</div>`; })()}
     ${sec('Crédito', avs.length, htmlAv)}${sec('Cartas', cts.length, htmlCt)}${sec('Visitas', vis.length, htmlVis)}${htmlRes ? sec('Reservas', res.length, htmlRes) : ''}</div></div>`;
   window._cwFichaRef = { nome, tel }; window._cwFichaObj = ref; window._cwFichaI = i;
   document.body.appendChild(el);
