@@ -9317,7 +9317,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 547;
+const APP_VERSAO = 548;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22145,7 +22145,9 @@ window.visitaDeSdr = visitaDeSdr;
 const SDR_MEDIA_PADRAO = 3, SDR_MIN_LEADS = 10;
 // v468 (Allan, 27/11): de 24/11 em diante o dia da SDR conta com 7 leads novos; os dias antes continuam com 10
 const SDR_MIN_DESDE = '2026-11-24', SDR_MIN_NOVO = 7;
-const sdrMinLeads = dia => String(dia || '') >= SDR_MIN_DESDE ? SDR_MIN_NOVO : SDR_MIN_LEADS;
+// v548 (Allan, 14/12): de dezembro em diante o dia da SDR volta a contar só com 10 leads novos (média de até 3 por doc); novembro fica como estava
+const SDR_MIN_DEZ = '2026-12-01';
+const sdrMinLeads = dia => String(dia || '') >= SDR_MIN_DEZ ? SDR_MIN_LEADS : String(dia || '') >= SDR_MIN_DESDE ? SDR_MIN_NOVO : SDR_MIN_LEADS;
 function diasNaMedia(dias, max){ const lim = Number(max) || SDR_MEDIA_PADRAO, por = {};
   (dias || []).forEach(d => { const o = por[d.dia] || (por[d.dia] = { dia:d.dia, leads:0, docs:0 }); o.leads += d.leads; o.docs += d.docs; });
   return Object.values(por).filter(d => d.leads >= sdrMinLeads(d.dia) && d.docs > 0 && d.leads / d.docs <= lim).sort((a,b) => a.dia.localeCompare(b.dia)); }
@@ -22160,7 +22162,7 @@ function renderSdrsMedia(){
   const meses = []; for (let m = atual, i = 0; m >= MES_INICIO && i < 24; i++) { meses.push(m); const [a, b] = m.split('-').map(Number); m = iso(new Date(a, b - 2, 1)).slice(0, 7); }
   $('smMes').innerHTML = meses.map(m => `<option value="${m}" ${m === smMes ? 'selected' : ''}>${nomeMes(m)}</option>`).join('');
   const de = smMes + '-01', ate0 = fimDoMes(smMes), h = hojeISO(), ate = ate0 > h ? h : ate0, lim = SDR_MEDIA_PADRAO;
-  $('smSub').textContent = `${nomeMes(smMes)} · o dia conta com ${SDR_MIN_LEADS} ou mais leads novos (${SDR_MIN_NOVO} ou mais a partir de 24/11) e média de até ${lim} leads por doc (DOC + CPF, novos e recuperados)`;
+  $('smSub').textContent = `${nomeMes(smMes)} · dia na média: ${sdrMinLeads(smMes + '-01')} ou mais leads novos e até ${lim} leads por doc (DOC + CPF)`;
   const l = rankingSdr(de, ate).filter(x => x.dias.length);
   if (!l.length) { el.innerHTML = `<div class="card"><p class="muted" style="margin:0">Nenhum resumo de SDR em ${nomeMes(smMes)}.</p></div>`; return; }
   const fmt = n => n.toLocaleString('pt-BR', { maximumFractionDigits:2 });
