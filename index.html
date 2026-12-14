@@ -704,6 +704,7 @@ button.poup{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}.pou
 .rk-toca{cursor:pointer}.bz-tent{margin:8px 0 2px;padding:8px 10px;border-radius:10px;font-size:13px;background:rgba(242,140,56,.1);border:1px solid rgba(242,140,56,.35)}.bz-tent.ok{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.35)}.bz-tent details{margin-top:4px}.bz-tent summary{cursor:pointer;color:var(--muted)}.bz-tent details div{color:var(--muted);font-size:12.5px;padding:2px 0}.bd-crm{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}.bd-crm small{display:block;margin-top:4px;font-size:12px}.vm-feirao{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}.vm-feirao input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#f28c38}.vm-feirao span{display:flex;flex-direction:column;gap:2px}.vm-feirao small{color:var(--muted,#8a99a8);font-weight:500;font-size:12.5px}.vm-feirao:has(input:checked){border-color:#f28c38;background:rgba(242,140,56,.08)}.tag-feirao{color:#f28c38;font-weight:700}
 .tvr-bts{display:flex;gap:8px}html.modo-tvr .sidebar,html.modo-tvr .topbar,html.modo-tvr .mobilebar,html.modo-tvr #fab,html.modo-tvr .ia-bolha,html.modo-tvr #zapFab,html.modo-tvr #discFab{display:none!important}
 .tvr{display:none}html.modo-tvr .tvr{display:flex}html.modo-tvr body{overflow:hidden}
+html.modo-sotv .tvr-bts button[title="Sair"]{display:none!important} /* v543: a TV da sala não sai do ranking */
 .tvr{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 10% -10%,#16405f 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#3a1f12 0%,transparent 55%),#081826;color:#eef4f8;padding:1.6vw 1.8vw;flex-direction:column;gap:1.2vw;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .tvr-topo{display:grid;grid-template-columns:auto 1fr auto auto;gap:2vw;align-items:center}
 .tvr-marca{display:flex;align-items:center;gap:.9vw}.tvr-logo{width:3vw;height:3vw;min-width:40px;min-height:40px;border-radius:.8vw;background:linear-gradient(135deg,#f5a04d,#e8741d);display:grid;place-items:center;font:800 1.9vw 'Saira Condensed',sans-serif;color:#081826;box-shadow:0 .4vw 1.4vw rgba(242,140,56,.35)}
@@ -6858,7 +6859,8 @@ window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'sdrs' && (!souGerente() || souCeo())) v = 'hoje';
   if (v === 'funil' && !podeFunil()) v = 'hoje';
   if (v === 'acomp' && !podeAcomp()) v = 'hoje';
-  if (v === 'tvrank' && !podeGerir() && !abaLiberada('tvrank')) v = 'hoje';
+  if (souTv()) v = 'tvrank'; // v543: o login da TV só abre o ranking
+  if (v === 'tvrank' && !podeGerir() && !abaLiberada('tvrank') && !souTv()) v = 'hoje';
   document.documentElement.classList.toggle('modo-tvr', v === 'tvrank');
   if (v === 'vendas' && !souGerente() && !['corretor','coordenador','anjo'].includes(perfil?.papel) && !abaLiberada('vendas')) v = 'hoje';
   if (v === 'financeiro' && !souGerente()) v = 'hoje';
@@ -7360,15 +7362,15 @@ const stCls = st => 'st-' + norm(st).replace(/[^a-z0-9]+/g,'-');
 const EH_CELULAR = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 const MESES_JANELA = EH_CELULAR ? 1 : 2; /* v514: no celular volta a 1 mês atrás — com 0 o ranking da semana/competição pedia novembro e o app recarregava TUDO de novo no meio (2ª onda de memória) */ /* v512: no celular só o mês atual (o iPhone travava baixando 2.800 avaliações de uma vez); no computador, 3 meses */ // carrega o mês atual e os 2 anteriores + visitas futuras (economiza o limite gratuito); meses mais antigos vêm pelo seletor
 let historicoCompleto = false, enviadosConf = new Set();
-const PAPEIS = { gerente:'Gerente', coordenador:'Coordenador', corretor:'Corretor', sdr:'SDR', anjo:'Anjo', correspondente:'Correspondente', adm:'ADM / Correspondente', marketing:'Marketing' };
+const PAPEIS = { gerente:'Gerente', coordenador:'Coordenador', corretor:'Corretor', sdr:'SDR', anjo:'Anjo', correspondente:'Correspondente', adm:'ADM / Correspondente', marketing:'Marketing', tv:'TV (só o ranking)' };
 // lista de perfis na ordem da empresa: CEO, Gerente, Coordenador, Corretor, SDR (CEO = gerente com cargo de direção)
 function opcoesPapel(p, comGerencia){
   const atual = p.papel === 'gerente' && p.cargo === 'dono' ? 'ceo' : p.papel === 'correspondente' && p.liderCorresp ? 'corresp_lider' : p.papel;
-  const ops = [...(comGerencia ? [['ceo','CEO'], ['gerente','Gerente']] : []), ['coordenador','Coordenador'], ['corretor','Corretor'], ['sdr','SDR'], ['anjo','Anjo'], ['adm','ADM / Correspondente'], ['marketing','Marketing'], ['correspondente','Correspondente (Prime)'], ['corresp_lider','Líder dos correspondentes']];
+  const ops = [...(comGerencia ? [['ceo','CEO'], ['gerente','Gerente']] : []), ['coordenador','Coordenador'], ['corretor','Corretor'], ['sdr','SDR'], ['anjo','Anjo'], ['adm','ADM / Correspondente'], ['marketing','Marketing'], ['correspondente','Correspondente (Prime)'], ['corresp_lider','Líder dos correspondentes'], ['tv','TV (só o ranking)']];
   return ops.map(([k,n]) => `<option value="${k}" ${atual===k?'selected':''}>${n}</option>`).join('');
 }
 // v159: o líder dos correspondentes é um correspondente com liderCorresp; nenhum correspondente tem equipe
-const SEM_EQUIPE = ['gerente', 'anjo', 'correspondente'];
+const SEM_EQUIPE = ['gerente', 'anjo', 'correspondente', 'tv'];
 const papelDaEscolha = e => e === 'ceo' ? { papel:'gerente', extra:{ cargo:'dono' } } : e === 'corresp_lider' ? { papel:'correspondente', extra:{ liderCorresp:true, equipe:'' } } : e === 'correspondente' ? { papel:'correspondente', extra:{ liderCorresp:false, equipe:'' } } : { papel:e, extra:{} };
 const EQUIPES_PADRAO = { raio:{ nome:'Tropa do Raio', icone:'⚡', ordem:1 }, tenda:{ nome:'Tropa Tenda', icone:'🏕️', ordem:2 } };
 // Sistema antigo (Central de Visitas) — usado só para importar
@@ -7662,6 +7664,8 @@ const podeGerir = () => souGerente() || souCoord();
 const souCorresp = () => souAtivo() && perfil.papel === 'correspondente';
 // v154: perfis novos. ADM / Correspondente (pessoa interna): pastas de crédito, reservas, cartas e avaliações. Marketing: avisos, ranking, agenda e tarefas para os corretores
 const souAdm = () => souAtivo() && perfil.papel === 'adm';
+const souTv = () => souAtivo() && perfil.papel === 'tv'; // v543: login da TV da sala, só com o ranking
+window.souTv = souTv;
 const souMkt = () => souAtivo() && perfil.papel === 'marketing';
 const opTudo = () => souGerente() || souAdm();      // vê e cuida da operação de todas as equipes
 const opGerir = () => podeGerir() || souAdm();
@@ -7786,9 +7790,9 @@ function configurarAcesso(){
   // v276: o anjo lê o telefone dos corretores que ele acompanha (para a mensagem pronta no Acompanhamento)
   window._telAnjo = {};
   if (souAnjo()) membrosAnjo().slice(0, 30).forEach(u => subsPapel.push(onSnapshot(doc(db,'perfis',u), s => { if (s.exists()) { window._telAnjo[u] = s.data().telefone || ''; render(); } }, () => {})));
-  if (qp) subsPapel.push(onSnapshot(qp, s => { perfisTodos = s.docs.map(d => { const x = d.data(); return { uid:d.id, ...x, nome:nomeBonito(x.nome), _nomeOrig:x.nome || '' }; }); setTimeout(corrigirNomesNoBanco, 3000); setTimeout(limparAnjosBloqueados, 2500); perfisLista = perfisTodos.filter(p => !['correspondente','adm','marketing'].includes(p.papel)); render(); sincVendasRanking(); sincPresencaRanking(); sincPessoasRanking(); }, erro));
+  if (qp) subsPapel.push(onSnapshot(qp, s => { perfisTodos = s.docs.map(d => { const x = d.data(); return { uid:d.id, ...x, nome:nomeBonito(x.nome), _nomeOrig:x.nome || '' }; }); setTimeout(corrigirNomesNoBanco, 3000); setTimeout(limparAnjosBloqueados, 2500); perfisLista = perfisTodos.filter(p => !['correspondente','adm','marketing','tv'].includes(p.papel)); render(); sincVendasRanking(); sincPresencaRanking(); sincPessoasRanking(); }, erro));
   rkPessoas = []; subsPapel.push(onSnapshot(collection(db,'ranking_pessoas'), s => { rkPessoas = s.docs.map(d => { const x = d.data(); return { uid:d.id, ...x, nome:nomeBonito(x.nome), _nomeRaw:x.nome || '' }; }); window._rkpOk = true;
-    if (souAdm() || souMkt()) { perfisTodos = rkPessoas.map(x => ({ ...x })); perfisLista = perfisTodos.filter(p => ['corretor','coordenador','sdr','anjo','gerente'].includes(p.papel)); } render(); sincPessoasRanking(); }, e => console.warn('ranking_pessoas', e.code || e.message)));
+    if (souAdm() || souMkt() || souTv()) { perfisTodos = rkPessoas.map(x => ({ ...x })); perfisLista = perfisTodos.filter(p => ['corretor','coordenador','sdr','anjo','gerente'].includes(p.papel)); } render(); sincPessoasRanking(); }, e => console.warn('ranking_pessoas', e.code || e.message)));
 }
 
 // ---------- Cadastro / primeiro gerente ----------
@@ -7937,6 +7941,7 @@ function renderPapel(){
   if (souTreino() && !['aulas','config'].includes(view)) setTimeout(() => setView('aulas'), 0);
   if (souCeo() && !viewsCeo().includes(view)) setTimeout(() => setView(viewsCeo()[0]), 0);
   document.documentElement.classList.toggle('modo-corresp', souCorresp());
+  document.documentElement.classList.toggle('modo-sotv', souTv()); if (souTv() && view !== 'tvrank') setTimeout(() => setView('tvrank'), 0);
   if (souCorresp() && !['analises','config'].includes(view)) setTimeout(() => setView('analises'), 0);
   document.documentElement.classList.toggle('modo-adm', souAdm()); document.documentElement.classList.toggle('modo-mkt', souMkt());
   if (souAdm() && !viewsDoCargo('adm').includes(view)) setTimeout(() => setView(viewsDoCargo('adm').find(x => x !== 'config') || 'config'), 0);
@@ -9273,7 +9278,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 542;
+const APP_VERSAO = 543;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -9790,7 +9795,8 @@ const ABAS_DO_CARGO = { corretor:['simulador','whatsapp','discador','tarefas','c
   anjo:['simulador','funil','whatsapp','discador','tarefas','calendario','visitas','bolsao','ranking','vendas','comissoes','cartas','avaliacoes','analises','empreendimentos','relatorios','aulas'],
   // v190: ADM e Marketing também entram nas abas por cargo (o padrão é o que eles já tinham)
   adm:['analises','reservas','vendas','cartas','avaliacoes','empreendimentos','aulas'],
-  marketing:['marketing','ranking','empreendimentos','aulas'] };
+  marketing:['marketing','ranking','empreendimentos','aulas'],
+  tv:['tvrank'] };
 // telas que o cargo pode abrir: o padrão do cargo, menos as ocultas, mais as liberadas (Configurações sempre)
 function viewsDoCargo(pap){ const oc = cfgCargo(appCfg?.abasOcultas || ABAS_OCULTAS_PADRAO, pap) || [], lib = cfgCargo(appCfg?.abasLiberadas || {}, pap) || [];
   return [...new Set([...(ABAS_DO_CARGO[pap] || []).filter(v => !oc.includes(v)), ...lib, ...(pap === 'adm' ? ['rh'] : []), 'config'])]; } // v540: ADM (carteira assinada) vê o próprio cadastro do RH
@@ -11717,15 +11723,17 @@ window.salvarApelidos = async () => {
 function htmlTvApresenta(D, modo){
   const r = D.r, h = hojeISO(), tc = tardeCfg(), tardeHoje = h >= tc.desde;
   const curto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : (p[0] || '—'); };
-  const eqN = e => e ? eqNome(e).replace(/^[^\p{L}]+/u, '').trim() : '';
+  const unica = eqUnicaMes(String(r.inicio || '').slice(0, 7)) || eqUnicaMes(h.slice(0, 7)); // v543: dezembro = Equipe Frade, ranking único
+  const eqN = e => unica ? '' : e ? eqNome(e).replace(/^[^\p{L}]+/u, '').trim() : '';
   const lista = (de, ate) => marcaPer((de > h ? [] : pontosEntre(de, ate, r.inicio)).map(x => ({ ...x, ck:(x.presPontua ?? x.presencas ?? 0) + (x.tardes || 0) })).filter(x => x.pontos > 0 || x.ck).sort((a, b) => b.pontos - a.pontos || b.ck - a.ck), de, ate > h ? h : ate, r.inicio);
   const podio = l => { const t = l.slice(0, 3); if (!t.length) return '';
     const ordem = [t[1], t[0], t[2]].map((x, i) => x ? { x, pos:[2, 1, 3][i] } : null).filter(Boolean);
     return `<div class="tvp-pod">${ordem.map(({ x, pos }) => `<div class="tvp-p p${pos}">${avTv(x.uid, x.nome, 'tvp-av')}<b>${esc(nomeTv(x.uid, x.nome))}</b><small>${x.pontos.toLocaleString('pt-BR')} pontos</small><div class="tvp-deg"><span>${pos}</span></div></div>`).join('')}</div>`; };
-  const equipes = l => { const es = listaEquipes().map(e => ({ e, n:ptsEq(l, e.id, true), q:l.filter(x => x.equipe === e.id).length })).filter(x => x.q || x.n);
+  const equipes = l => { if (unica) { const tot = l.reduce((a, x) => a + (Number(x.pontos) || 0), 0); return `<div class="tvp-eqs"><div class="tvp-eq lider"><span>Equipe Frade</span><b>${tot.toLocaleString('pt-BR')}</b><small>pontos de todo mundo junto</small></div></div>`; }
+    const es = listaEquipes().map(e => ({ e, n:ptsEq(l, e.id, true), q:l.filter(x => x.equipe === e.id).length })).filter(x => x.q || x.n);
     const max = Math.max(0, ...es.map(x => x.n));
     return es.length ? `<div class="tvp-eqs">${es.map(x => `<div class="tvp-eq ${x.n && x.n === max ? 'lider' : ''}"><span>${esc(eqN(x.e.id))}</span><b>${x.n.toLocaleString('pt-BR')}</b><small>pontos${x.n && x.n === max ? ' · liderando' : ''}</small></div>`).join('')}</div>` : ''; };
-  const COLS = [['pts','Pontos','#f28c38'],['ck','Check-in','#2dd4bf'],['lig','Ligações','#facc15'],['docs','Docs','#38bdf8'],['vr','Realizadas','#22c55e'],['vd','Vendas','#a78bfa']];
+  const COLS = [['pts','Pontos','#f28c38'],['ck','Check-in','#2dd4bf'],['lig','Ligações','#facc15'],['docs','Docs','#38bdf8'],['vr','Realizadas','#22c55e'],['vd','Vendas','#a78bfa']].filter(c => !(unica && c[0] === 'lig')); // v543: em dezembro ligação não vale ponto
   const cel = (x, k, dia) => {
     if (k === 'pts') return `<td style="--c:#f28c38"><b>${x.pontos.toLocaleString('pt-BR')}</b><i>pontos</i></td>`;
     if (k === 'ck') { const tot = dia ? ((typeof dia === 'string' ? dia >= tc.desde : tardeHoje) ? 2 : 1) : 0, ok = dia && x.ck >= tot;
@@ -11893,7 +11901,7 @@ function renderTvRank(){
   const el = $('tvRank'); if (!el) return;
   { const ok = rkEstavel(); el.classList.toggle('rk-carregando', !ok); if (!ok) { if (!el.innerHTML.trim()) el.innerHTML = '<div class="tvr-topo"></div>'; return; } }
   let d = dadosTvRank(), agora = new Date();
-  if (window.tvModo === undefined) window.tvModo = agora.getDay() === 6 ? 'feirao' : 'rk:' + rkAutoMes().id; /* v323 */
+  if (window.tvModo === undefined) window.tvModo = souTv() ? 'ap:' + rkAutoMes().id : agora.getDay() === 6 ? 'feirao' : 'rk:' + rkAutoMes().id; /* v323; v543: a TV da sala abre no pódio */
   const rkTv = rkTodos().filter(x => !x.encerrado), modoRk = String(window.tvModo).match(/^(rk|ap|on):(.+)$/), rkSel = modoRk ? dadosTvRkNovo(modoRk[2]) : null, ap = !!(modoRk && /^(ap|on)$/.test(modoRk[1]));
   if (modoRk && !rkSel) window.tvModo = 'mes';
   if (rkSel) d = { ...d, eqs:rkSel.eqs };
@@ -11911,7 +11919,7 @@ function renderTvRank(){
   };
   const maxEq = Math.max(1, ...d.eqs.map(x => x.n));
   el.innerHTML = `<div class="tvr-topo"><div class="tvr-marca"><span class="tvr-logo tvr-logo-img"><img src="${MARCA_IMG}" alt="Frade Imóveis"></span><div><b>Frade <i>Imóveis</i></b><small>${rkSel ? esc(rkSel.r.nome) + ' · desde ' + dataBR(rkSel.r.inicio).slice(0, 5) : fe ? 'Feirão Tenda · ' + nomeMes(d.m).split(' de ')[0].toLowerCase() : 'Rankings de ' + nomeMes(d.m).split(' de ')[0].toLowerCase()}</small></div></div>
-    <div class="tvr-eqs">${d.eqs.map((x, i) => `<div class="tvr-eq ${i === 0 && x.n ? 'lider' : ''}"><span>${esc(eqN(x.e.id))}</span><b>${x.n.toLocaleString('pt-BR')}</b><i style="width:${Math.round(x.n / maxEq * 100)}%"></i></div>`).join('')}</div>
+    <div class="tvr-eqs">${eqUnicaMes(mesAtual()) ? `<div class="tvr-eq lider"><span>Equipe Frade</span><b>${d.eqs.reduce((a, x) => a + (Number(x.n) || 0), 0).toLocaleString('pt-BR')}</b><i style="width:100%"></i></div>` : d.eqs.map((x, i) => `<div class="tvr-eq ${i === 0 && x.n ? 'lider' : ''}"><span>${esc(eqN(x.e.id))}</span><b>${x.n.toLocaleString('pt-BR')}</b><i style="width:${Math.round(x.n / maxEq * 100)}%"></i></div>`).join('')}</div>
     <div class="tvr-hora"><span class="tvr-vivo">ao vivo</span><b>${agora.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</b><small>${dataLonga(hojeISO())}</small></div>
     <div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
       const md = window.tvModo || 'mes', mr = String(md).match(/^(rk|ap|on):(.+)$/), sel = mr ? mr[2] : md;
@@ -21723,12 +21731,13 @@ window.salvarMetasDia = async () => {
 function htmlTvMetas(){
   const h = hojeISO(), dias = mdDiasSemana(), hoje = mdLista([h]), sem = mdLista(dias, dias.length);
   const curto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : (p[0] || '—'); };
-  const eqN = e => e ? eqNome(e).replace(/^[^\p{L}]+/u, '').trim() : '';
+  const unica = eqUnicaMes(h.slice(0, 7)); // v543: dezembro = Equipe Frade
+  const eqN = e => unica ? '' : e ? eqNome(e).replace(/^[^\p{L}]+/u, '').trim() : '';
   const nMetas = x => MD_ITENS.filter(([k]) => x.meta[k]).length;
   const podio = l => { const t = l.slice(0, 3); if (!t.length) return '';
     const ordem = [t[1], t[0], t[2]].map((x, i) => x ? { x, pos:[2, 1, 3][i] } : null).filter(Boolean);
     return `<div class="tvp-pod">${ordem.map(({ x, pos }) => `<div class="tvp-p p${pos}">${avTv(x.p.uid, x.p.nome, 'tvp-av')}<b>${esc(nomeTv(x.p.uid, x.p.nome))}</b><small>${x.itens} de ${nMetas(x)} metas${x.bateu ? ' · bateu' : ''}</small><div class="tvp-deg"><span>${pos}</span></div></div>`).join('')}</div>`; };
-  const equipes = l => { const es = listaEquipes().map(e => { const m = l.filter(x => x.p.equipe === e.id); return { e, it:m.reduce((s, x) => s + x.itens, 0), tot:m.reduce((s, x) => s + nMetas(x), 0), bat:m.filter(x => x.bateu).length }; }).filter(x => x.tot);
+  const equipes = l => { if (unica) return ''; const es = listaEquipes().map(e => { const m = l.filter(x => x.p.equipe === e.id); return { e, it:m.reduce((s, x) => s + x.itens, 0), tot:m.reduce((s, x) => s + nMetas(x), 0), bat:m.filter(x => x.bateu).length }; }).filter(x => x.tot);
     const max = Math.max(0, ...es.map(x => x.it / x.tot));
     return es.length ? `<div class="tvp-eqs">${es.map(x => `<div class="tvp-eq ${x.it && x.it / x.tot === max ? 'lider' : ''}"><span>${esc(eqN(x.e.id))}</span><b>${Math.round(x.it / x.tot * 100)}%</b><small>das metas batidas${x.bat ? ' · ' + x.bat + (x.bat === 1 ? ' pessoa completa' : ' pessoas completas') : ''}</small></div>`).join('')}</div>` : ''; };
   const cel = (x, k) => { if (!x.meta[k]) return '<td class="tvp-nd">—</td>'; const f = x.falta[k];
