@@ -3111,6 +3111,7 @@ html.dark .nt-bfp-tx{color:#e6eef5}
 .cw-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.cw-chips::-webkit-scrollbar{display:none}.cw-chips button{all:unset;cursor:pointer;flex:none;padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--border);font-size:13.5px;font-weight:700;color:var(--text2)}.cw-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .cw-lista{padding:0;overflow:hidden;border-radius:16px}.cw-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;border-top:1px solid var(--border);transition:background .15s}.cw-row:first-child{border-top:0}.cw-row:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .cw-tags i.semfb{background:#fee2e2;color:#b91c1c;font-weight:700}.cw-anjfb{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;padding:10px;margin-bottom:10px}.cw-anjfb button{display:grid;grid-template-columns:80px 1fr 40px;grid-template-rows:auto auto;gap:2px 8px;align-items:center;text-align:left;background:none;border:1px solid var(--borda,#e5e7eb);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}.cw-anjfb b{grid-row:1/3}.cw-anjbar{height:6px;background:#fee2e2;border-radius:6px;overflow:hidden}.cw-anjbar i{display:block;height:100%;background:#16a34a}.cw-anjfb small{grid-row:1/3;grid-column:3;font-weight:700;text-align:right}.cw-anjfb span.cw-anjsem,.cw-anjfb span.cw-anjok{grid-column:2}.cw-sub{font-size:12px;font-weight:700;color:#15803d;margin:14px 4px 6px}.cw-itok{opacity:.7}.cw-totok{cursor:default}.cw-anjsem{font-size:12px;color:#b91c1c}.cw-anjok{font-size:12px;color:#15803d}.cw-anjrev{font-size:12px;color:#b45309}.cw-tags i.revfb{background:#fef3c7;color:#b45309;font-weight:700}.cw-fb.rever{color:#b45309}
+.dsdr{padding:12px 14px;margin-bottom:12px}.dsdr-top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.dsdr-top span{font-size:12px}.dsdr-l{display:grid;grid-template-columns:30px 110px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--border,#e5e7eb);font-size:13px}.dsdr-l.top{background:#fef9c3;border-radius:8px}.dsdr-pos{font-weight:700;color:#64748b}.dsdr-v{color:#15803d}.dsdr-v.off{color:#94a3b8}
 .cw-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--card)),color-mix(in srgb,var(--accent) 6%,var(--card)));color:var(--accent)}.cw-av.g{width:34px;height:34px}
 .cw-nm{flex:1;min-width:0}.cw-nm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cw-nm small{font-size:12px;color:var(--text2)}
 .cw-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cw-tags i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:7px;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}.cw-tags i.ok{--c:#059669}.cw-tags i.parado{--c:#64748b}img.cw-av{object-fit:cover}
@@ -9343,7 +9344,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 557;
+const APP_VERSAO = 558;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22311,6 +22312,26 @@ window.diasNaMedia = diasNaMedia;
    e a média leads novos ÷ docs (DOC + CPF, novos e recuperados) ficou em até 3. Os números vêm dos resumos do dia. */
 let smMes = '';
 window.smEscolher = m => { smMes = m; try { garantirHistorico(m); } catch(e) {} renderSdrsMedia(); };
+// v558 (Allan, 15/12): desafio das SDRs até 31/12. R$ 20 por visita realizada (marcada a partir da tarde de 15/12), libera com 5 realizadas;
+// top 1 do mês ganha + R$ 200; venda Tenda vinda da visita da SDR ganha + R$ 200 na assinatura
+const DSDR = { ini:Date.parse('2026-12-15T12:00:00-03:00'), dia0:'2026-12-15', fim:'2026-12-31', porVis:20, minimo:5, top:200, tenda:200 };
+function desafioSdr(){
+  const sdrs = pessoasRk().filter(p => p.papel === 'sdr' && p.status === 'ativo');
+  const conta = r => visitaDeSdr(r) && r.status === 'Realizada' && (r.date || '') <= DSDR.fim && (Number(r.criadoEm) ? Number(r.criadoEm) >= DSDR.ini : (r.date || '') >= DSDR.dia0);
+  const vs = [...new Map([...rankingDocs, ...fdVisTodas()].map(v => [v.id, v])).values()].filter(conta);
+  const tenda = v => resAll().find(rs => !rs.caiu && (rs.id === v.reservaId || fdMesmo(rs, v)) && /tenda|colibri/i.test((rs.construtora || '') + ' ' + (rs.empreendimento || '') + ' ' + (v.empreendimento || '')));
+  const l = sdrs.map(p => { const m = vs.filter(v => v.sdrUid === p.uid), t = m.filter(tenda).length; return { p, n:m.length, t }; }).sort((a, b) => b.n - a.n || b.t - a.t);
+  const top = l[0] && l[0].n ? l[0].n : 0;
+  l.forEach(x => { x.lib = x.n >= DSDR.minimo; x.vis = x.lib ? x.n * DSDR.porVis : 0; x.top1 = top && x.n === top && l.filter(y => y.n === top).length === 1; x.total = x.vis + (x.top1 && x.lib ? DSDR.top : 0) + x.t * DSDR.tenda; });
+  return l;
+}
+function htmlDesafioSdr(soEu){
+  let l; try { l = desafioSdr(); } catch(e) { console.warn('desafio sdr', e); return ''; }
+  if (soEu) l = l.map((x, i) => ({ ...x, pos:i + 1 })).filter(x => x.p.uid === uidAtual);
+  if (!l.length) return '';
+  const brl = n => 'R$ ' + n.toLocaleString('pt-BR');
+  return `<div class="card dsdr"><div class="dsdr-top"><b>Desafio das SDRs</b><span class="muted">até 31/12 · R$ 20 por visita realizada · top 1 + R$ 200 · venda Tenda + R$ 200</span></div>${l.map((x, i) => `<div class="dsdr-l${x.top1 ? ' top' : ''}"><span class="dsdr-pos">${soEu ? x.pos : i + 1}º</span><b>${esc(primeiro(nomeBonito(x.p.nome)))}</b><span>${x.n} realizada${x.n === 1 ? '' : 's'}${x.lib ? '' : ` · faltam ${DSDR.minimo - x.n} para liberar`}${x.t ? ` · ${x.t} venda${x.t > 1 ? 's' : ''} Tenda` : ''}</span><b class="dsdr-v${x.lib ? '' : ' off'}">${brl(x.lib ? x.total : x.n * DSDR.porVis + x.t * DSDR.tenda)}</b></div>`).join('')}</div>`;
+}
 function renderSdrsMedia(){
   const el = $('smConteudo'); if (!el) return; if (!souGerente()) { el.innerHTML = ''; return; }
   const atual = mesAtual(); if (!smMes) smMes = atual;
@@ -22318,10 +22339,10 @@ function renderSdrsMedia(){
   $('smMes').innerHTML = meses.map(m => `<option value="${m}" ${m === smMes ? 'selected' : ''}>${nomeMes(m)}</option>`).join('');
   const de = smMes + '-01', ate0 = fimDoMes(smMes), h = hojeISO(), ate = ate0 > h ? h : ate0, lim = SDR_MEDIA_PADRAO;
   $('smSub').textContent = `${nomeMes(smMes)} · dia na média: ${sdrMinLeads(smMes + '-01')} ou mais leads novos e até ${lim} leads por doc (DOC + CPF)`;
-  const l = rankingSdr(de, ate).filter(x => x.dias.length);
-  if (!l.length) { el.innerHTML = `<div class="card"><p class="muted" style="margin:0">Nenhum resumo de SDR em ${nomeMes(smMes)}.</p></div>`; return; }
+  const l = rankingSdr(de, ate).filter(x => x.dias.length), dsdr = smMes === '2026-12' ? htmlDesafioSdr(false) : '';
+  if (!l.length) { el.innerHTML = dsdr + `<div class="card"><p class="muted" style="margin:0">Nenhum resumo de SDR em ${nomeMes(smMes)}.</p></div>`; return; }
   const fmt = n => n.toLocaleString('pt-BR', { maximumFractionDigits:2 });
-  el.innerHTML = `<div class="sm-grade">${l.map(x => {
+  el.innerHTML = dsdr + `<div class="sm-grade">${l.map(x => {
     const por = {}; x.dias.forEach(d => { const o = por[d.dia] || (por[d.dia] = { dia:d.dia, leads:0, docs:0 }); o.leads += d.leads; o.docs += d.docs; });
     const dias = Object.values(por).sort((a, b) => a.dia.localeCompare(b.dia)), ok = d => d.leads >= sdrMinLeads(d.dia) && d.docs > 0 && d.leads / d.docs <= lim;
     const na = dias.filter(ok), docsNa = na.reduce((a, d) => a + d.docs, 0);
@@ -23055,7 +23076,7 @@ function renderSdrHoje(){
   const [ai] = sdrIni(mi, mf), arr = ai !== mi ? rankingSdr(ai, mf) : null, ap = arr ? arr.findIndex(x => x.uid === uidAtual) : -1; // v263
   $('sdrHoje').innerHTML = `<div class="p-stats" style="background:var(--bg);border-color:var(--border);color:var(--text)"><div><b>${eu.visitas}</b><span>visitas no mês</span></div><div><b>${eu.realizadas}</b><span>realizadas</span></div><div><b>${eu.pontos}</b><span>pontos no mês${pos >= 0 ? ' · ' + (pos + 1) + 'º' : ''}</span></div>${arr ? `<div><b>${(arr[ap] || {}).pontos || 0}</b><span>arrancada${ap >= 0 ? ' · ' + (ap + 1) + 'º' : ''}</span></div>` : ''}</div>
     <div class="row2" style="margin-top:12px"><button class="btn btn-primary" onclick="novaVisita()">+ Marcar visita</button><button class="btn btn-ghost" onclick="abrirResumoSdr()">Resumo do dia${feito ? ' ✓' : ''}</button></div>
-    ${feito ? '' : `<div class="hint" style="margin-top:8px">Você ainda não mandou o resumo de ontem (${dataBR(ontem)}).</div>`}`;
+    ${feito ? '' : `<div class="hint" style="margin-top:8px">Você ainda não mandou o resumo de ontem (${dataBR(ontem)}).</div>`}`; try { if (hojeISO() <= DSDR.fim) $('sdrHoje').insertAdjacentHTML('beforeend', htmlDesafioSdr(true)); } catch(e) {}
 }
 
 // ===================== v501: dezembro =====================
