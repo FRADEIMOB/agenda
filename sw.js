@@ -19,7 +19,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(link);
   }));
 });
-// minha-agenda-v563 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v564 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda';
@@ -52,7 +52,7 @@ self.addEventListener('fetch', e => {
       if (!guardada) return rede.catch(() => caches.match('./index.html'));
       const espera = new Promise(r => setTimeout(() => r(guardada), 900));
       // v563: se a cópia guardada é de versão antiga, espera a internet (até 15 s) em vez de abrir a antiga
-      return guardada.clone().text().then(t => { const m = t.match(/APP_VERSAO = (\d+)/); if (m && Number(m[1]) < 563) return Promise.race([rede.catch(() => guardada), new Promise(r => setTimeout(() => r(guardada), 15000))]); return Promise.race([rede.catch(() => guardada), espera]); }).catch(() => Promise.race([rede.catch(() => guardada), espera]));
+      return guardada.clone().text().then(t => { const m = t.match(/APP_VERSAO = (\d+)/); if (m && Number(m[1]) < 564) return Promise.race([rede.catch(() => guardada), new Promise(r => setTimeout(() => r(guardada), 15000))]); return Promise.race([rede.catch(() => guardada), espera]); }).catch(() => Promise.race([rede.catch(() => guardada), espera]));
       return Promise.race([rede.catch(() => guardada), espera]);
     }));
     e.waitUntil(rede.catch(() => {}));

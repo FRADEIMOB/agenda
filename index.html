@@ -9346,7 +9346,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 563;
+const APP_VERSAO = 564;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11022,7 +11022,7 @@ function assinarEtapa2(){
     const publicar = () => { avaliacoesTodas = [...mapa.values()].filter(a => historicoCompleto || (a.data || '') >= janela); filtrarAvaliacoes(); render(); };
     (async () => {
       const t0 = Date.now(); let buscouTudo = false;
-      try { (await getDocsFromCache(collection(db,'avaliacoes'))).docs.forEach(pega); } catch(e) {}
+      try { (await getDocsFromCache(historicoCompleto ? collection(db,'avaliacoes') : query(collection(db,'avaliacoes'), where('data','>=',janela)))).docs.forEach(pega); /* v564: lia do aparelho TODAS as avaliações guardadas (milhares) e estourava a memória do iPhone; agora só as do período */ } catch(e) {}
       let jaTem = false; try { jaTem = localStorage.getItem(chaveFull) === '1'; } catch(e) {}
       if (!jaTem || !mapa.size || !max) {
         // primeira vez neste aparelho (ou período maior): busca tudo uma vez só
@@ -18594,8 +18594,30 @@ function fvBlocoRecibo(r, v, f){
     <div class="row2"><div class="fg"><label>CPF do cliente</label><input id="fvCpfC" inputmode="numeric" value="${esc(f.cpfCli || r.cpf || '')}"></div><div class="fg"><label>Telefone do cliente</label><input id="fvTelC" inputmode="tel" value="${esc(f.telCli || r.telefone || '')}"></div></div>
     <div class="row3"><div class="fg"><label>Unidade (apto)</label><input id="fvUnid" value="${esc(f.unidade || '')}" placeholder="Apto."></div><div class="fg"><label>Bloco</label><input id="fvBloco" value="${esc(f.bloco || '')}" placeholder="BL."></div><div class="fg"><label>Nº do recibo</label><input id="fvRcNum" value="${esc(f.reciboNum || proxRecibo())}"></div></div>
     <div class="fv-rc-bts"><button class="btn btn-primary" onclick="fvRecibo('imprimir')">Gerar recibo</button><button class="btn btn-ghost" onclick="fvRecibo('compartilhar')">Compartilhar recibo</button></div>
-    ${f.reciboEm ? `<small class="muted">Último recibo: ${esc(f.reciboNum || '')} gerado em ${dataBR(f.reciboEm)}</small>` : ''}</div>`;
+    ${f.reciboEm ? `<small class="muted">Último recibo: ${esc(f.reciboNum || '')} gerado em ${dataBR(f.reciboEm)}</small>` : ''}
+    <div class="fg fv-anx"><label>Recibo e contrato assinados</label><div class="fv-anx-l">${(f.assinados || []).map((a, i) => `<button type="button" class="btn btn-sm btn-ghost" onclick="abrirAssinado('${r.id}',${i})">📎 ${esc(a.nome || 'arquivo')}</button>`).join('') || '<small class="muted">Nenhum arquivo anexado</small>'}</div>
+      <label class="btn btn-sm btn-ghost fv-anx-bt">Anexar arquivo<input type="file" accept="image/*,application/pdf" multiple hidden onchange="anexarAssinado('${r.id}', this)"></label></div></div>`;
 }
+window.anexarAssinado = async (id, inp) => {
+  const fs = [...(inp.files || [])]; inp.value = ''; if (!fs.length) return;
+  try { toast('Enviando…'); const novos = []; for (const f of fs) novos.push({ ...(await subirAnexo(f)), em:Date.now(), por:perfil.nome || '' });
+    const lista = [...((finVendas[id] || {}).assinados || []), ...novos];
+    await gravar(setDoc(doc(db,'fin_vendas',id), { assinados:lista, atualizadoEm:Date.now() }, { merge:true }));
+    finVendas[id] = { ...(finVendas[id] || {}), assinados:lista }; const el = inp.closest('.fv-anx')?.querySelector('.fv-anx-l');
+    if (el) el.innerHTML = lista.map((a, i) => `<button type="button" class="btn btn-sm btn-ghost" onclick="abrirAssinado('${id}',${i})">📎 ${esc(a.nome || 'arquivo')}</button>`).join('');
+    toast(fs.length > 1 ? fs.length + ' arquivos anexados ✓' : 'Arquivo anexado ✓');
+  } catch(e) { toast('Erro: ' + e.message); }
+};
+window.abrirAssinado = async (id, i) => {
+  const a = ((finVendas[id] || {}).assinados || [])[i]; if (!a) return;
+  $('axTit').textContent = a.nome || 'Arquivo'; $('axCorpo').innerHTML = '<div class="ax-load">Carregando…</div>'; $('axPe').innerHTML = ''; abrir('anexoModal');
+  try { const partes = []; for (let k = 0; k < a.n; k++) { const sn = await getDoc(doc(db,'fin_anexos', a.id + '_' + k)); if (!sn.exists()) throw new Error('arquivo incompleto'); partes.push(sn.data().d); }
+    const bin = atob(partes.join('')), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    const url = URL.createObjectURL(new Blob([u8], { type:a.mime || 'application/octet-stream' }));
+    $('axCorpo').innerHTML = (a.mime || '').startsWith('image/') ? `<img src="${url}" alt="" class="ax-img">` : a.mime === 'application/pdf' ? `<iframe src="${url}" class="ax-pdf" title="Arquivo"></iframe>` : `<div class="ax-load">📎 ${esc(a.nome || '')}</div>`;
+    $('axPe').innerHTML = `<a class="btn btn-ghost" href="${url}" target="_blank" rel="noopener">Abrir em outra aba</a><a class="btn btn-primary" href="${url}" download="${esc(a.nome || 'arquivo')}">⬇ Baixar</a>`;
+  } catch(e) { $('axCorpo').innerHTML = `<div class="ax-load">Não deu para abrir: ${esc(e.message)}</div>`; }
+};
 function proxRecibo(){
   const ano = hojeISO().slice(0, 4), nums = Object.values(finVendas).map(x => String(x.reciboNum || '')).filter(x => x.endsWith('/' + ano)).map(x => parseInt(x, 10) || 0);
   return String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0') + '/' + ano;
@@ -18610,7 +18632,13 @@ function rcCampos(){
     cpfCli:$('fvCpfC').value.trim(), telCli:$('fvTelC').value.trim(), unidade:$('fvUnid').value.trim().slice(0, 30), bloco:$('fvBloco').value.trim().slice(0, 30), reciboNum:$('fvRcNum').value.trim().slice(0, 20) };
 }
 window.fvParcPaga = (i, sim) => { const el = $('fvEntPagas'); if (el) el.value = sim ? i : i - 1; const ps = parcelasEntrada(rcEntrada()); const n = sim ? i : i - 1, todas = ps.length > 0 && n >= ps.length; if ($('fvEntPaga')) $('fvEntPaga').checked = todas; fvRcPrev();
-  if (finVEdit) gravar(setDoc(doc(db,'fin_vendas',finVEdit), { entradaPagas:n, entradaPaga:todas, atualizadoEm:Date.now() }, { merge:true })).then(() => toast(sim ? 'Parcela marcada como paga ✓' : 'Parcela voltou para pendente')).catch(e => toast('Erro: ' + e.message)); };
+  if (!finVEdit) return; const id = finVEdit, b = writeBatch(db); b.set(doc(db,'fin_vendas',id), { entradaPagas:n, entradaPaga:todas, atualizadoEm:Date.now() }, { merge:true });
+  /* v564: a entrada que o cliente paga à imobiliária entra no caixa como recebida */
+  try { const rr = vendasFin().find(x => x.id === id) || reservasTodas.find(x => x.id === id) || {}, naCons = entradaNaConstrutora(rr, finVendas[id] || {}, rr.id ? vendaFin(rr).cons : '');
+    if (!naCons) ps.forEach(p => { const lid = 'cv_' + id + '_ent' + p.i, tem = finLanc.find(x => x.id === lid);
+      if (p.i <= n && !tem) b.set(doc(db,'fin_lanc',lid), { tipo:'entrada', categoria:'Entrada do cliente', descricao:`Entrada · ${rr.cliente || ''} (${p.ato ? 'ato' : 'parcela ' + p.i + ' de ' + ps.length})`, valor:p.valor, data:hojeISO(), pago:true, pagoEm:Date.now(), vendaId:id, criadoEm:Date.now(), criadoPor:perfil.nome || '' });
+      else if (p.i > n && tem) b.delete(doc(db,'fin_lanc',lid)); }); } catch(e) { console.warn('entrada no caixa', e.message); }
+  gravar(b.commit()).then(() => toast(sim ? 'Parcela marcada como paga ✓' : 'Parcela voltou para pendente')).catch(e => toast('Erro: ' + e.message)); };
 window.fvRcModo = () => { const p = $('fvRcModo').value === 'parcelado'; $('fvRcParc').classList.toggle('hide', !p); if (p && !$('fvEntParc').value) $('fvEntParc').value = 5; fvRcPrev(); };
 window.fvRcPrev = () => { const el = $('fvRcLista'); if (!el) return;
   try { const rr = vendasFin().find(x => x.id === finVEdit); if (rr && entradaNaConstrutora(rr, finVendas[rr.id] || {}, vendaFin(rr).cons)) { el.innerHTML = '<small class="muted">Entrada paga direto à construtora (na Tenda, em até 110x). A imobiliária não cobra e o app não avisa vencimento dessas parcelas.</small>'; return; } } catch(e) {} const ps = parcelasEntrada(rcEntrada()), pagas = Number($('fvEntPagas')?.value) || 0, h = hojeISO();
