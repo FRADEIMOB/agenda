@@ -8365,6 +8365,7 @@ function rkEstavel(){
   if (_rkEst) return true; const t = Date.now(); if (!_rkIni) _rkIni = t;
   let sig = '-'; try { sig = '-' + pontosDoMes(mesAtual()).slice(0, 15).map(x => (x.uid || x.nome) + ':' + x.pontos).join(','); } catch(e) {}
   if (sig !== _rkSig) { _rkSig = sig; _rkSigT = t; }
+  const _rkTudo = rankingAtiv.length > 0 && !!window._rkpOk && !!carregado.cfg && (!!window._rvOk || !opTudo()) && rankingDocs.length > 0; if (!_rkTudo && t - _rkIni < 25000) { clearTimeout(window._rkEstT); window._rkEstT = setTimeout(() => { try { render(); } catch(e) {} }, 500); return false; } /* v576: sem as presenças, visitas e reservas a conta saía errada por alguns segundos */
   if ((sig && t - _rkSigT >= 2000 && (!opTudo() || window._avalCompleto || t - _rkIni > 7000)) || t - _rkIni > 12000) { _rkEst = t; return true; }
   clearTimeout(window._rkEstT); window._rkEstT = setTimeout(() => { try { render(); } catch(e) {} }, 500); return false;
 }
@@ -9591,7 +9592,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 575;
+const APP_VERSAO = 576;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22283,6 +22284,7 @@ window.mdLetPausa = v => { _mdLetPausa = v; };
 // ---------- gerência: guarda os números de cada um para o ranking de todos (corretor não lê os dados dos outros) ----------
 let _mdSinc = 0;
 /* v573: ao abrir, as pastas enviadas chegam depois e as docs saíam menores por 1 minuto. Agora o número só baixa se der o mesmo em duas conferências seguidas, no computador do gestor */
+window.__mdDiag = () => { const orig = avaliacoes, m = mesAtual(), dias = []; for (let d = m + '-01'; d <= hojeISO(); d = somaDias(d, 1)) dias.push(d); const calc = l => { avaliacoes = l; _mdDocsC = null; const o = {}; dias.forEach(d => mdValores([d]).forEach((v, u) => { if (v.docs) o[u] = (o[u] || 0) + v.docs; })); return o; }; try { const A = calc(orig), B = calc(orig.filter(a => (a.data || '') >= m + '-01')), G = {}; rankingAtiv.filter(r => r.mes === m).forEach(r => { G[r.uid] = Object.values(r.mddoc || {}).reduce((a, v) => a + (Number(v) || 0), 0); }); return { an:(analises || []).length, av:orig.length, l:pessoasRk().filter(p => p.status === 'ativo' && papelDe(p.uid) !== 'sdr').map(p => [p.nome.split(' ').slice(0, 2).join(' '), A[p.uid] || 0, B[p.uid] || 0, G[p.uid] || 0]).filter(x => x[1] !== x[2] || x[2] !== x[3]) }; } finally { avaliacoes = orig; _mdDocsC = null; } };
 const _mdBx = new Map(), mdBaixaOk = (k, v) => { const a = _mdBx.get(k), t = Date.now(); if (a && a.v === v) return t - a.t >= 100e3; _mdBx.set(k, { v, t }); return false; };
 async function sincMetasDia(forcar){
   if (!souGerente() || souCeo() || (!forcar && Date.now() - _mdSinc < 60e3) || !carregado.visitas) return; // v467: sincroniza a cada 1 min (era 3)
@@ -23123,6 +23125,28 @@ function simDocHtml(d){
     ${dest}${tab}${cards}${dados}${props}${(d.avisos || []).map(x => `<div class="sd-av">${E(x)}</div>`).join('')}
     <div class="sd-obs"><b>Frade Imóveis</b> · ${E(d.obs || '')}</div></div>`;
 }
+/* v576: no celular, o que abria numa janela à parte (sem botão de voltar e sem imprimir) agora abre por cima do app */
+const _abreJan = window.open.bind(window);
+function docCelular(){
+  document.getElementById('docVer')?.remove();
+  const v = document.createElement('div'); v.id = 'docVer'; v.innerHTML = '<div class="dv-top"><button type="button" class="dv-x">Fechar</button><button type="button" class="dv-pdf">Salvar PDF</button></div><div class="dv-corpo"><div class="dv-folha"></div></div>'; document.body.appendChild(v);
+  let html = '', fr = null, larg = 794, pronto = null; const fecha = () => v.remove(); v.querySelector('.dv-x').onclick = fecha; history.pushState({ docVer:1 }, ''); addEventListener('popstate', fecha, { once:true });
+  const mede = () => { if (!fr) return; const d = fr.contentDocument; if (!d || !d.body) return; const s = v.querySelector('.dv-corpo').clientWidth / larg, h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, 600); fr.style.width = larg + 'px'; fr.style.height = h + 'px'; fr.style.transform = `scale(${s})`; v.querySelector('.dv-folha').style.height = Math.ceil(h * s) + 'px'; };
+  const pinta = () => { const pg = /@page[^{]*\{[^}]*landscape/i.test(html); larg = pg ? 1123 : 794; const f = v.querySelector('.dv-folha'); f.innerHTML = ''; fr = document.createElement('iframe'); fr.setAttribute('scrolling', 'no'); fr.style.width = larg + 'px'; f.appendChild(fr); const cw = fr.contentWindow, d = cw.document; d.open(); d.write(html.replace(/@media\s+print/gi, '@media all').replace(/<head([^>]*)>/i, '<head$1><script>window.print=function(){parent.__docPdf&&window.__ok&&parent.__docPdf()};window.close=function(){parent.__docFecha&&parent.__docFecha()};setTimeout(function(){window.__ok=1},2500)<\/script><style>.no-print,.barra,.acoes,.topo-acoes{display:none!important}</style>')); d.close(); [60, 400, 1200, 2600].forEach(t => setTimeout(mede, t)); };
+  const pdf = async () => { const b = v.querySelector('.dv-pdf'); if (pronto) return envia(pronto); b.disabled = true; b.textContent = 'Gerando…';
+    try { await carregarJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'html2canvas'); await carregarJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf');
+      const d = fr.contentDocument, W = d.body.scrollWidth, H = Math.max(d.body.scrollHeight, 200), land = larg > 1000, P = new window.jspdf.jsPDF({ unit:'pt', format:'a4', orientation:land ? 'landscape' : 'portrait' }), pw = P.internal.pageSize.getWidth(), ph = P.internal.pageSize.getHeight(), m = 18, w = pw - 2 * m, pag = Math.floor((ph - 2 * m) * W / w);
+      const topo = d.body.getBoundingClientRect().top, marcas = [...d.body.querySelectorAll('tr,section,h1,h2,h3,p,li,.ass,.pag,.cel,div')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 4 && r.height < pag * .5; }).map(e => { const r = e.getBoundingClientRect(); return [r.top - topo, r.bottom - topo, /^H[1-4]$/.test(e.tagName) || /sec|tit|cab/i.test(String(e.className))]; });
+      let y = 0, n = 0; while (y < H - 4) { let fim = Math.min(H, y + pag); if (fim < H) { const corta = marcas.filter(([a, z]) => a > y + pag * .45 && a < fim && z > fim).map(x => x[0]); if (corta.length) fim = Math.min(...corta); const orfao = marcas.filter(([a, z, t]) => t && z - a < 46 && z <= fim + 3 && z > fim - 16 && a > y + pag * .45).map(x => x[0]); if (orfao.length) fim = Math.min(...orfao); }
+        const cv = await window.html2canvas(d.body, { scale:1.6, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:larg, x:0, y, width:W, height:fim - y }); if (n++) P.addPage(); P.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', m, m, w, (fim - y) * w / W); cv.width = cv.height = 0; y = fim; }
+      const nome = ((d.title || 'Documento').normalize('NFD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, ' ') || 'Documento') + '.pdf'; pronto = new File([P.output('blob')], nome, { type:'application/pdf' }); b.disabled = false; b.textContent = 'Enviar ou salvar'; await envia(pronto); }
+    catch(e) { b.disabled = false; b.textContent = 'Salvar PDF'; toast('Não consegui gerar o PDF: ' + e.message); } };
+  const envia = async f => { if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f], title:f.name }); return; } catch(e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') { toast('PDF pronto. Toque em "Enviar ou salvar".'); return; } } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+  window.__docPdf = pdf; window.__docFecha = fecha; v.querySelector('.dv-pdf').onclick = pdf; let t = 0; const agenda = () => { clearTimeout(t); t = setTimeout(pinta, 60); };
+  return { closed:false, opener:null, focus(){}, print(){}, close:fecha, addEventListener(){}, document:{ title:'', open(){ html = ''; }, write(h){ html += h; agenda(); }, close(){ clearTimeout(t); pinta(); } }, set onload(f){ setTimeout(f, 700); } };
+}
+window.open = (u, ...r) => (!u && EH_CELULAR) ? docCelular() : _abreJan(u, ...r);
 const carregarJs = (src, glob) => window[glob] ? Promise.resolve(window[glob]) : new Promise((ok, er) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(window[glob]); s.onerror = () => er(new Error('sem internet para gerar o PDF')); document.head.appendChild(s); });
 const _simPdfCache = new Map();
 async function simPdf(d){
@@ -24820,6 +24844,31 @@ html body #menuModal .mn-g button:active{background:#E4EBF1}
 html body #menuModal .menu-list>button:not(.mn-velho){margin-top:6px}
 html[data-theme="dark"] body #menuModal .mn-g button{background:#173047;color:#fff}html[data-theme="dark"] body #menuModal .mn-g button i{background:#0F2436;color:#FF9A3D}
 }
+
+/* v576: documento aberto dentro do app */
+#docVer{position:fixed;inset:0;z-index:2147483000;background:#E9EEF3;display:flex;flex-direction:column;font-family:'Figtree',system-ui,sans-serif}
+#docVer .dv-top{display:flex;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:#022C45}
+#docVer .dv-top button{border:0;border-radius:14px;min-height:46px;padding:0 20px;font:700 16px/1 inherit;font-family:inherit;background:rgba(255,255,255,.14);color:#fff}
+#docVer .dv-top .dv-pdf{background:#E8510C}
+#docVer .dv-corpo{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0}
+#docVer .dv-folha{position:relative;overflow:hidden;background:#fff}
+#docVer iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;pointer-events:none}
+/* ficha do RH */
+@media(max-width:760px){
+html.v2.v2.v2 .rh-hero.ficha .rh-volta{position:static!important;order:-1;align-self:flex-start;min-height:40px;padding:0 16px!important;font-size:14px!important;border:0!important;background:rgba(255,255,255,.14)!important;margin:0 0 4px}
+html.v2.v2.v2 .rh-hero.ficha{padding-top:14px!important;gap:12px!important}
+html.v2.v2.v2 .rh-hero.ficha .rh-tag{display:none!important}
+html.v2.v2.v2 .rh-acoes{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
+
+@media(max-width:760px){
+html[data-view="rh"]:has(.rh-acoes) :is(#fab,.dzf,#discFab){display:none!important}
+html.v2.v2.v2 .rh-acoes{gap:8px!important;padding:8px!important}
+html.v2.v2.v2 .rh-acoes .btn{font-size:13.5px!important;line-height:1.2!important;padding:10px 8px!important;min-height:52px}
+html.v2.v2.v2 .rh-status,html.v2.v2.v2 .rh-st{flex-wrap:wrap}
+html.v2.v2.v2 #v-rh .rh-status select,html.v2.v2.v2 #v-rh .rh-st select{width:100%!important;max-width:none!important}
+}
+@media(max-width:760px){html.v2.v2.v2 body #v-rh .rh-st select{font-size:14px!important;padding-left:14px!important}}
 </style>
 <script>/* v568 */
 (function(){
