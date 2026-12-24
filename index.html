@@ -9460,7 +9460,7 @@ function renderPainelPapel(){
   const vendasMes = souGerente() ? vendasUnificadas(mi, mf).length : cartas.filter(vendaNoMes).length, minhasVendas = cartas.filter(c => c.corretorUid === uidAtual && vendaNoMes(c)).length;
   const caixa = itens => `<div class="p-stats">${itens.map(([v,r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('')}</div>`;
   $('pFootRank').innerHTML = souGerente()
-    ? caixa([[totMes,'visitas no mês'],[aprovMes.length,'aprovações'],[vendasMes,'vendas']])
+    ? caixa([[totMes,'marcadas'],[aprovMes.length,'aprovações'],[vendasMes,'vendas']])
     : caixa([[pPos >= 0 ? (pPos+1) + 'º' : '–','ranking'],[pEu ? pEu.pontos : 0,'pontos'],[minhasCartas,'cartas']]);
 
   if (souSdr()) {
@@ -9509,10 +9509,10 @@ function renderPainelPapel(){
     const vd = souGerente() ? vendasUnificadas(mi, mf).filter(v => v.equipe === e.id).length : cartas.filter(c => c.equipe === e.id && vendaNoMes(c)).length;
     return `<div class="eq-row"><span class="en">${esc(e.icone||'')} ${esc(e.nome)}</span><b>${vHoje}</b><b>${vMes}</b><b>${cMes}</b><b>${vd}</b></div>`;
   }).join('');
-  const top = rankingMes(souCoord() ? perfil.equipe : '').slice(0,3);
-  $('painelEquipe').innerHTML = `<div class="eq-row head"><span>Equipe</span><span>Hoje</span><span>Visitas</span><span>Aprov.</span><span>Vendas</span></div>${linhas}
+  const top = rankingMes(souCoord() ? perfil.equipe : '').filter(g => g.real > 0).sort((a, b) => b.real - a.real || b.total - a.total).slice(0,3); /* v572: visitas realizadas, igual ao ranking */
+  $('painelEquipe').innerHTML = `<div class="eq-row head"><span>Equipe</span><span>Hoje</span><span>Marcadas</span><span>Aprov.</span><span>Vendas</span></div>${linhas}
     <div class="rep-sec" style="margin-top:16px">Destaques do mês</div>
-    <div class="top3">${top.length ? top.map((g,i) => `<div><span class="m">${MEDALHA(i)}</span><span class="n">${esc(g.nome)}</span><span class="v">${g.total} visita${g.total!==1?'s':''}</span></div>`).join('') : '<span class="muted" style="font-size:13px">Sem visitas no mês ainda.</span>'}</div>`;
+    <div class="top3">${top.length ? top.map((g,i) => `<div><span class="m">${MEDALHA(i)}</span><span class="n">${esc(g.nome)}</span><span class="v">${g.real} visita${g.real!==1?'s':''}</span></div>`).join('') : '<span class="muted" style="font-size:13px">Sem visitas no mês ainda.</span>'}</div>`;
 }
 
 // ---------- Busca global ----------
@@ -9586,7 +9586,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 571;
+const APP_VERSAO = 572;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -10585,14 +10585,14 @@ function renderRankingNovo(id){
   const lista = todos.filter(x => _eu || !rankEquipe || x.equipe === rankEquipe);
   $('rankTit').textContent = r.nome;
   const quando = `${dataBR(r.inicio).slice(0, 5)} até ${r.fim ? dataBR(r.fim).slice(0, 5) : 'hoje'}`;
-  $('janelaRank').innerHTML = `<div class="rkn-info"><div><b>${esc(r.nome)}</b><small>${r.inicio > h ? `Começa em ${dataBR(r.inicio)}. Até lá, todo mundo está zerado.` : `Conta os pontos de ${quando}${emCurso ? ', em andamento' : r.encerrado ? ', encerrado' : ''}. Todo mundo começou zerado; o ranking do mês continua somando tudo.`}</small></div><div class="rkn-bts">${podeGerir() ? `<button class="btn btn-sm btn-primary" onclick="tvModo='ap:${r.id}';setView('tvrank')">Apresentar na TV</button>` : ''}${souDono() ? `<button class="btn btn-sm btn-ghost" onclick="abrirApelidos()">Nomes na TV</button>${r.auto ? '' : `<button class="btn btn-sm btn-ghost" onclick="abrirRkNovo('${r.id}')">Editar</button>`}${!r.encerrado && !r.auto ? `<button class="btn btn-sm btn-ghost" onclick="encerrarRkNovo('${r.id}')">Encerrar</button>` : ''}` : ''}</div></div>`;
+  $('janelaRank').innerHTML = `<div class="rkn-info"><div><b>${esc(r.nome)}</b><small>${r.inicio > h ? `Começa em ${dataBR(r.inicio)}. Até lá, todo mundo está zerado.` : `Conta os pontos de ${quando}${emCurso ? ', em andamento' : r.encerrado ? ', encerrado' : ''}. Todo mundo começou zerado; o ranking do mês continua somando tudo.`}</small></div><div class="rkn-bts">${podeGerir() ? `<button class="btn btn-sm btn-primary" onclick="tvModo=(innerWidth>=900?'av:':'ap:')+'${r.id}';setView('tvrank')">Apresentar na TV</button>` : ''}${souDono() ? `<button class="btn btn-sm btn-ghost" onclick="abrirApelidos()">Nomes na TV</button>${r.auto ? '' : `<button class="btn btn-sm btn-ghost" onclick="abrirRkNovo('${r.id}')">Editar</button>`}${!r.encerrado && !r.auto ? `<button class="btn btn-sm btn-ghost" onclick="encerrarRkNovo('${r.id}')">Encerrar</button>` : ''}` : ''}</div></div>`;
   $('rankNota').textContent = 'Os pontos valem o mesmo do ranking do mês. Toque no nome para ver de onde vêm os pontos.';
   if (!lista.length) { $('podio').innerHTML = ''; $('rankLista').innerHTML = vazio(r.inicio > h ? 'Ainda não começou' : 'Ninguém pontuou ainda', r.inicio > h ? `O ranking começa em ${dataBR(r.inicio)}.` : 'Os pontos aparecem aqui assim que alguém pontuar a partir da data de início.'); return; }
   const pos = posicoes(lista), top = lista.slice(0, 3);
   $('podio').innerHTML = top.length >= 2 ? `<div class="podio">${[1, 0, 2].filter(i => top[i]).map(i => `<div class="pd-deg p${i + 1} ${top[i].uid === uidAtual ? 'eu' : ''}"><div class="pd-av">${i === 0 ? `<svg class="pd-cor" viewBox="0 0 48 30"><path d="M4 27L1 6l12 9L24 1l11 14 12-9-3 21z" fill="#FFC24B"/><path d="M4 27h40v3H4z" fill="#E89B16"/></svg>` : ""}${rkAv(top[i])}</div><b>${esc(primeiro(top[i].nome))}</b><span>${Number(top[i].pontos || 0).toLocaleString("pt-BR")} pts</span><div class="pd-base">${i + 1}º</div></div>`).join('')}</div>` : '';
   window._rkLista = lista;
-  $('rankLista').innerHTML = `<table class="rank rk-pts"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th>Visitas</th><th title="fichas de Análise de Crédito e Verificar CPF (e docs do resumo, nas SDRs)">Docs</th><th>Vendas</th><th title="check-ins da manhã e da tarde">Check-in</th><th class="hide-m">Ligações</th></tr></thead><tbody>${
-    lista.map((x, i) => `<tr class="${x.uid && x.uid === uidAtual ? 'me' : ''} rk-toca" onclick="verPontosDe(${i})" title="Ver de onde vêm os pontos"><td class="pos">${MEDALHA(pos[i])}</td>${rkLin(x, lista[0].pontos)}<td class="tot pts">${Number(x.pontos || 0).toLocaleString("pt-BR")}</td><td>${x.visitas || 0}</td><td>${(x.docGeral || 0) + (x.docsSdr || 0)}</td><td>${x.vendas || 0}</td><td class="rk-ck">${(x.presPontua ?? x.presencas ?? 0) + (x.tardes || 0)}${ptsCheckin(x) ? `<small>+${ptsCheckin(x)} pts</small>` : ''}</td><td class="hide-m">${x.ligacoes || 0}</td></tr>`).join('')}</tbody></table>`;
+  $('rankLista').innerHTML = `<table class="rank rk-pts"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th title="visitas realizadas">Visitas</th><th title="fichas de Análise de Crédito e Verificar CPF (e docs do resumo, nas SDRs)">Docs</th><th>Vendas</th><th title="check-ins da manhã e da tarde">Check-in</th><th class="hide-m">Ligações</th></tr></thead><tbody>${
+    lista.map((x, i) => `<tr class="${x.uid && x.uid === uidAtual ? 'me' : ''} rk-toca" onclick="verPontosDe(${i})" title="Ver de onde vêm os pontos"><td class="pos">${MEDALHA(pos[i])}</td>${rkLin(x, lista[0].pontos)}<td class="tot pts">${Number(x.pontos || 0).toLocaleString("pt-BR")}</td><td>${visFeitas(x)}</td><td>${(x.docGeral || 0) + (x.docsSdr || 0)}</td><td>${x.vendas || 0}</td><td class="rk-ck">${(x.presPontua ?? x.presencas ?? 0) + (x.tardes || 0)}${ptsCheckin(x) ? `<small>+${ptsCheckin(x)} pts</small>` : ''}</td><td class="hide-m">${x.ligacoes || 0}</td></tr>`).join('')}</tbody></table>`;
 }
 let rkNovoId = null;
 window.abrirRkNovo = id => {
@@ -10849,8 +10849,8 @@ function renderRankingPontos(){
   $('podio').innerHTML = top.length >= 2 ? `<div class="podio">${[1, 0, 2].filter(i => top[i]).map(i => `<div class="pd-deg p${i + 1} ${top[i].uid === uidAtual ? 'eu' : ''}"><div class="pd-av">${i === 0 ? `<svg class="pd-cor" viewBox="0 0 48 30"><path d="M4 27L1 6l12 9L24 1l11 14 12-9-3 21z" fill="#FFC24B"/><path d="M4 27h40v3H4z" fill="#E89B16"/></svg>` : ""}${rkAv(top[i])}</div><b>${esc(primeiro(top[i].nome))}</b><span>${Number(top[i].pontos || 0).toLocaleString("pt-BR")} pts</span><div class="pd-col"><i>${MEDALHA(pos[i])}</i></div></div>`).join('')}</div>` : '';
   if (m === mesAtual()) avisarSubiuRanking(lista, pos);
   window._rkLista = lista;
-  $('rankLista').innerHTML = `<table class="rank rk-pts"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th>Visitas</th><th title="fichas de Análise de Crédito e Verificar CPF (e docs do resumo, nas SDRs)">Docs</th><th>Vendas</th><th title="check-ins da manhã e da tarde">Check-in</th><th class="hide-m">Ligações</th></tr></thead><tbody>${
-    lista.map((x,i) => `<tr class="${x.uid && x.uid===uidAtual?'me':''} rk-toca" onclick="verPontosDe(${i})" title="Ver de onde vêm os pontos"><td class="pos">${MEDALHA(pos[i])}</td>${rkLin(x, lista[0].pontos)}<td class="tot pts">${Number(x.pontos || 0).toLocaleString("pt-BR")}</td><td>${x.visitas}</td><td>${(x.docGeral || 0) + (x.docsSdr || 0)}</td><td>${x.vendas}</td><td class="rk-ck">${(x.presPontua ?? x.presencas ?? 0) + (x.tardes || 0)}${ptsCheckin(x) ? `<small>+${ptsCheckin(x)} pts</small>` : ''}</td><td class="hide-m" title="ligações + recontatos">${(x.ligacoes || 0) + (x.recontatos || 0)}</td></tr>`).join('')
+  $('rankLista').innerHTML = `<table class="rank rk-pts"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th title="visitas realizadas">Visitas</th><th title="fichas de Análise de Crédito e Verificar CPF (e docs do resumo, nas SDRs)">Docs</th><th>Vendas</th><th title="check-ins da manhã e da tarde">Check-in</th><th class="hide-m">Ligações</th></tr></thead><tbody>${
+    lista.map((x,i) => `<tr class="${x.uid && x.uid===uidAtual?'me':''} rk-toca" onclick="verPontosDe(${i})" title="Ver de onde vêm os pontos"><td class="pos">${MEDALHA(pos[i])}</td>${rkLin(x, lista[0].pontos)}<td class="tot pts">${Number(x.pontos || 0).toLocaleString("pt-BR")}</td><td>${visFeitas(x)}</td><td>${(x.docGeral || 0) + (x.docsSdr || 0)}</td><td>${x.vendas}</td><td class="rk-ck">${(x.presPontua ?? x.presencas ?? 0) + (x.tardes || 0)}${ptsCheckin(x) ? `<small>+${ptsCheckin(x)} pts</small>` : ''}</td><td class="hide-m" title="ligações + recontatos">${(x.ligacoes || 0) + (x.recontatos || 0)}</td></tr>`).join('')
   }</tbody><tfoot></tfoot></table>
   ${htmlSdrRankings()}
   <details class="info-tog" style="margin-top:10px"><summary>ⓘ Quanto vale cada ação</summary><div class="hint pt-vale" style="margin-top:6px">${PONTOS_ITENS.filter(([k]) => Number(appCfg.pontos[k])).map(([k]) => `<div><b>${esc(nomePonto(k))}</b> <span class="pt-vv">${Number(appCfg.pontos[k]) > 0 ? '+' : ''}${appCfg.pontos[k]}</span>${descPonto(k) ? `<small>${esc(descPonto(k))}</small>` : ''}</div>`).join('') || 'Nenhuma ação vale pontos ainda.'}${ligLimite() ? `<div class="muted" style="margin-top:6px">Até ${ligLimite()} ligações e ${ligLimite()} recontatos pontuam por dia (cada número conta uma vez por dia).</div>` : ''}</div></details>`;
@@ -12183,7 +12183,8 @@ function dadosTvRkNovo(id){
 const apelidosTv = () => (appCfg.apelidosTv && typeof appCfg.apelidosTv === 'object') ? appCfg.apelidosTv : {};
 // v209: foto do perfil para a TV (gerência lê os perfis; sem foto, fica a letra)
 /* v570: foto da pessoa no ranking do app (sem foto, as iniciais) */ function rkAv(x, cl){ const f = fotoTv(x.uid), n = String(x.nome || '?').trim().split(/\s+/); return `<span class="rk-av ${cl || ''}">${f ? `<img src="${esc(f)}" alt="" loading="lazy">` : esc((n[0][0] || '?') + (n.length > 1 ? n[n.length - 1][0] : '')).toUpperCase()}</span>`; }
-function rkLin(x, max){ const d = (x.docGeral || 0) + (x.docsSdr || 0), v = x.visitas || 0; return `<td class="rk-n">${rkAv(x)}<span class="rk-q"><span class="nm">${esc(x.nome)}</span><span class="eq">${esc(eqNome(x.equipe))}</span><small class="rk-d">${v} visita${v === 1 ? '' : 's'} · ${d} doc${d === 1 ? '' : 's'}</small><i class="rk-bar"><i style="width:${max > 0 ? Math.max(0, Math.min(100, Math.round((x.pontos || 0) / max * 100))) : 0}%"></i></i></span></td>`; }
+/* v572: o ranking mostra as visitas realizadas (as que dão ponto) */ const visFeitas = x => (x.realizadas || 0) + (x.sdrNovaReal || 0) + (x.agendReal || 0);
+function rkLin(x, max){ const d = (x.docGeral || 0) + (x.docsSdr || 0), v = visFeitas(x); return `<td class="rk-n">${rkAv(x)}<span class="rk-q"><span class="nm">${esc(x.nome)}</span><span class="eq">${esc(eqNome(x.equipe))}</span><small class="rk-d">${v} visita${v === 1 ? '' : 's'} · ${d} doc${d === 1 ? '' : 's'}</small><i class="rk-bar"><i style="width:${max > 0 ? Math.max(0, Math.min(100, Math.round((x.pontos || 0) / max * 100))) : 0}%"></i></i></span></td>`; }
 function fotoTv(uid){ if (!uid) return ''; const p = (perfisTodos || []).find(x => x.uid === uid) || (pessoasRk() || []).find(x => x.uid === uid) || {}; return p.foto || ''; }
 function avTv(uid, nome, cls){ const f = fotoTv(uid); return f ? `<span class="${cls} tv-com-foto"><img src="${f}" alt=""></span>` : `<span class="${cls}">${esc(((nome || '?').trim()[0] || '?').toUpperCase())}</span>`; }
 window.fotoTv = fotoTv;
@@ -12371,6 +12372,7 @@ function mostrarEventoTv(){
   const p = perfisTodos.find(x => x.uid === e.uid) || {}, ra = rankingAtiv.find(r => r.uid === e.uid) || {}, nome = p.nome || ra.nome || (rankingDocs.find(r => r.corretorUid === e.uid) || {}).corretorNome || 'Corretor';
   const [rot, cor] = TV_EVENTOS[e.tipo] || ['Somou no ranking', '#f28c38'];
   const an = anjoDe(e.uid), eq = [eqNome(p.equipe || ra.equipe || '').replace(/^[^\p{L}]+/u, ''), an ? 'Anjo ' + nomeBonito(an) : ''].filter(Boolean).join(' · ');
+  if (avLigada() && ['marcada','realizada','aprovacao','bolsao','ligacao'].includes(e.tipo)) { avAviso(e.uid, nome, rot, cor, e.n); if (tvSom) { if (e.tipo === 'ligacao') Som.moeda(); else Som.festa(); } setTimeout(() => { avAvisoSai(); setTimeout(mostrarEventoTv, 600); }, e.tipo === 'ligacao' ? 3600 : 5600); return; }
   box.style.setProperty('--c', cor);
   box.innerHTML = `<div class="tve-card"><div class="tve-raios"></div>${p.foto ? `<img class="tve-foto" src="${p.foto}" alt="">` : `<div class="tve-foto tve-ini">${esc((nome.trim()[0] || '?').toUpperCase())}</div>`}
     <div class="tve-rot">${rot}${e.n > 1 ? ` <span>+${e.n}</span>` : ''}</div><div class="tve-nome">${esc(nomeBonito(nome))}</div>${eq ? `<div class="tve-eq">${esc(eq)}</div>` : ''}${['feiM','feiC','feiG'].includes(e.tipo) ? `<div class="tve-frd ${e.tipo === 'feiG' ? 'ganhou' : ''}">${e.tipo === 'feiG' ? 'Ganhou' : e.tipo === 'feiC' ? 'Confirmou' : 'Marcou'} <b>+ ${frd(e.n * valorVisitaCart())}</b>${e.tipo === 'feiG' ? '' : '<small>saldo pendente</small>'}</div>` : ''}
@@ -12379,13 +12381,96 @@ function mostrarEventoTv(){
   if (tvSom) { if (e.tipo === 'ligacao') Som.moeda(); else if (['feiM','feiC','feiG'].includes(e.tipo)) { Som.festa(); setTimeout(() => Som.moeda(), 1900); } else Som.festa(); }
   setTimeout(() => { box.classList.remove('on'); setTimeout(mostrarEventoTv, 600); }, e.tipo === 'ligacao' ? 3200 : 5200);
 }
+const tvBotoes = rkTv => `<div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
+      const md = window.tvModo || 'mes', mr = String(md).match(/^(av|rk|ap|on):(.+)$/), sel = mr ? mr[2] : md;
+      const opts = [['mes','Mês'], ...rkTv.map(x => [x.id, x.nome]), ['metas','Dia e semana'], ['feirao','Feirão']];
+      const sub = mr ? `<span class="tvr-seg">${[...(innerWidth >= 900 ? [['av','Avenida']] : []),['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${mr[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${mr[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : '';
+      return `<select class="tvr-sel" onchange="tvModo=(['mes','metas','feirao'].includes(this.value)?this.value:'${mr ? mr[1] : innerWidth >= 900 ? 'av' : 'ap'}:'+this.value);renderTvRank()" aria-label="Qual ranking mostrar">${opts.map(([k, nn]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(nn)}</option>`).join('')}</select>${sub}`; })()}<button onclick="tvCheia()" title="Tela cheia">⤢</button><button onclick="setView('ranking')" title="Sair">✕</button></div>`;
+/* v572: Avenida Frade. Na TV, cada pessoa é um prédio: a altura são os pontos e cada janela acesa é uma visita */
+const AV = { t:0, pag:0, desde:0, mexe:0, lista:[] };
+const avLigada = () => view === 'tvrank' && !!$('tvRank')?._av;
+const avMov = () => souTv() || !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const avAnima = (e, q, o) => { if (!e || !e.animate || !avMov()) return; try { e.animate(q, { fill:'backwards', easing:'cubic-bezier(.3,.9,.25,1)', ...o }); } catch(x) {} };
+const avNoite = () => { const a = new Date(), h = a.getHours() + a.getMinutes() / 60; return h < 5 || h >= 17.5; };
+const avSorte = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 2147483647; h = h || 7; return () => (h = (h * 16807) % 2147483647) / 2147483647; };
+const avNum = v => Math.round(v).toLocaleString('pt-BR');
+function avLista(r){ const h = hojeISO(), l = marcaPer(r.inicio > h ? [] : rkLinhas(r), r.inicio, r.fim && r.fim < h ? r.fim : h, r.inicio);
+  const p = l.filter(x => x.pontos > 0); return p.length >= 3 ? p : l.filter(x => x.pontos >= 0).slice(0, 10); }
+function avConta(el, para){ const de = Number(el.dataset.v || 0); if (el.dataset.v !== undefined && de === para) return; el.dataset.v = para;
+  if (!avMov()) { el.textContent = avNum(para); return; } const t0 = performance.now(), dur = 1100;
+  const f = t => { if (Number(el.dataset.v) !== para) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = avNum(de + (para - de) * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const avFoto = (uid, nome) => { const f = fotoTv(uid); return f ? `<img src="${esc(f)}" alt="">` : `<span>${esc(((nome || '?').trim()[0] || '?').toUpperCase())}</span>`; };
+function avMonta(el, r){
+  const R = avSorte('frade'); let cid = ''; for (let x = -20; x < 1920;) { const w = 70 + R() * 90, h = 110 + R() * 190; cid += `<rect x="${x.toFixed(0)}" y="${(342 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`; x += w + 8 + R() * 34; }
+  const est = Array.from({ length:90 }, () => `<circle cx="${(R() * 1920).toFixed(0)}" cy="${(R() * 620).toFixed(0)}" r="${(.8 + R() * 1.7).toFixed(1)}" opacity="${(.3 + R() * .6).toFixed(2)}"/>`).join('');
+  el.innerHTML = `<div class="avn"><div class="av-ceu"></div><div class="av-ceu2"></div><div class="av-palco">
+    <svg class="av-est" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice" fill="#fff">${est}</svg><i class="av-astro"></i>
+    <svg class="av-cid" viewBox="0 0 1920 342">${cid}</svg><div class="av-calc"></div><div class="av-rua"></div><div class="av-pr"></div><div class="av-fila"></div>
+    <div class="av-tit"><img src="${MARCA_IMG}" alt="Frade Imóveis"><div><b>Avenida Frade</b><span>${esc(r.auto ? 'Ranking de ' + nomeMes(r.inicio.slice(0, 7)).split(' ')[0].toLowerCase() : r.nome)}</span></div></div>
+    <div class="av-dir"><div class="av-meta"></div><div><b class="av-hora"></b><span class="av-data"></span></div></div><div class="av-aviso"></div>
+  </div><div class="av-ctl"></div></div>`;
+  el._av = r.id; AV.pag = 0; AV.desde = Date.now();
+  const n = el.querySelector('.avn'); n.addEventListener('pointermove', avMexeu); n.addEventListener('pointerdown', avMexeu); avMexeu();
+  if (avMov()) try { n.querySelector('.av-ceu').animate([{ transform:'translateX(0)' }, { transform:'translateX(-7%)' }], { duration:120e3, iterations:Infinity, direction:'alternate', easing:'linear' }); } catch(e) {}
+}
+function avMexeu(){ const n = document.querySelector('#tvRank .avn'); if (!n) return; n.classList.add('mexe'); clearTimeout(AV.mexe); AV.mexe = setTimeout(() => n.classList.remove('mexe'), 6000); }
+function avMede(el){ const n = el.querySelector('.avn'), p = n.querySelector('.av-palco'), lt = document.querySelector('.md-let'), b = lt && document.documentElement.classList.contains('com-let') ? Math.max(0, lt.getBoundingClientRect().bottom) : 0;
+  const s = innerWidth / 1920, H = Math.max(760, Math.round((innerHeight - b) / s)); n.style.top = b + 'px'; p.style.height = H + 'px'; p.style.transform = `scale(${s})`; n.style.setProperty('--ch', (H - 180) + 'px'); return H; }
+function avDesenha(el, r, rkTv){
+  const novo = el._av !== r.id || !el.querySelector('.avn'); if (novo) avMonta(el, r);
+  const H = avMede(el), n = el.querySelector('.avn'), L = AV.lista = avLista(r), pos = posicoes(L), T = L.slice(0, 10), N = T.length, mx = Math.max(1, ...T.map(x => x.pontos)), mn = Math.max(0, Math.min(...T.map(x => x.pontos)));
+  const teto = Math.max(260, H - 180 - 162 - 156 - 44), rz = mn / mx, base = teto * rz >= 206 || rz >= 1 ? 0 : (206 - teto * rz) / (1 - rz), W = 160, G = 21.3, x0 = 960 - (N * W + (N - 1) * G) / 2, meio = Math.floor(N / 2);
+  const box = n.querySelector('.av-pr'), vivos = new Set();
+  T.forEach((x, k) => {
+    const u = x.uid || x.nome, vaga = k % 2 ? meio - (k + 1) / 2 : meio + k / 2, left = Math.round(x0 + vaga * (W + G)), h = Math.round(base + (teto - base) * Math.max(0, x.pontos) / mx), p = pos[k]; vivos.add(String(u));
+    let e = [...box.children].find(c => c.dataset.u === String(u)); const nasce = !e;
+    if (nasce) { e = document.createElement('div'); e.className = 'av-p'; e.dataset.u = u; e.innerHTML = '<div class="av-c"><i class="av-t"></i><div class="av-pl"><b></b><span></span></div><div class="av-j"></div><div class="av-d"></div></div><div class="av-f"></div><svg class="av-co" viewBox="0 0 48 30"><path d="M4 27L1 6l12 9L24 1l11 14 12-9-3 21z" fill="#FFC24B"/><path d="M4 27h40v3H4z" fill="#E89B16"/></svg>'; box.appendChild(e); }
+    const c = e.querySelector('.av-c'), f = e.querySelector('.av-f'), hA = e._h, lA = e._l, eraLider = e.classList.contains('p1'); e._h = h; e._l = left;
+    e.style.left = left + 'px'; e.style.setProperty('--h', h + 'px'); e.className = `av-p${p < 3 ? ' top p' + (p + 1) : ''}`;
+    const nm = nomeTv(x.uid, x.nome), sp = e.querySelector('.av-pl span'); if (sp.textContent !== nm) { sp.textContent = nm; sp.style.fontSize = nm.length > 12 ? Math.max(16, Math.floor(24 * 12.4 / nm.length)) + 'px' : ''; }
+    const ft = avFoto(x.uid, x.nome); if (f._k !== ft) { f._k = ft; f.innerHTML = ft; }
+    e.querySelector('.av-d').textContent = (p + 1) + 'º';
+    const esp = h - 78 - (p < 1 ? 142 : 128), qv = visFeitas(x), mini = Math.floor(esp / 29) * 5 < qv, lin = Math.max(0, Math.floor(esp / (mini ? 20 : 29))), tot = lin * (mini ? 7 : 5), vis = Math.min(tot, qv), jk = lin + '|' + vis + mini, j = e.querySelector('.av-j');
+    if (j._k !== jk) { j._k = jk; j.classList.toggle('mini', mini); const rr = avSorte(u), od = Array.from({ length:tot }, (_, i) => i); for (let i = tot - 1; i > 0; i--) { const q = Math.floor(rr() * (i + 1)); [od[i], od[q]] = [od[q], od[i]]; } const on = new Set(od.slice(0, vis)); j.innerHTML = Array.from({ length:tot }, (_, i) => `<i${on.has(i) ? ' class="on"' : ''}></i>`).join(''); }
+    if (nasce) { const d = novo ? 250 + (N - 1 - k) * 150 : 0; avAnima(c, [{ transform:`translateY(${h + 24}px)` }, { transform:'none' }], { duration:1100, delay:d }); avAnima(f, [{ transform:'scale(0)' }, { transform:'scale(1.12)', offset:.7 }, { transform:'scale(1)' }], { duration:520, delay:d + 820 }); }
+    else { if (hA !== h) { avAnima(c, [{ height:hA + 'px' }, { height:h + 'px' }], { duration:1100 }); avAnima(f, [{ transform:`translateY(${h - hA}px)` }, { transform:'none' }], { duration:1100 }); }
+      if (lA !== left) { e.style.zIndex = lA !== undefined && k < (e._k ?? k) ? 6 : 1; avAnima(e, [{ transform:`translateX(${lA - left}px)` }, { transform:'none' }], { duration:1500, easing:'cubic-bezier(.6,0,.2,1)' }); } }
+    if (p === 0 && !eraLider) avAnima(e.querySelector('.av-co'), [{ transform:'translateY(-130px) rotate(-14deg)', opacity:0 }, { opacity:1, offset:.3 }, { transform:'none', opacity:1 }], { duration:620, delay:novo ? 250 + (N - 1) * 150 + 1250 : 900 });
+    e._k = k; const b = e.querySelector('.av-pl b'); if (nasce && b.dataset.v === undefined) { b.dataset.v = x.pontos; b.textContent = avNum(x.pontos); } else avConta(b, x.pontos);
+  });
+  [...box.children].forEach(c => { if (!vivos.has(c.dataset.u)) c.remove(); });
+  const mt = n.querySelector('.av-meta'), mh = mzAtiva() && window._rvOk ? (() => { const c = metaCfg(), q = mzConta(); return `<div><span>Meta de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())}</span><b>${q} de ${c.total}</b></div><i><i style="width:${Math.min(100, q / c.total * 100)}%"></i></i>`; })() : ''; if (mt._h !== mh) { mt._h = mh; mt.innerHTML = mh; }
+  const ct = n.querySelector('.av-ctl'), ch = tvBotoes(rkTv) + '<div id="tvSp"></div>'; if (ct._h !== ch) { ct._h = ch; ct.innerHTML = ch; const sp = $('tvSp'); if (sp) sp._h = ''; } spPintar();
+  avFila(false); avPasso(); if (!AV.t) AV.t = setInterval(() => { if (!avLigada()) { clearInterval(AV.t); AV.t = 0; return; } avPasso(); }, 1000);
+}
+/* do 11º em diante: dez por vez na rua, trocando sozinho */
+function avFila(troca){
+  const n = document.querySelector('#tvRank .avn'); if (!n) return; const f = n.querySelector('.av-fila'), pos = posicoes(AV.lista), res = AV.lista.slice(10), pg = Math.max(1, Math.ceil(res.length / 10)); AV.pag %= pg;
+  const h = res.slice(AV.pag * 10, AV.pag * 10 + 10).map((x, i) => `<div class="av-r" data-u="${esc(x.uid || x.nome)}"><div class="av-rf">${avFoto(x.uid, x.nome)}<em>${pos[10 + AV.pag * 10 + i] + 1}º</em></div><div><b>${avNum(x.pontos)}</b><span>${esc(nomeTv(x.uid, x.nome).split(' ')[0])}</span></div></div>`).join('');
+  if (f._h === h) return; f._h = h; f.innerHTML = h; if (troca) [...f.children].forEach((c, i) => avAnima(c, [{ transform:'translateX(60px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:520, delay:i * 45 }));
+}
+function avPasso(){
+  const n = document.querySelector('#tvRank .avn'); if (!n) return; const a = new Date(), hr = a.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), e = n.querySelector('.av-hora');
+  if (e.textContent !== hr) { e.textContent = hr; n.querySelector('.av-data').textContent = dataLonga(hojeISO()).toLowerCase(); } n.classList.toggle('noite', avNoite());
+  if (Date.now() - AV.desde > 12e3 && AV.lista.length > 20) { AV.desde = Date.now(); AV.pag++; avFila(true); }
+}
+function avAviso(uid, nome, rot, cor, qt){
+  const n = document.querySelector('#tvRank .avn'); if (!n) return; const b = n.querySelector('.av-aviso');
+  b.innerHTML = `<div class="av-rf">${avFoto(uid, nome)}</div><b>${esc(nomeTv(uid, nome))}</b><em>${esc(rot)}${qt > 1 ? ' +' + qt : ''}</em>`; b.classList.add('on'); avAnima(b, [{ transform:'translateY(-60px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:480 });
+  const p = [...n.querySelectorAll('.av-p')].find(x => x.dataset.u === uid), i = AV.lista.findIndex(x => x.uid === uid);
+  if (p) { p.classList.add('agora'); p.style.setProperty('--ev', cor); avAnima(p.querySelector('.av-f'), [{ transform:'none' }, { transform:'translateY(-34px) scale(1.08)' }, { transform:'none' }, { transform:'translateY(-14px)' }, { transform:'none' }], { duration:1300, easing:'ease-in-out' }); }
+  else if (i > 9) { AV.pag = Math.floor((i - 10) / 10); AV.desde = Date.now(); avFila(true); }
+}
+function avAvisoSai(){ const n = document.querySelector('#tvRank .avn'); if (!n) return; n.querySelector('.av-aviso').classList.remove('on'); n.querySelectorAll('.agora').forEach(x => x.classList.remove('agora')); }
+addEventListener('resize', () => { if (avLigada()) renderTvRank(); });
 function renderTvRank(){
   const el = $('tvRank'); if (!el) return;
   { const ok = rkEstavel(); el.classList.toggle('rk-carregando', !ok); if (!ok) { if (!el.innerHTML.trim()) el.innerHTML = '<div class="tvr-topo"></div>'; return; } }
   let d = dadosTvRank(), agora = new Date();
-  if (window.tvModo === undefined) window.tvModo = souTv() ? 'ap:' + rkAutoMes().id : agora.getDay() === 6 ? 'feirao' : 'rk:' + rkAutoMes().id; /* v323; v543: a TV da sala abre no pódio */
-  const rkTv = rkTodos().filter(x => !x.encerrado), modoRk = String(window.tvModo).match(/^(rk|ap|on):(.+)$/), rkSel = modoRk ? dadosTvRkNovo(modoRk[2]) : null, ap = !!(modoRk && /^(ap|on)$/.test(modoRk[1]));
+  if (window.tvModo === undefined) window.tvModo = !souTv() && agora.getDay() === 6 ? 'feirao' : (innerWidth >= 900 ? 'av:' : souTv() ? 'ap:' : 'rk:') + rkAutoMes().id; if (/^av:/.test(window.tvModo) && innerWidth < 900) window.tvModo = window.tvModo.replace('av:', 'ap:'); /* v323; v543: a TV da sala abre no pódio */
+  const rkTv = rkTodos().filter(x => !x.encerrado), modoRk = String(window.tvModo).match(/^(av|rk|ap|on):(.+)$/), rkSel = modoRk ? dadosTvRkNovo(modoRk[2]) : null, ap = !!(modoRk && /^(ap|on)$/.test(modoRk[1]));
   if (modoRk && !rkSel) window.tvModo = 'mes';
+  if (rkSel && modoRk[1] === 'av') { tvQrDesliga(); avDesenha(el, rkSel.r, rkTv); conferirEventosTv(); if (!_tvRelogio) _tvRelogio = setInterval(() => { if (view === 'tvrank') renderTvRank(); else { clearInterval(_tvRelogio); _tvRelogio = null; } }, 30000); return; } el._av = '';
   if (rkSel) d = { ...d, eqs:rkSel.eqs };
   const fe = window.tvModo === 'feirao', mt = window.tvModo === 'metas', cols = rkSel ? rkSel.cols : fe ? d.feirao : d.cols;
   const curto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : (p[0] || '—'); };
@@ -12403,11 +12488,7 @@ function renderTvRank(){
   el.innerHTML = `<div class="tvr-topo"><div class="tvr-marca"><span class="tvr-logo tvr-logo-img"><img src="${MARCA_IMG}" alt="Frade Imóveis"></span><div><b>Frade <i>Imóveis</i></b><small>${rkSel ? esc(rkSel.r.nome) + ' · desde ' + dataBR(rkSel.r.inicio).slice(0, 5) : fe ? 'Feirão Tenda · ' + nomeMes(d.m).split(' de ')[0].toLowerCase() : 'Rankings de ' + nomeMes(d.m).split(' de ')[0].toLowerCase()}</small></div></div>
     <div class="tvr-eqs">${eqUnicaMes(mesAtual()) ? `<div class="tvr-eq lider"><span>Equipe Frade</span><b>${d.eqs.reduce((a, x) => a + (Number(x.n) || 0), 0).toLocaleString('pt-BR')}</b><i style="width:100%"></i></div>` : d.eqs.map((x, i) => `<div class="tvr-eq ${i === 0 && x.n ? 'lider' : ''}"><span>${esc(eqN(x.e.id))}</span><b>${x.n.toLocaleString('pt-BR')}</b><i style="width:${Math.round(x.n / maxEq * 100)}%"></i></div>`).join('')}</div>
     <div class="tvr-hora"><span class="tvr-vivo">ao vivo</span><b>${agora.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}</b><small>${dataLonga(hojeISO())}</small></div>
-    <div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
-      const md = window.tvModo || 'mes', mr = String(md).match(/^(rk|ap|on):(.+)$/), sel = mr ? mr[2] : md;
-      const opts = [['mes','Mês'], ...rkTv.map(x => [x.id, x.nome]), ['metas','Dia e semana'], ['feirao','Feirão']];
-      const sub = mr ? `<span class="tvr-seg">${[['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${mr[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${mr[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : '';
-      return `<select class="tvr-sel" onchange="tvModo=(['mes','metas','feirao'].includes(this.value)?this.value:'${mr ? mr[1] : 'ap'}:'+this.value);renderTvRank()" aria-label="Qual ranking mostrar">${opts.map(([k, nn]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(nn)}</option>`).join('')}</select>${sub}`; })()}<button onclick="tvCheia()" title="Tela cheia">⤢</button><button onclick="setView('ranking')" title="Sair">✕</button></div></div>
+    ${tvBotoes(rkTv)}</div>
     ${ap ? htmlTvApresenta(rkSel, modoRk[1] === 'on' ? 'ontem' : '') : mt ? htmlTvMetas() : `<div class="tvr-grade ${fe ? 'tvr-3' : ''}" style="--n:${cols.length}">${cols.map(col).join('')}</div>`}
     <div class="tvr-rod"><div id="tvSp"></div></div>`;
   const sp = document.getElementById('tvSp'); if (sp) { sp._h = ''; spPintar(); }
@@ -24629,6 +24710,50 @@ html.v2.v2.v2 body:has(#app:not(.hide)) #podio .pd-col{min-height:44px}
 html.v2.v2.v2:not([data-theme="dark"]) body:has(#app:not(.hide)) #rankLista .rk-pts tr.me{background:#FDEDE3!important;box-shadow:inset 0 0 0 1.5px rgba(232,81,12,.28)}
 
 @media(min-width:761px){html.eq-unica #rankLista .rk-pts .rk-q{padding-top:7px}}
+/* v572: Avenida Frade (TV) */
+.avn{position:absolute;inset:0;overflow:hidden;background:#0C2E4A;color:#fff;font-family:'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:none}.avn.mexe{cursor:auto}
+.av-ceu{position:absolute;left:0;top:0;width:110%;height:100%;background:linear-gradient(180deg,rgba(2,44,69,.6),rgba(2,44,69,0) 27%),url(fundos/ceu-dia.jpg) center top/100% auto no-repeat #CFE0E4;will-change:transform}
+.av-ceu2{position:absolute;inset:0;background:linear-gradient(180deg,#03121F 0,#0A2A44 55%,#1D3F5C 84%);opacity:0;transition:opacity 4s}.noite .av-ceu2{opacity:1}
+.av-palco{position:absolute;left:0;top:0;width:1920px;transform-origin:0 0}
+.av-est{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 4s}.noite .av-est{opacity:1}
+.av-astro{position:absolute;right:150px;top:206px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#FFFBE3,#FFE896 60%,#FFD768);box-shadow:0 0 70px 26px rgba(255,236,170,.5)}
+.noite .av-astro{background:radial-gradient(circle at 38% 36%,#FFFDF2,#F6E7BE 62%,#E4CD94);box-shadow:0 0 60px 18px rgba(255,236,190,.25)}
+.av-cid{position:absolute;left:0;top:calc(var(--ch) - 340px);width:1920px;height:342px;fill:#8DB0C8;opacity:.6;transition:fill 4s,opacity 4s}.noite .av-cid{fill:#0B2A43;opacity:1}
+.av-calc{position:absolute;left:0;right:0;top:var(--ch);height:34px;background:#CDBFB0;border-top:4px solid #E3D8CC;transition:background 4s,border-color 4s}.noite .av-calc{background:#565A60;border-color:#6B6F74}
+.av-rua{position:absolute;left:0;right:0;top:calc(var(--ch) + 34px);bottom:0;background:#4A4B52;border-top:7px solid #96897C;transition:background 4s,border-color 4s}.noite .av-rua{background:#212C3B;border-color:#3B434D}
+.av-pr{position:absolute;left:0;top:0;width:1920px;height:var(--ch);clip-path:inset(-300px 0 0 0)}
+.av-p{--q1:#F3EEE7;--q2:#D9D1C7;--a:#fff;--d:116px;position:absolute;bottom:0;width:160px;height:0}
+.av-p.top{--q1:#F05A12;--q2:#D24706;--d:132px}.av-p.p1{--a:#FFC24B;--d:156px}.av-p.p2{--a:#DCE5EC}.av-p.p3{--a:#E3A06B}
+.av-c{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:linear-gradient(90deg,var(--q1),var(--q2))}
+.av-c:before{content:'';position:absolute;inset:11px 11px 0;background:linear-gradient(180deg,#0F3A5B,#0A2B45)}
+.av-c:after{content:'';position:absolute;inset:0;background:#04101C;opacity:0;transition:opacity 4s}.noite .av-c:after{opacity:.34}
+.av-t{position:absolute;left:-7px;right:-7px;top:-8px;height:16px;border-radius:3px;background:linear-gradient(90deg,var(--q1),var(--q2));box-shadow:0 5px 8px -3px rgba(0,0,0,.45);z-index:3}
+.noite .av-p:not(.top) .av-t{filter:brightness(.7)}
+.av-p.top .av-c{box-shadow:0 0 0 rgba(255,130,40,0);transition:box-shadow 4s}.noite .av-p.top .av-c{box-shadow:0 0 38px rgba(255,120,40,.38)}
+.noite .av-p.top .av-c:before{box-shadow:0 0 0 3px #FFC98A,0 0 18px 4px rgba(255,160,80,.7)}
+.av-pl{position:absolute;left:11px;right:11px;top:26px;text-align:center;z-index:4}.av-pl b{display:block;font-weight:800;font-size:50px;letter-spacing:-.045em;line-height:1}.av-pl span{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;margin-top:7px}
+.p1 .av-pl b{font-size:64px;color:#FFC24B}
+.av-j{position:absolute;left:22px;right:22px;bottom:78px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 7px;z-index:4}
+.av-j i{height:21px;border-radius:2px;background:#1E5275;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.av-j i.on{background:linear-gradient(180deg,#FFE7A8,#FFB64D);box-shadow:0 0 6px rgba(255,190,90,.35)}.noite .av-j i.on{box-shadow:0 0 15px rgba(255,190,90,.7)}
+.av-d{position:absolute;left:50%;margin-left:-32px;bottom:0;width:64px;height:62px;border-radius:5px 5px 0 0;background:#fff;color:#0B2F4B;font-weight:800;font-size:34px;letter-spacing:-.04em;display:grid;place-items:center;z-index:4}
+.p1 .av-d{background:#FFC24B}.p2 .av-d{background:#DCE5EC}.p3 .av-d{background:#E3A06B}
+.av-f{position:absolute;left:50%;bottom:calc(var(--h) + 9px);width:var(--d);height:var(--d);margin-left:calc(var(--d) / -2);border-radius:50%;border:6px solid var(--a);background:#0B2F4B;overflow:hidden;box-shadow:0 14px 30px -8px rgba(0,0,0,.55);z-index:5}
+.av-f img,.av-rf img{width:100%;height:100%;object-fit:cover;display:block}.av-f span{display:grid;place-items:center;height:100%;font-size:52px;font-weight:800}
+.av-p.agora .av-f{border-color:var(--ev,#FFC24B);box-shadow:0 0 0 7px color-mix(in srgb,var(--ev,#FFC24B) 40%,transparent),0 14px 30px -8px rgba(0,0,0,.55)}
+.av-co{display:none;position:absolute;left:50%;width:78px;margin-left:-39px;bottom:calc(var(--h) + var(--d) - 7px);z-index:6}.p1 .av-co{display:block}
+.av-fila{position:absolute;left:64px;right:64px;top:calc(var(--ch) + 63px);display:grid;grid-template-columns:repeat(10,1fr)}
+.av-r{display:flex;align-items:center;gap:9px;min-width:0}.av-rf{position:relative;flex:none;width:62px;height:62px}.av-rf img,.av-rf>span{border-radius:50%;border:3px solid rgba(255,255,255,.8);background:#0B2F4B}.av-rf>span{display:grid;place-items:center;height:100%;font-size:26px;font-weight:800}
+.av-rf em{position:absolute;left:50%;transform:translateX(-50%);bottom:-13px;background:#fff;color:#0B2F4B;font-style:normal;font-weight:800;font-size:17px;line-height:1;padding:4px 8px;border-radius:20px}
+.av-r b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.av-r div>span{white-space:nowrap}.av-r>div:last-child span{display:block;font-size:21px;font-weight:500;letter-spacing:-.02em;color:#D5E3EE}
+.av-tit{position:absolute;left:64px;top:36px;display:flex;align-items:center;gap:22px}.av-tit img{width:88px;height:88px;border-radius:20px;background:#0A3553;padding:9px;object-fit:contain}.av-tit b{display:block;font-size:50px;font-weight:800;letter-spacing:-.035em;line-height:1}.av-tit span,.av-dir span{display:block;font-size:24px;font-weight:500;margin-top:9px;color:#DCE8F1}
+.av-dir{position:absolute;right:64px;top:36px;display:flex;gap:48px;align-items:center;text-align:right}.av-hora{display:block;font-size:50px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.av-meta{width:330px}.av-meta div{display:flex;justify-content:space-between;align-items:baseline;font-size:25px}.av-meta div span{margin:0;color:#fff;font-size:25px;font-weight:700}.av-meta b{font-weight:800}.av-meta>i{display:block;height:12px;border-radius:9px;background:rgba(255,255,255,.24);margin-top:13px;overflow:hidden}.av-meta i i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FF9A3D,#E8510C)}
+.av-aviso{position:absolute;left:64px;top:174px;height:84px;min-width:520px;border-radius:44px;background:#fff;color:#0B2F4B;display:flex;align-items:center;gap:18px;padding:0 34px 0 10px;box-shadow:0 24px 50px -16px rgba(0,0,0,.6);z-index:20;opacity:0;transition:opacity .3s}.av-aviso.on{opacity:1}
+.av-aviso .av-rf{width:66px;height:66px}.av-aviso b{font-size:32px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.av-aviso em{margin-left:auto;padding-left:34px;font-style:normal;font-weight:800;font-size:29px;letter-spacing:-.02em;color:#D24706;white-space:nowrap}
+.av-ctl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:40px;background:rgba(2,20,34,.9);opacity:0;pointer-events:none;transition:opacity .35s;z-index:30}.mexe .av-ctl{opacity:1;pointer-events:auto}
+.av-ctl .tvr-bts button{opacity:1}
+.av-j.mini{grid-template-columns:repeat(7,1fr);gap:6px 5px}.av-j.mini i{height:14px}
+.av-r>div:last-child{min-width:0;max-width:104px}.av-r>div:last-child span{overflow:hidden;text-overflow:ellipsis}
 </style>
 <script>/* v568 */
 (function(){
