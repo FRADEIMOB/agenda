@@ -6714,7 +6714,7 @@ window.__modOk = true;
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDocFromServer, getDocsFromCache, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, CACHE_SIZE_UNLIMITED, getCountFromServer, doc, onSnapshot, setDoc, getDoc, collection, query, where, writeBatch, getDocs, deleteDoc, updateDoc, addDoc, increment, deleteField, orderBy, limit, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getDocFromServer, getDocsFromCache, getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, CACHE_SIZE_UNLIMITED, getCountFromServer, doc, onSnapshot, setDoc, getDoc, collection, query, where, writeBatch, getDocs, deleteDoc, updateDoc, addDoc, increment, deleteField, orderBy, limit, startAfter, documentId, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA6o_z10mWoncQVnCjTRkTAp5PPQVwnC5g",
@@ -9468,9 +9468,9 @@ function renderPainelPapel(){
   const minhasCartas = aprovMes.filter(x => x.uid === uidAtual).length;
   const totMes = visitas.filter(v => v.date >= mi && v.date <= mf && v.status !== 'Cancelada').length /* v246: mesma lista da aba Visitas (Este mês) */, cartasMes = cartas.filter(noMes).length;
   const vendasMes = souGerente() ? vendasUnificadas(mi, mf).length : cartas.filter(vendaNoMes).length, minhasVendas = cartas.filter(c => c.corretorUid === uidAtual && vendaNoMes(c)).length;
-  const caixa = itens => `<div class="p-stats">${itens.map(([v,r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('')}</div>`;
+  const caixa = (itens, cl) => `<div class="p-stats${cl ? ' ' + cl : ''}">${itens.map(([v,r]) => `<div><b>${v}</b><span>${r}</span></div>`).join('')}</div>`;
   $('pFootRank').innerHTML = souGerente()
-    ? caixa([[totMes,'marcadas'],[aprovMes.length,'aprovações'],[vendasMes,'vendas']])
+    ? caixa([[totMes + '/' + visitas.filter(v => v.date >= mi && v.date <= mf && v.status === 'Realizada').length,'marcadas/<wbr>realizadas'],[aprovMes.length,'aprovações'],[vendasMes,'vendas']], 'ps-mr')
     : caixa([[pPos >= 0 ? (pPos+1) + 'º' : '–','ranking'],[pEu ? pEu.pontos : 0,'pontos'],[minhasCartas,'cartas']]);
 
   if (souSdr()) {
@@ -9596,7 +9596,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 578;
+const APP_VERSAO = 579;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -14554,7 +14554,7 @@ function assinarBolsao(){
   ['a','b','c'].forEach(x => window['_bz_' + x] = []);
   const sub = (k, q) => subsPapel.push(onSnapshot(q, s => junta(k, s.docs.map(d => ({ id:d.id, ...d.data() }))), e => console.warn('bolsao', e.code || e.message)));
   if (souGerente()) { /* v510: a gerência ouvia o bolsão inteiro (10 mil clientes, 11 MB): no celular sem memória guardada o app travava. Agora: os livres/na fila + o que entrou ou foi pego nos últimos 45 dias (o histórico completo continua na busca do histórico) */
-    const corte = Date.now() - 10 * 864e5; /* v511: entram ~9 mil leads em 45 dias; 10 dias de atendimento bastam na tela (o histórico continua na busca) */
+    const corte = new Date(new Date().setHours(0, 0, 0, 0)).getTime() - 10 * 864e5; /* v579: mesma busca o dia todo; reabrir o app não lê tudo de novo */ /* v511: entram ~9 mil leads em 45 dias; 10 dias de atendimento bastam na tela (o histórico continua na busca) */
     sub('a', query(collection(db,'bolsao'), where('status','in',['livre','fila'])));
     sub('c', query(collection(db,'bolsao'), where('pegoEm','>=',corte))); }
   else { sub('a', query(collection(db,'bolsao'), where('status','==','livre'))); sub('b', query(collection(db,'bolsao'), where('pegoPor','==',uidAtual)));
@@ -14797,12 +14797,43 @@ function htmlBzFunil(){
 }
 // v144: busca no histórico do bolsão todos os clientes que a pessoa já pegou (uma vez por sessão; a gerência já tem tudo)
 
+/* v579: antes, todo corretor, SDR e anjo baixava o bolsão inteiro (11 mil clientes, 22 MB) a cada abertura do app só para saber quais telefones
+   já foram atendidos. Era a maior parte da conta do Firebase e pesava na memória do celular. Agora o aparelho guarda um resumo
+   (telefone e situação de cada cliente + os que a própria pessoa já pegou) e busca só o que mudou desde a última vez. */
+const BZ_FIM = ['pego','encerrado'], BZ_CARIMBOS = ['pegoEm','resultadoEm','encerradoEm','voltouEm','liberadoEm'];
+const bzCofre = (() => { let p = null;
+  const abre = () => p || (p = Promise.race([new Promise((ok, no) => { const r = indexedDB.open('fradeBolsao', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), new Promise((_, no) => setTimeout(() => no(new Error('sem resposta')), 4000))]));
+  const faz = (modo, f) => abre().then(d => new Promise((ok, no) => { const t = d.transaction('kv', modo), q = f(t.objectStore('kv')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }));
+  return { le:k => faz('readonly', s => s.get(k)), grava:(k, v) => faz('readwrite', s => s.put(v, k)) }; })();
+function bzAnota(R, id, x, uid){
+  if ((x.historico || []).some(e => e.uid === uid && e.txt === 'pegou')) R.meus[id] = { ...x, id }; else delete R.meus[id];
+  if (BZ_FIM.includes(x.status)) R.t[id] = [bzTelK(x), x.status === 'pego' && x.pegoPor !== uid ? 1 : 0, bzAtendido(x) ? 1 : 0]; else delete R.t[id];
+  BZ_CARIMBOS.forEach(c => { const n = Number(x[c]) || 0; if (n > R.max) R.max = n; });
+}
+async function bzResumo(uid){
+  const chave = 'v1:' + uid, agora = Date.now(); let R = null, daNuvem = true;
+  try { R = await bzCofre.le(chave); } catch(e) {}
+  const tudo = async () => { const N = { em:0, max:0, t:{}, meus:{} }; let ult = null;
+    for (;;) { const s = await getDocs(query(collection(db,'bolsao'), orderBy(documentId()), ...(ult ? [startAfter(ult)] : []), limit(1000)));
+      if (s.metadata.fromCache) daNuvem = false; s.docs.forEach(d => bzAnota(N, d.id, d.data(), uid)); if (s.docs.length < 1000) break; ult = s.docs[s.docs.length - 1]; }
+    return N; };
+  if (!R || !R.t || !R.em) R = await tudo();
+  else {
+    const desde = R.em - 2 * 3600e3;
+    (await Promise.all(BZ_CARIMBOS.map(c => getDocs(query(collection(db,'bolsao'), where(c, '>=', desde)))))).forEach(s => { if (s.metadata.fromCache) daNuvem = false; s.docs.forEach(d => bzAnota(R, d.id, d.data(), uid)); });
+    // confere a quantidade com a nuvem; se não bater (clientes apagados, por exemplo), refaz o resumo
+    if (daNuvem) { try { const n = (await getCountFromServer(query(collection(db,'bolsao'), where('status','in',BZ_FIM)))).data().count; if (Math.abs(n - Object.keys(R.t).length) > 40) R = await tudo(); } catch(e) { console.warn('bolsão conferência', e.code || e.message); } }
+  }
+  bolsao.forEach(x => { if (x.status === 'livre') bzAnota(R, x.id, x, uid); }); // o que voltou para o bolsão sai da conta dos atendidos
+  if (daNuvem) { R.em = Math.min(agora, R.max || agora); bzCofre.grava(chave, R).catch(() => {}); }
+  return R;
+}
 function bzCarregarHist(){
-  if (_bzHistTodos || _bzHistIndo || souGerente() || !uidAtual) return; _bzHistIndo = true;
-  getDocs(collection(db,'bolsao')).then(sn => { const todos = sn.docs.map(d => ({ id:d.id, ...d.data() }));
-      _bzHistTodos = todos.filter(x => (x.historico || []).some(e => e.uid === uidAtual && e.txt === 'pegou'));
-      window._bzOcupOutros = new Set(todos.filter(x => x.status === 'pego' && x.pegoPor !== uidAtual).map(bzTelK).filter(Boolean)); // v234
-      window._bzAtendTodos = new Set(todos.filter(x => x.status !== 'livre' && x.status !== 'fila' && bzAtendido(x)).map(bzTelK).filter(Boolean)); // v235
+  if (_bzHistTodos || _bzHistIndo || souGerente() || !uidAtual) return; _bzHistIndo = true; const uid = uidAtual;
+  bzResumo(uid).then(R => { if (uid !== uidAtual) return; const l = Object.values(R.t);
+      _bzHistTodos = Object.values(R.meus);
+      window._bzOcupOutros = new Set(l.filter(x => x[1]).map(x => x[0]).filter(Boolean)); // v234
+      window._bzAtendTodos = new Set(l.filter(x => x[2]).map(x => x[0]).filter(Boolean)); // v235
       if (view === 'bolsao') renderBolsao(); })
     .catch(e => { console.warn('bolsão histórico', e.code || e.message); _bzHistTodos = []; }).finally(() => { _bzHistIndo = false; });
 }
@@ -14916,7 +14947,7 @@ window.devolverBolsao = async id => {
   try { await updateDoc(doc(db,'bolsao', id), { status:'encerrado', resultado:'', pegoPor:'', pegoNome:'', pegoEm:0, encerradoEm:Date.now(), tentativas:(x.tentativas || 1) + 1, historico:bzHist(x, 'devolveu' + (mot ? ': ' + mot : '')) }); toast('Cliente devolvido. Como já foi atendido, ele não volta para o bolsão.'); } catch(e) { toast('Erro: ' + e.message); }
 };
 window.voltarBolsao = async id => { const x = bolsao.find(b => b.id === id); if (!x) return;
-  try { await updateDoc(doc(db,'bolsao', id), { status:'livre', liberadoGerencia:true, pegoPor:'', pegoNome:'', pegoEm:0, resultado:'', tentativas:(x.tentativas || 1) + 1, historico:bzHist(x, 'gerência voltou ao bolsão') }); toast('Voltou ao bolsão'); } catch(e) { toast('Erro: ' + e.message); } };
+  try { await updateDoc(doc(db,'bolsao', id), { status:'livre', liberadoGerencia:true, liberadoEm:Date.now(), pegoPor:'', pegoNome:'', pegoEm:0, resultado:'', tentativas:(x.tentativas || 1) + 1, historico:bzHist(x, 'gerência voltou ao bolsão') }); toast('Voltou ao bolsão'); } catch(e) { toast('Erro: ' + e.message); } };
 // separa "nome telefone" de cada linha
 function bzLerLinhas(txt){
   return String(txt || '').split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/(\+?\(?\d[\d\s().-]{7,}\d)/); const tel = m ? m[1].trim() : ''; const nome = (m ? l.replace(m[1], '') : l).replace(/[-;,|:()]+/g, ' ').replace(/\s+/g, ' ').trim(); return { nome, telefone:tel }; }).filter(x => x.nome || x.telefone);
@@ -24813,6 +24844,9 @@ html.v2.v2.v2 body:has(#app:not(.hide)) #podio .pd-col{min-height:44px}
 html.v2.v2.v2:not([data-theme="dark"]) body:has(#app:not(.hide)) #rankLista .rk-pts tr.me{background:#FDEDE3!important;box-shadow:inset 0 0 0 1.5px rgba(232,81,12,.28)}
 
 @media(min-width:761px){html.eq-unica #rankLista .rk-pts .rk-q{padding-top:7px}}
+/* v579: marcadas/realizadas no cartão do perfil */
+.p-stats.ps-mr{grid-template-columns:1.45fr 1.1fr .85fr;align-items:start}
+.p-stats.ps-mr>div:first-child span{white-space:normal;line-height:1.25}
 /* v572: Avenida Frade (TV) */
 .avn{position:absolute;inset:0;overflow:hidden;background:#0C2E4A;color:#fff;font-family:'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:none}.avn.mexe{cursor:auto}
 .avd-ceu{position:absolute;left:0;top:0;width:110%;height:100%;background:linear-gradient(180deg,rgba(2,44,69,.6),rgba(2,44,69,0) 27%),url(fundos/ceu-dia.jpg) center top/100% auto no-repeat #CFE0E4;will-change:transform}
