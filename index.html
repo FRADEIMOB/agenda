@@ -6248,7 +6248,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="sheet-foot"><button class="btn btn-ghost" onclick="folhaImgAcao('baixar')">Baixar</button><button class="btn btn-ghost" onclick="folhaImgAcao('texto')">Copiar texto</button><button class="btn btn-ghost" id="fiCompart" onclick="folhaImgAcao('compartilhar')">Compartilhar</button><button class="btn btn-primary" style="flex:1" onclick="folhaImgAcao('copiar')">Copiar imagem</button></div>
   </div>
 </div>
-<div class="rt-barra" id="rtBarra"></div>
+<div class="rt-barra" id="rtBarra"></div><i class="rt-veu" aria-hidden="true"></i>
 <div class="modal" id="rtModal"><div class="sheet"><div class="sheet-head"><h2>Roteiro</h2><button class="icon-btn" onclick="fechar('rtModal')" data-ic="x" aria-label="Fechar"></button></div><div class="sheet-body" data-rt-roteiro></div><div class="sheet-foot"><button class="btn btn-ghost" onclick="fechar('rtModal')">Voltar</button><button class="btn btn-primary" data-rt-salvar onclick="rtSalvar()">Salvar visita</button></div></div></div>
 <div class="modal" id="fivModal"><div class="sheet"><div class="sheet-head"><div><h2 id="fivTit">Finalizar visita</h2><div class="muted" id="fivCli"></div></div><button class="icon-btn" onclick="fechar('fivModal')" data-ic="x" aria-label="Fechar"></button></div><div class="sheet-body" id="fivCorpo"></div><div class="sheet-foot"><button class="btn btn-ghost" onclick="fechar('fivModal')">Voltar</button><button class="btn btn-primary" id="fivSalvar" onclick="fivSalvar()">Finalizar visita</button></div></div></div>
 <div class="modal" id="vgModal"><div class="sheet"><div class="sheet-body" id="vgCorpo"></div><div class="sheet-foot"><button class="btn btn-ghost" id="vgAnt" onclick="vgAnda(-1)">Voltar</button><button class="btn btn-primary" id="vgProx" onclick="vgAnda(1)">Próximo imóvel</button></div></div></div>
@@ -9695,7 +9695,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 581;
+const APP_VERSAO = 582;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -23581,10 +23581,10 @@ const rtDias = e => { const t = Math.max(Number(e.postadoEm) || 0, Number(e.conf
 const rtUn = u => { const t = String(u || '').replace(/\(.*?\)/g, '').replace(/\s{2,}/g, ' ').trim(); return !t || t.length > 22 ? '' : /^\d/.test(t) ? 'Unid. ' + t : t; };
 /* agente de roteiro */
 const rtTeto = renda => { const c = simCfg(), f = renda ? c.faixas.find(x => renda <= x.ate) : null; return f ? { n:f.n, v:Number(c.tetos[f.n]) || 0 } : { n:0, v:0 }; };
-/* regra da Caixa: o banco paga o menor entre o financiamento do cliente e 80% do menor valor (venda ou avaliação). Banco + subsídio + entrada + FGTS tem que cobrir a venda */
+/* v582: conta simples, sem simular: financiamento + subsídio + entrada + FGTS contra a venda. Só avisa quando o financiamento passa de 80% do imóvel */
 function rtConta(venda, aval){
-  const cota = Number(simCfg().cota) || 80, banco = v => Math.min(RT.deu, Math.floor(v * cota / 100)), fin = banco(aval ? Math.min(venda, aval) : venda), soma = fin + rtAj() + RT.ent, dif = soma - venda;
-  return { venda, aval, fin, soma, sobra:Math.max(0, dif), falta:Math.max(0, -dif), faltaAv:Math.max(0, -dif - (aval > venda ? banco(aval) - fin : 0)), entr:Math.max(0, venda - fin - rtAj()), cabe:dif >= 0 };
+  const fin = RT.deu, soma = fin + rtAj() + RT.ent, dif = soma - venda, max = Math.floor(Math.max(venda, aval || 0) * (Number(simCfg().cota) || 80) / 100);
+  return { venda, aval, fin, soma, sobra:Math.max(0, dif), falta:Math.max(0, -dif), entr:Math.max(0, venda - fin - rtAj()), cabe:dif >= 0, max:max < fin ? max : 0 };
 }
 function rtOpcoes(e){
   const av0 = imvReais(imvAval(e)) || (/mesmo valor/i.test(e.avaliacao || '') ? imvReais(e.preco) : 0), l = imvLimpa(e) ? imvUnid(e).filter(u => imvReais(u.preco) && !/vendid|reservad/i.test(u.obs + u.nome)).map(u => { const p = imvReais(u.preco), m = u.obs.match(/avaliad[oa]s?\s*(?:em|de)?\s*(r?\$?\s*[\d.]+(?:,\d+)?\s*(?:mil)?)/i); return { un:u.nome, venda:p, aval:(m && imvReais(m[1])) || (p === imvReais(e.preco) ? av0 : 0) }; }) : [];
@@ -23592,10 +23592,10 @@ function rtOpcoes(e){
 }
 function rtNota(e, c, poder){
   const cond = RT.sit === 'condicionada', folga = c.aval ? (c.aval - c.venda) / c.venda : 0;
-  let n = (cond ? 28 : 52) * Math.min(1, c.venda / (poder || c.venda)) + (cond ? 30 * (1 - c.fin / (RT.deu || 1)) : 0) + (c.aval ? 12 : 0) + (folga >= 0 ? Math.min(.12, folga) * 90 : -16) + (imvPronto(e) ? (cond ? 3 : 8) : 0) + (capaDe(e) ? 10 : 0) - (rtDias(e) > 45 ? 9 : 0);
+  let n = (cond ? 28 : 52) * Math.min(1, c.venda / (poder || c.venda)) + (cond ? 30 * (1 - Math.min(1, Math.max(0, c.venda - rtAj() - RT.ent) / (RT.deu || 1))) : 0) + (c.aval ? 12 : 0) + (folga >= 0 ? Math.min(.12, folga) * 90 : -16) + (imvPronto(e) ? (cond ? 3 : 8) : 0) + (capaDe(e) ? 10 : 0) - (rtDias(e) > 45 ? 9 : 0);
   const t = rtTeto(RT.renda); if (t.v && c.venda > t.v) n -= 30; return n;
 }
-const rtPoder = () => { const k = (Number(simCfg().cota) || 80) / 100, r = rtAj() + RT.ent, a = r / (1 - k); return a <= RT.deu / k ? a : RT.deu + r; };
+const rtPoder = () => RT.deu > 0 ? RT.deu + rtAj() + RT.ent : 0; /* v582: a carta inteira (financiamento + subsídio) mais entrada e FGTS */
 function rtAgente(){
   const t0 = performance.now(), l = empreendimentos.filter(e => !e.arquivado && imvReais(e.preco) && !RT.fora.includes(e.id)), poder = rtPoder(), out = [];
   l.forEach(e => { const o = rtOpcoes(e).map(u => ({ ...rtConta(u.venda, u.aval), un:u.un })).filter(c => c.venda); if (!o.length) return; o.forEach(c => c.nota = rtNota(e, c, poder)); o.sort((a, b) => (b.cabe - a.cabe) || (a.cabe ? b.nota - a.nota : a.falta - b.falta)); out.push({ e, ...o[0], outras:o.length - 1, q:rtCombina(e, o[0].venda) }); });
@@ -23607,14 +23607,14 @@ function rtPor(x){
   if (x.selo) r.push(['s', x.selo]);
   if (rtPedidos()) { if (!x.q.peso) r.push(['v', 'Atende tudo']); else { x.q.falta.forEach(f => r.push(['a', f])); x.q.conf.forEach(f => r.push(['a', f + ' a confirmar'])); } }
   if (x.aval > x.venda) r.push(['v', `Avaliação ${rtMil(x.aval - x.venda)} acima`]); else if (x.aval && x.aval < x.venda) r.push(['a', `Avaliação ${rtMil(x.venda - x.aval)} abaixo`]);
-  if (x.faltaAv < x.falta) r.push(['', x.faltaAv ? `Pela avaliação, falta ${rtN(x.faltaAv)}` : 'Pela avaliação, cabe']);
+  if (x.max) r.push(['a', `Banco vai até ${rtMil(x.max)}`]);
   if (t.v && x.venda > t.v) r.push(['a', `Acima do teto da faixa ${t.n}`]);
   if (RT.sim && rtDoGrupo() && x.venda > RT.sim * 1.02) r.push(['a', 'Refazer a simulação']);
   if (pronto) r.push(['', 'Pronto para morar']); else if (imvEntrega(x.e)) r.push(['', imvEntrega(x.e)]);
   if (rtDias(x.e) > 45) r.splice(Math.min(r.length, 3), 0, ['a', 'Ver se ainda tem']); return r.slice(0, 4);
 }
 const RT_TROCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>', RT_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>', RT_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>', RT_PEGA = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.700"/><circle cx="15" cy="6" r="1.700"/><circle cx="9" cy="12" r="1.700"/><circle cx="15" cy="12" r="1.700"/><circle cx="9" cy="18" r="1.700"/><circle cx="15" cy="18" r="1.700"/></svg>';
-const rtContaHtml = x => `<div class="rt-e"><div>${[['Banco paga', x.fin], ['Subsídio', RT.sub], ['Entrada', RT.ent], ['FGTS', RT.fgts]].filter(q => q[1] > 0).map(([t, v]) => `<p><small>${t}</small><b>${rtN(v)}</b></p>`).join('')}</div>${x.cabe ? `<strong>Cabe<span>Sobra ${rtN(x.sobra)}</span></strong>` : `<strong>Falta ${rtN(x.falta)}</strong>`}</div>`;
+const rtContaHtml = x => `<div class="rt-e"><div>${[['Financiamento', x.fin], ['Subsídio', RT.sub], ['Entrada', RT.ent], ['FGTS', RT.fgts]].filter(q => q[1] > 0).map(([t, v]) => `<p><small>${t}</small><b>${rtN(v)}</b></p>`).join('')}</div>${x.cabe ? `<strong>Cabe<span>Sobra ${rtN(x.sobra)}</span></strong>` : `<strong>Falta ${rtN(x.falta)}</strong>`}</div>`;
 const rtVal = x => `<dl><div><dt>Venda</dt><dd>${rtN(x.venda)}</dd></div>${x.aval ? `<div class="v"><dt>Avaliação</dt><dd>${rtN(x.aval)}</dd></div>` : ''}</dl>`;
 function rtCartao(x, i){
   const e = x.e, c = fotoCurta(capaDe(e)), on = RT.sel.some(s => s.id === e.id), b = imvEmp(e) ? imvBairro(e) : '', f = rtUn(x.un) || imvFatos(e)[0] || '';
@@ -23661,7 +23661,7 @@ function rtMostra(anima){
   [['rtDeu','deu'],['rtSub','sub']].forEach(([id, k]) => { const i = $(id); if (document.activeElement !== i) i.value = RT[k] ? Math.round(RT[k]).toLocaleString('pt-BR') : ''; });
   $('rtCartaT').textContent = cred ? rtN(RT.deu + RT.sub) : ''; $('rtGrp').classList.toggle('hide', !rtDoGrupo()); $('rtGrp').textContent = rtDoGrupo() ? 'Do grupo' + (RT.grp.em ? ', ' + new Date(RT.grp.em).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) : '') : '';
   const R = _rtR = rtAgente(), top = R.todos.filter(x => x.cabe), cota = Number(simCfg().cota) || 80, q = RT.quer;
-  const usa = Math.min(RT.deu, R.poder * cota / 100, Math.max(0, R.poder - rtAj())), tot = usa + rtAj() + RT.ent || 1; $('rtPoder').textContent = rtN(R.poder); $('rtPoder').closest('.rt-pod').classList.toggle('hide', !(cred && R.poder > 0)); $('rtBar').innerHTML = [['c', usa, 'Financ.'], ['s', RT.sub, 'Subsídio'], ['g', RT.fgts, 'FGTS'], ['e', RT.ent, 'Entrada']].filter(x => x[1] > 0).map(([k, v, t]) => `<i class="${k}" style="flex:${v / tot}"><span>${t}</span><b>${rtMil(v)}</b></i>`).join('');
+  const usa = RT.deu, tot = usa + rtAj() + RT.ent || 1; $('rtPoder').textContent = rtN(R.poder); $('rtPoder').closest('.rt-pod').classList.toggle('hide', !(cred && R.poder > 0)); $('rtBar').innerHTML = [['c', usa, 'Financ.'], ['s', RT.sub, 'Subsídio'], ['g', RT.fgts, 'FGTS'], ['e', RT.ent, 'Entrada']].filter(x => x[1] > 0).map(([k, v, t]) => `<i class="${k}" style="flex:${v / tot}"><span>${t}</span><b>${rtMil(v)}</b></i>`).join('');
   
   { const cont = new Map(), dentro = new Map(); R.todos.forEach(x => { const k = imvBairro(x.e); if (!k) return; cont.set(k, (cont.get(k) || 0) + 1); if (x.cabe) dentro.set(k, (dentro.get(k) || 0) + 1); }); q.bs.forEach(k => { if (!cont.has(k)) cont.set(k, 0); });
     const l = [...cont.keys()].filter(k => !q.foraB.includes(k)).sort((a, b) => ((dentro.get(b) || 0) - (dentro.get(a) || 0)) || (cont.get(b) - cont.get(a)) || a.localeCompare(b)), corta = RT.todosB ? l : l.filter((k, i) => i < 14 || q.bs.includes(k));
@@ -25795,6 +25795,8 @@ html body .rt-cl input{letter-spacing:.01em;font-variant-numeric:tabular-nums}.r
 .rt-gb{display:grid;grid-template-columns:1fr 1fr;margin:14px -16px 0;border-top:1px solid var(--border)}.rt-gb button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;background:none;color:var(--text);font-weight:700;font-size:15.5px;line-height:1;font-family:inherit;cursor:pointer}.rt-gb button+button{border-left:1px solid var(--border);color:#C24408}.rt-gb svg{width:19px;height:19px}
 .rt-ou{display:grid;gap:12px;margin-top:8px}.rt-ou.hide{display:none}.rt-ou h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--text)}
 .rt-barra .esp{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
+/* v582: no celular, a lista some por trás da barra em vez de vazar entre ela e o menu */
+.rt-veu{display:none}@media(max-width:820px){.rt-veu{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(196px + env(safe-area-inset-bottom,0px));z-index:7;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(rgba(240,243,248,0),#F0F3F8 34%)}html[data-theme=dark] .rt-veu{background:linear-gradient(transparent,var(--bg) 34%)}.rt-barra.vai+.rt-veu{opacity:1}body:has(.modal.open) .rt-veu{opacity:0}}
 .vg-o{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;background:none;color:#C24408;font-weight:700;font-size:15.5px;line-height:1;font-family:inherit;cursor:pointer}.vg-o svg{width:19px;height:19px}
 html[data-theme="dark"] .rt-gt dd{color:#fff}html[data-theme="dark"] .rt-gt .v dd{color:#5FD39A}html[data-theme="dark"] :is(.rt-ed,.rt-gb button+button,.vg-o,.rt-bb .mais){color:#FF9A4D}html[data-theme="dark"] .rt-e small{color:#3D5A50}
 @media(max-width:999px){.rt-g.feito[data-ui=cliente] .rt-a>.rt-form{order:9}}
