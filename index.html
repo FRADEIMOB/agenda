@@ -2111,6 +2111,26 @@ html[data-theme="dark"] .an-alerta{background:#2a1a0c;border-color:#7c2d12;color
 @media(max-width:700px){.au-ler-sheet{height:100%}.al-texto{font-size:15px}}
 .au-sheet{width:min(960px,100%)}
 .au-video{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.au-video iframe,.au-video video{width:100%;height:100%;border:0;display:block}
+/* v584: aula em partes (trechos do mesmo vídeo): barra embaixo do vídeo e tela cheia */
+.au-video.au-tr{aspect-ratio:auto;background:#022C45;margin-bottom:10px}html[data-theme="dark"] .au-video.au-tr{background:#0A1621}
+.aup{display:flex;flex-direction:column;color:#fff}.aup-v{aspect-ratio:16/9;background:#000;min-height:0}
+.aup-b{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:0 6px;padding:0 10px 10px;user-select:none;-webkit-user-select:none}
+.aup-b button{height:44px;min-width:44px;border:0;border-radius:14px;padding:0;background:none;color:#fff;display:grid;place-items:center;font-family:inherit;font-weight:700;font-size:15px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}.aup-b button.hide{display:none}
+.aup-b svg{width:24px;height:24px;display:block}.aup-b button:focus-visible,.aup-l:focus-visible{outline:2px solid #FF9A4D;outline-offset:2px}@media(hover:hover){.aup-b .aup-r:hover,.aup-b .aup-c:hover{background:rgba(255,255,255,.1)}}
+.aup-b .aup-t{width:44px;border-radius:50%;background:#E8510C;transition:opacity .2s}.aup-h{padding-left:6px;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.aup-h::before{content:attr(data-m);display:block;height:0;overflow:hidden;visibility:hidden}.aup-b .aup-r{min-width:62px;padding:0 6px;font-variant-numeric:tabular-nums}
+.aup-l{grid-column:1/-1;position:relative;height:44px;margin:0 6px -4px;cursor:pointer;touch-action:none;border-radius:8px;outline:0;-webkit-tap-highlight-color:transparent}.aup-l::before,.aup-l i{content:"";position:absolute;left:0;top:19px;height:6px;border-radius:9px}.aup-l::before{right:0;background:rgba(255,255,255,.22)}
+.aup-l i{width:var(--p,0%);background:#E8510C}.aup-l i::after{content:"";position:absolute;right:-8px;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.aup-b .aup-p{order:9;grid-column:1/-1;margin-top:10px;height:48px;background:#E8510C;font-size:16px}
+.aup.espera :is(.aup-t,.aup-l),.aup-b .aup-t.no-video{opacity:.4;pointer-events:none}
+.au-video.larga .aup-b{grid-template-columns:44px minmax(0,1fr) auto auto auto 44px;gap:0;padding:8px 12px}.au-video.larga .aup-l{grid-column:2;grid-row:1;margin:0 20px}.au-video.larga .aup-t{grid-column:1;grid-row:1}.au-video.larga .aup-h{grid-column:3;padding:0}.au-video.larga .aup-b .aup-p{order:0;grid-column:4;margin:0 0 0 16px;height:44px;padding:0 18px;font-size:15px}.au-video.larga .aup-r{grid-column:5;margin-left:12px}.au-video.larga .aup-c{grid-column:6}
+.au-video.cheia.cheia{border-radius:0;background:#000;margin:0;max-width:none}.au-video.cheia>.aup{width:100%;height:100%}.au-video.cheia .aup-v{flex:1;aspect-ratio:auto}
+.au-video.cheia .aup-b{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.au-video.cheia.girar>.aup{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%) rotate(90deg);box-sizing:border-box}
+.au-video.cheia.girar .aup-b{padding-left:max(12px,env(safe-area-inset-top,0px));padding-right:max(12px,env(safe-area-inset-bottom,0px));padding-bottom:8px}
+html body:has(#app) #auVerModal.au-fixa.au-fixa{z-index:2147483000!important}
+html body:has(#app) #auVerModal.au-fixa.au-fixa :is(.sheet,.sheet-body){transform:none!important;animation:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important;contain:none!important;overflow:visible!important}
+#auVerModal.au-fixa #auVideo{position:fixed;inset:0;width:auto;height:auto;z-index:5}
+html body:has(#app) #auVerInfo .au-prox.btn{background:color-mix(in srgb,var(--text) 7%,transparent)!important;border-color:transparent!important;color:var(--text)!important}
 .au-semv{color:#fff;padding:30px;text-align:center}.au-semv a{color:#ff8a3d}
 .au-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 6px;font-size:13.5px;color:var(--text2)}
 .au-tag{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:700;border-radius:99px;padding:4px 10px;font-size:12.5px}
@@ -5078,10 +5098,13 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       </section>
 
       <section class="view" id="v-aulas">
-        <div class="page-head au-h"><div><h1>Aulas</h1></div></div>
-        <div class="au-topo"><div class="au-prog" id="auProg"></div><button class="btn btn-ghost hide" id="auImpBt" onclick="document.getElementById('auImpArq').click()">📥 Importar material</button><input type="file" id="auImpArq" class="hide" accept=".json,application/json" onchange="importarMaterial(this)"><button class="btn btn-ghost hide" id="auLiveBt" onclick="novaLive()"><span class="lv-dot"></span>Live</button><button class="btn btn-primary hide" id="auNovaBt" onclick="novaAula()">+ Nova aula</button></div>
+        <div class="page-head au-h"><div><h1>Aulas</h1></div>
+          <div class="ph-acoes hide" id="auAcoes"><button class="btn btn-primary" id="auNovaBt" onclick="novaAula()">Nova aula</button><button class="btn btn-primary hide" id="auPronto" onclick="auOrganizar(false)">Pronto</button>
+            <div class="fin-mais"><button class="btn btn-ghost" onclick="this.parentElement.classList.toggle('ab');event.stopPropagation()" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="fin-menu" onclick="this.parentElement.classList.remove('ab')"><button onclick="document.getElementById('auImpArq').click()">Importar material</button><button onclick="novaLive()">Live</button><button onclick="auOrganizar(true)">Organizar</button></div></div></div>
+          <div class="aul-chips" id="auTabs"></div></div>
+        <input type="file" id="auImpArq" class="hide" accept=".json,application/json" onchange="importarMaterial(this)"><div class="hide" id="auTreino"></div>
         <div id="auLive"></div>
-        <div class="au-tabs" id="auTabs"></div>
+        <div id="auProg"></div>
         <div id="auLista"></div>
       </section>
 
@@ -6545,6 +6568,12 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="al-nav" id="alNav"></div>
     <div class="sheet-body" id="alCorpo"></div>
     <div class="sheet-foot" id="alPe"></div>
+  </div>
+</div>
+<div class="modal" id="auQuemModal">
+  <div class="sheet" style="width:min(520px,100%)">
+    <div class="sheet-head"><h2 id="auQuemTit">Equipe</h2><button class="icon-btn" onclick="fechar('auQuemModal')" data-ic="x"></button></div>
+    <div class="sheet-body" id="auQuemCorpo"></div>
   </div>
 </div>
 <div class="modal" id="auVerModal">
@@ -9702,7 +9731,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 583;
+const APP_VERSAO = 584;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -15923,7 +15952,7 @@ let aulas = [], aulasVistas = [], auTema = 'todas', auAberta = null;
 function pintarAuPapeis(sel){ const el = $('auPapeis'); if (!el) return; const l = sel && sel.length ? sel : AU_PAPEIS.map(x => x[0]);
   el.innerHTML = AU_PAPEIS.map(([k, n]) => `<label class="fv-chk"><input type="checkbox" data-papel="${k}" ${l.includes(k) ? 'checked' : ''}> ${n}</label>`).join(''); }
 function lerAuPapeis(){ const l = [...document.querySelectorAll('#auPapeis input[data-papel]:checked')].map(i => i.dataset.papel); return l.length === AU_PAPEIS.length ? [] : l; }
-function pintarAuTemas(){ const el = $('auTemasL'); if (!el) return; const nomes = [...new Set([...Object.values(AU_TEMAS).map(t => t.nome), ...(typeof aulas !== 'undefined' ? aulas : []).map(a => auTemaInfo(a.tema).nome)])];
+function pintarAuTemas(){ const el = $('auTemasL'); if (!el) return; const nomes = [...new Set([...AU_TRILHAS.map(x => x[1]), ...Object.values(AU_TEMAS).map(t => t.nome), ...(typeof aulas !== 'undefined' ? aulas : []).map(a => auTemaInfo(a.tema).nome)])];
   el.innerHTML = nomes.map(n => `<option value="${esc(n)}">`).join(''); }
 function auTemaInfo(t){ const k = String(t || 'geral'); if (AU_TEMAS[k]) return AU_TEMAS[k];
   let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const cores = ['#0e7490','#9333ea','#c2410c','#15803d','#be185d','#4338ca','#a16207','#0f766e'];
@@ -15963,49 +15992,77 @@ const AU_ART = {
   crm:'<svg class="au-art" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M30 22h140l-40 46v40l-20 14V68z"/><path d="M56 40h88M78 58h44"/><circle cx="160" cy="112" r="10"/><circle cx="182" cy="92" r="6"/><path d="M168 106l9-9"/></svg>',
   financiamento:'<svg class="au-art" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M40 120V66l50-36 50 36v54z"/><path d="M76 120V90h28v30"/><circle cx="160" cy="44" r="22"/><path d="M160 32v24M152 38h12a6 6 0 010 12h-8a6 6 0 000 12h12"/></svg>',
   geral:'<svg class="au-art" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M100 30l80 34-80 34-80-34z"/><path d="M52 78v28c0 10 22 20 48 20s48-10 48-20V78"/><path d="M180 64v40"/></svg>' };
-function auCapaHtml(a, t, ler){ const k = AU_ART[a.tema] ? a.tema : 'geral', nm = (a.modulos || []).length;
-  const meta = ler ? [nm ? `${nm} módulo${nm === 1 ? '' : 's'}` : '', a.duracao || '', 'com prova'].filter(Boolean).join(' · ') : ['Vídeo', a.duracao || ''].filter(Boolean).join(' · ');
-  return `<span class="au-cv">${AU_ART[k]}<span class="au-mk"><img src="${MARCA_IMG}" alt="">FRADE</span><span class="au-cvt">${esc(a.titulo)}</span><span class="au-cvm">${esc(meta)}</span>${ler ? '' : '<span class="au-cvp"></span>'}</span>`; }
-function htmlAulaCard(a, idx){
-  const v = auVideo(a.url), t = auTemaInfo(a.tema), viu = auAssistiu(a.id), abriu = !!auVista(a.id), ler = a.tipo === 'leitura';
-  const num = typeof idx === 'number' ? `<i class="au-num">${idx + 1}</i>` : '';
-  const capaV = !ler && a.capaVideo && v?.capa ? `<img class="au-capa-v" src="${v.capa}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('com-v');this.nextElementSibling?.remove();this.remove()">` : '';
-  const pub = souGerente() && auPapeis(a).length ? `<small class="au-pub">Para: ${auPapeis(a).map(k => (AU_PAPEIS.find(x => x[0] === k) || [k, k])[1]).join(', ')}</small>` : '';
-  let rodape = '';
-  if (ler) { const vv = auVista(a.id) || {}, nm = (a.modulos || []).length, nl = Object.keys(vv.lidos || {}).length;
-    if (podeGerir()) { const pub = auPublicoDe(a), fez = pub.filter(p => auVista(a.id, p.uid)?.prova), med = fez.length ? fez.reduce((t, p) => t + (auVista(a.id, p.uid).prova.melhor || 0), 0) / fez.length : 0;
-      rodape = `<div class="au-quem"><i style="width:${pub.length ? Math.round(fez.length / pub.length * 100) : 0}%"></i></div><small class="au-qt">${fez.length} de ${pub.length} fizeram a prova${fez.length ? ' · média ' + med.toFixed(1).replace('.', ',') : ''}</small>`; }
-    return `<button class="au-card" onclick="abrirAula('${a.id}')"><div class="au-capa" style="--c:${t.cor}">${num}${auCapaHtml(a, t, true)}${vv.prova ? `<em class="au-ok">✓ Nota ${String(vv.prova.melhor).replace('.', ',')}</em>` : nl ? `<em class="au-meio">Lendo · ${nl} de ${nm}</em>` : a.obrigatoria ? '<em class="au-nova">Para estudar</em>' : ''}</div>
-      <div class="au-txt"><b>${esc(a.titulo)}</b><span>${esc(a.professor || '')}</span>${pub}${rodape}${souGerente() ? `<span class="au-mov"><span role="button" title="Subir na sequência" onclick="event.stopPropagation();auMover('${a.id}',-1)">▲</span><span role="button" title="Descer na sequência" onclick="event.stopPropagation();auMover('${a.id}',1)">▼</span></span>` : ''}</div></button>`; }
-  if (podeGerir()) { const pub = auPublicoDe(a), n = pub.filter(p => auAssistiu(a.id, p.uid)).length; rodape = `<div class="au-quem"><i style="width:${pub.length ? Math.round(n / pub.length * 100) : 0}%"></i></div><small class="au-qt">${n} de ${pub.length} assistiram</small>`; }
-  return `<button class="au-card" onclick="abrirAula('${a.id}')">
-    <div class="au-capa ${capaV ? 'com-v' : ''}" style="--c:${t.cor}">${num}${auCapaHtml(a, t, false)}${capaV}${capaV ? '<span class="au-play"></span>' : ''}${a.duracao ? `<em class="au-dur">${esc(a.duracao)}</em>` : ''}${viu ? '<em class="au-ok">✓ Assistida</em>' : abriu ? '<em class="au-meio">Começou</em>' : a.obrigatoria ? '<em class="au-nova">Para assistir</em>' : ''}</div>
-    <div class="au-txt"><b>${esc(a.titulo)}</b><span>com ${esc(a.professor || '—')}</span>${pub}${rodape}${souGerente() ? `<span class="au-mov"><span role="button" title="Subir na sequência" onclick="event.stopPropagation();auMover('${a.id}',-1)">▲</span><span role="button" title="Descer na sequência" onclick="event.stopPropagation();auMover('${a.id}',1)">▼</span></span>` : ''}</div></button>`;
+// v584: aba Aulas organizada por trilha. A trilha vem de serie, serieNome e serieOrdem; sem serie, vale o assunto. O material de leitura fica em "Para ler"
+const AU_TRILHAS = [['comece-na-frade','Comece na Frade'],['atendimento','Atendimento que vende'],['lobo','O Lobo das Ligações'],['financiamento','Financiamento na prática'],['crm','CRM na prática']];
+function auTrilhas(){
+  const G = new Map(), aoVivo = liveAtual()?.id, nomes = new Map(AU_TRILHAS.map(([k, n]) => [norm(n), k])); aulas.forEach(a => { if (a.serie && a.serieNome) nomes.set(norm(a.serieNome), a.serie); });
+  aulas.forEach(a => { if (a.id === aoVivo) return; const ler = a.tipo === 'leitura', s = ler ? '' : a.serie || nomes.get(norm(a.tema)) || '', k = ler ? 'ler' : s ? 's:' + s : 't:' + (a.tema || 'geral');
+    if (!G.has(k)) { const i = AU_TRILHAS.findIndex(x => x[0] === s); G.set(k, { k, nome:ler ? 'Para ler' : i >= 0 ? AU_TRILHAS[i][1] : s ? maiuscula(s.replace(/-/g, ' ')) : auTemaInfo(a.tema).nome, pos:ler ? 90 : i >= 0 ? i + 1 : s ? 50 : 100, l:[] }); }
+    const g = G.get(k); g.l.push(a); if (s || ler) { if (a.serieNome) g.nome = a.serieNome; if (Number(a.serieOrdem)) g.pos = Number(a.serieOrdem); } });
+  G.forEach(g => { g.l.sort((x, y) => (Number(x.ordem) || 99) - (Number(y.ordem) || 99) || (x.criadoEm || 0) - (y.criadoEm || 0)); g.prof = [...new Set(g.l.map(a => String(a.professor || '').trim()).filter(Boolean))]; });
+  return [...G.values()].sort((x, y) => x.pos - y.pos || x.nome.localeCompare(y.nome, 'pt-BR'));
 }
-// v312: a gerência escolhe a sequência das aulas (▲ ▼ no card); grava a ordem de todas as aulas daquele assunto
+// "Atendimento que vende, parte 1: do primeiro contato" -> "Parte 1" e "Do primeiro contato"
+function auNome(a, g){
+  let s = String(a.titulo || '').trim(), rot = ''; const n = norm(g.nome); if (norm(s) !== n && norm(s).startsWith(n)) s = s.slice(g.nome.length).replace(/^[\s,:;.·–—-]+/, '');
+  const m = s.match(/^(aula|parte)\s*(\d+)\s*[,:;.·–—-]*\s*/i); if (m) { rot = maiuscula(m[1].toLowerCase()) + ' ' + Number(m[2]); s = s.slice(m[0].length); }
+  return s ? { rot, txt:s[0].toUpperCase() + s.slice(1) } : { rot:'', txt:rot || a.titulo || '' };
+}
+const auDur = a => String(a.duracao || '').trim().replace(/^0(?=\d:)/, '');
+// quanto a pessoa já andou na aula (0 a 1); nada se não começou ou já terminou. Vídeo sem trechos não diz o ponto: conta só como começado
+function auAndou(a){
+  const v = auVista(a.id); if (!v || v.assistiu || v.prova) return 0; if (a.tipo === 'leitura') { const n = Object.keys(v.lidos || {}).length; return n ? n / Math.max(1, (a.modulos || []).length) : 0; }
+  const tr = auTrechos(a); if (!tr.length) return 1; let t = 0; try { t = Number(localStorage.getItem(auPlChave(a.id))) || 0; } catch(e) {} return Math.max(.04, auPlRel(tr, t) / auPlTot(tr));
+}
+function htmlAuCapa(a, g){
+  const v = auVideo(a.url), url = auCapaUrl(a) || (a.tipo !== 'leitura' && a.capaVideo && v?.capa) || '', q = auAndou(a);
+  return `<span class="aul-capa ${url ? 'tem' : ''}"><span class="aul-des">${AU_ART[AU_ART[a.tema] ? a.tema : 'geral']}<img src="${MARCA_IMG}" alt=""><b>${esc(auNome(a, g).txt)}</b></span>${url ? `<img class="aul-img" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('tem');this.remove()">` : ''}${q ? `<i class="aul-and" style="width:${Math.round(q * 100)}%"></i>` : ''}</span>`;
+}
+let auOrg = false; // modo organizar (gestor)
+function htmlAulaCard(a, g, ix, n){
+  const { rot, txt } = auNome(a, g), vv = auVista(a.id), viu = !!vv?.assistiu, org = auOrg && souGerente(), pap = auPapeis(a);
+  let lado = viu ? `<i class="aul-ok" role="img" aria-label="Assistida">${IC.check}</i>` : '';
+  if (podeGerir()) { const pub = auPublicoDe(a); lado += `<span class="aul-qt">${pub.filter(p => ix.get(a.id + '_' + p.uid)?.assistiu).length} de ${pub.length}</span>`; }
+  if (org) lado = `<span class="aul-mv"><button type="button" onclick="auMover('${a.id}',-1)" aria-label="Subir" ${n ? '' : 'disabled'}>${IC.left}</button><button type="button" onclick="auMover('${a.id}',1)" aria-label="Descer" ${n < g.l.length - 1 ? '' : 'disabled'}>${IC.right}</button></span>`;
+  const extra = [vv?.prova ? 'Nota ' + String(vv.prova.melhor).replace('.', ',') : '', org && pap.length ? 'Para ' + auParaQuem(pap) : ''].filter(Boolean), l1 = [rot, auDur(a)].filter(Boolean), tag = org ? 'div' : 'button';
+  return `<${tag} class="aul-c" ${org ? '' : `type="button" onclick="abrirAula('${a.id}')"`}>${htmlAuCapa(a, g)}<span class="aul-tx ${l1.length ? '' : 'so'}">${l1.length ? `<small class="aul-l1">${l1.map(x => `<span>${esc(x)}</span>`).join('')}</small>` : ''}${lado ? `<span class="aul-ld">${lado}</span>` : ''}<b>${esc(txt)}</b>${extra.map(x => `<small class="aul-x">${esc(x)}</small>`).join('')}</span></${tag}>`;
+}
+const auParaQuem = l => l.map(k => (AU_PAPEIS.find(x => x[0] === k) || [k, k])[1]).join(', ');
+// a gerência organiza a sequência dentro da trilha; grava a ordem das aulas dela
 window.auMover = async (id, passo) => {
-  const a = aulas.find(x => x.id === id); if (!a) return; const k = a.tema || 'geral';
-  const l = aulas.filter(x => (x.tema || 'geral') === k); const i = l.findIndex(x => x.id === id), j = i + passo; if (j < 0 || j >= l.length) return;
+  const g = auTrilhas().find(x => x.l.some(a => a.id === id)); if (!g || !souGerente()) return; const l = g.l, i = l.findIndex(x => x.id === id), j = i + passo; if (j < 0 || j >= l.length) return;
   [l[i], l[j]] = [l[j], l[i]];
   try { const b = writeBatch(db); l.forEach((x, n) => { if (Number(x.ordem) !== n + 1) b.set(doc(db,'aulas',x.id), { ordem:n + 1 }, { merge:true }); x.ordem = n + 1; }); await gravar(b.commit()); renderAulas(); }
   catch(e) { toast('Erro: ' + e.message); }
 };
+window.auOrganizar = on => { auOrg = on; renderAulas(); };
+// quem da equipe terminou a trilha inteira (usa o que já está carregado de aulas_vistas)
+const auIndice = () => new Map(aulasVistas.map(v => [v.aulaId + '_' + v.uid, v]));
+function auEquipe(g, ix){ const m = new Map(); g.l.forEach(a => auPublicoDe(a).forEach(p => { const x = m.get(p.uid) || { p, n:0, v:0 }; x.n++; if (ix.get(a.id + '_' + p.uid)?.assistiu) x.v++; m.set(p.uid, x); })); return [...m.values()].sort((x, y) => y.v / y.n - x.v / x.n || x.p.nome.localeCompare(y.p.nome, 'pt-BR')); }
+window.auQuem = k => {
+  const g = auTrilhas().find(x => x.k === k); if (!g || !podeGerir()) return; const l = auEquipe(g, auIndice()), sim = l.filter(x => x.v >= x.n), nao = l.filter(x => x.v < x.n), lin = x => `<li><span>${esc(x.p.nome)}</span><b>${x.v} de ${x.n}</b></li>`;
+  $('auQuemTit').textContent = g.nome; $('auQuemCorpo').innerHTML = (nao.length ? `<h3>Falta terminar<b>${nao.length}</b></h3><ul>${nao.map(lin).join('')}</ul>` : '') + (sim.length ? `<h3>Terminaram<b>${sim.length}</b></h3><ul class="ok">${sim.map(lin).join('')}</ul>` : ''); abrir('auQuemModal');
+};
+function auSeguinte(T){ if (!alMeu()) return null; const l = T.flatMap(g => g.l.map(a => ({ g, a }))).filter(x => !auAssistiu(x.a.id)); // a que ficou no meio; senão, a primeira que falta
+  return l.filter(x => auVista(x.a.id)).sort((x, y) => (auVista(y.a.id).abriu || 0) - (auVista(x.a.id).abriu || 0))[0] || l.find(x => auParaMim(x.a)) || l[0] || null; }
+function htmlAuDestaque(x){ const { a, g } = x, { rot, txt } = auNome(a, g), ab = `onclick="abrirAula('${a.id}')"`;
+  return `<section class="aul-dest"><button type="button" class="aul-dc" ${ab} aria-label="${esc(a.titulo)}">${htmlAuCapa(a, g)}</button><div class="aul-dt"><small>${aulasVistas.some(v => v.uid === uidAtual) ? 'Continuar' : 'Começar'}</small><h2>${esc(txt)}</h2><p>${esc(g.nome)}${rot ? ', ' + rot.toLowerCase() : ''}</p><div class="aul-dp"><span>${esc(a.professor || '')}</span>${auDur(a) ? `<span>${esc(auDur(a))}</span>` : ''}</div><button type="button" class="btn btn-primary" ${ab}>${a.tipo === 'leitura' ? 'Ler' : 'Assistir'}</button></div></section>`; }
+const auPoe = (id, h) => { const el = $(id); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
 function renderAulas(){
-  if (view !== 'aulas' || !$('auLista')) return;
-  $('auNovaBt').classList.toggle('hide', !(souGerente())); $('auImpBt').classList.toggle('hide', !(souGerente())); $('auLiveBt')?.classList.toggle('hide', !(souGerente()));
-  if ($('auLive')) { const h = htmlLive(true); if ($('auLive')._h !== h) { $('auLive').innerHTML = h; $('auLive')._h = h; } }
-  const meus = ['corretor','coordenador','sdr','anjo'].includes(perfil?.papel), tot = aulas.length, vi = aulas.filter(a => auAssistiu(a.id)).length;
-  { let av = $('auTreino'); if (!av && $('auProg')) { av = document.createElement('div'); av.id = 'auTreino'; av.className = 'treino-aviso'; $('auProg').parentNode.insertBefore(av, $('auProg')); }
-    if (av) { av.classList.toggle('hide', !souTreino()); if (souTreino()) av.innerHTML = `<b>Bem-vindo à Frade!</b> Assista às aulas e toque em <b>Terminei de assistir</b> no fim de cada uma.`; } }
-  $('auProg').innerHTML = !tot ? '' : meus ? `<b>Você assistiu ${vi} de ${tot} aula${tot > 1 ? 's' : ''}</b><div class="au-barra"><i style="width:${Math.round(vi / tot * 100)}%"></i></div>` : `<b>${tot} aula${tot > 1 ? 's' : ''} publicada${tot > 1 ? 's' : ''}</b>`;
-  const fixos = Object.keys(AU_TEMAS), outros = [...new Set(aulas.map(a => a.tema || 'geral').filter(k => !fixos.includes(k)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const temas = [...fixos.filter(k => k !== 'geral'), ...outros, 'geral'].filter(k => aulas.some(a => (a.tema || 'geral') === k));
-  $('auTabs').innerHTML = temas.length > 1 ? ['todas', ...temas].map(k => `<button class="${auTema === k ? 'on' : ''}" data-k="${esc(k)}" onclick="auFiltro(this.dataset.k)">${k === 'todas' ? 'Todas' : auTemaInfo(k).ic + ' ' + esc(auTemaInfo(k).nome)}</button>`).join('') : '';
-  if (!tot) { $('auLista').innerHTML = `<div class="au-vazio"><span>🎬</span><b>Nenhuma aula ainda</b><p>${souGerente() ? 'Toque em <b>+ Nova aula</b> e cole o link do vídeo (YouTube não listado ou Google Drive).' : 'Quando a gerência publicar uma aula, ela aparece aqui e você recebe um aviso.'}</p></div>`; return; }
-  $('auLista').innerHTML = (auTema === 'todas' ? temas : [auTema]).map(k => { const l = aulas.filter(a => (a.tema || 'geral') === k); if (!l.length) return ''; const t = auTemaInfo(k);
-    return `<section class="au-trilha"><h3><span style="--c:${t.cor}">${t.ic}</span>${t.nome}<small>${l.length} aula${l.length > 1 ? 's' : ''}${meus ? ` · ${l.filter(a => auAssistiu(a.id)).length} assistida${l.filter(a => auAssistiu(a.id)).length === 1 ? '' : 's'}` : ''}</small></h3><div class="au-grade">${l.map((a, i) => htmlAulaCard(a, i)).join('')}</div></section>`; }).join('');
+  if (view !== 'aulas' || !$('auLista')) return; const ger = souGerente(), T = auTrilhas(), org = auOrg && ger, ix = podeGerir() ? auIndice() : null;
+  if (!T.some(g => g.k === auTema)) auTema = 'todas';
+  $('auAcoes').classList.toggle('hide', !ger); $('auNovaBt').classList.toggle('hide', org); $('auPronto').classList.toggle('hide', !org);
+  auPoe('auTreino', souTreino() ? '<b>Bem-vindo à Frade!</b>' : ''); $('auTreino').classList.toggle('hide', !souTreino());
+  auPoe('auLive', htmlLive(true));
+  auPoe('auTabs', T.length > 1 ? [{ k:'todas', nome:'Todas' }, ...T].map(g => `<button type="button" class="${auTema === g.k ? 'on' : ''}" data-k="${esc(g.k)}" onclick="auFiltro(this.dataset.k)">${esc(g.nome)}</button>`).join('') : '');
+  const s = auTema === 'todas' && !org ? auSeguinte(T) : null; auPoe('auProg', s ? htmlAuDestaque(s) : '');
+  auPoe('auLista', !T.length ? '<div class="aul-vazio">Nenhuma aula ainda</div>' : T.filter(g => auTema === 'todas' || g.k === auTema).map(g => {
+    const n = g.l.length; let lado = '', q = 0;
+    if (ger) { const e = auEquipe(g, ix), f = e.filter(x => x.v >= x.n).length; q = e.length ? f / e.length : 0; lado = `<button type="button" class="aul-pr" data-k="${esc(g.k)}" onclick="auQuem(this.dataset.k)"><span>${f} de ${e.length} ${f === 1 ? 'terminou' : 'terminaram'}</span><i style="--q:${Math.round(q * 100)}%"></i></button>`; }
+    else if (alMeu()) { const f = g.l.filter(a => auAssistiu(a.id)).length; lado = `<div class="aul-pr"><span>${f} de ${n} ${n === 1 ? 'assistida' : 'assistidas'}</span><i style="--q:${Math.round(f / n * 100)}%"></i></div>`; }
+    return `<section class="aul-tr"><header><div><h2>${esc(g.nome)}</h2>${g.prof.length ? `<p>${esc(g.prof.join(', '))}</p>` : ''}</div>${lado}</header><div class="aul-gr ${org ? 'org' : ''}">${g.l.map((a, n) => htmlAulaCard(a, g, ix, n)).join('')}</div></section>`; }).join(''));
 }
-window.auFiltro = k => { auTema = k; renderAulas(); };
+window.auFiltro = k => { auTema = k; const el = $('auTabs'), x = el.scrollLeft; renderAulas(); el.scrollLeft = x; const b = el.querySelector('.on'); if (b) el.scrollTo({ left:b.offsetLeft - el.offsetLeft - (el.clientWidth - b.offsetWidth) / 2, behavior:'smooth' }); };
 // v517: live de treinamento — é uma aula com aoVivo:true; ao encerrar vira gravação em "Treinamentos ao vivo"
 const liveAtual = () => aulas.find(a => a.aoVivo && auParaMim(a)) || (souGerente() ? aulas.find(a => a.aoVivo) : null);
 function lvQuando(a){ const h = a.liveHora || ''; if (!h) return { ja:true, txt:'Ao vivo agora' };
@@ -16016,7 +16073,7 @@ function htmlLive(grande){
   const a = liveAtual(); if (!a) return ''; const q = lvQuando(a), v = auVideo(a.url);
   const ger = souGerente() ? `<button class="btn btn-ghost lv-enc" onclick="event.stopPropagation();encerrarLive('${a.id}')">Encerrar live</button>` : '';
   if (!grande) return `<div class="lv-hoje ${q.ja ? 'ja' : ''}" onclick="setView('aulas')"><span class="lv-sel"><span class="lv-dot"></span>${q.ja ? 'AO VIVO' : 'LIVE'}</span><div><b>${esc(a.titulo)}</b><small>${esc(q.txt)}${a.professor ? ' · com ' + esc(a.professor) : ''}</small></div><button class="btn btn-primary">${q.ja ? 'Assistir' : 'Ver'}</button></div>`;
-  return `<div class="lv-card ${q.ja ? 'ja' : ''}"><div class="lv-topo"><span class="lv-sel"><span class="lv-dot"></span>${q.ja ? 'AO VIVO' : 'LIVE'}</span><div class="lv-tx"><b>${esc(a.titulo)}</b><small>${esc(q.txt)}${a.professor ? ' · com ' + esc(a.professor) : ''}</small></div>${ger}</div>
+  return `<div class="lv-card ${q.ja ? 'ja' : ''}"><div class="lv-topo"><span class="lv-sel"><span class="lv-dot"></span>${q.ja ? 'AO VIVO' : 'LIVE'}</span><div class="lv-tx"><b>${esc(a.titulo)}</b><small>${esc(q.txt)}${a.professor ? ', com ' + esc(a.professor) : ''}</small></div>${ger}</div>
     ${v && v.tipo === 'youtube' ? `<div class="lv-video"><iframe src="${v.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="au-fora" href="https://youtu.be/${v.id}" target="_blank" rel="noopener">A live não carregou? Abrir no YouTube</a>` : '<div class="au-semv">O link da live não é do YouTube.</div>'}</div>`; }
 window.lvPrevia = () => { const v = auVideo($('lvUrl').value); $('lvPrev').textContent = !$('lvUrl').value.trim() ? '' : v && v.tipo === 'youtube' ? '✓ Link do YouTube reconhecido' : 'Esse link não parece ser do YouTube'; };
 window.novaLive = () => { if (!souGerente()) return; const a = aulas.find(x => x.aoVivo);
@@ -16040,13 +16097,134 @@ function htmlAulasHoje(){
   const a = p[0];
   return `<div class="au-hoje" onclick="abrirAula('${a.id}')"><span class="au-ic">${IC.play}</span><div><b>${p.length > 1 ? `Você tem ${p.length} aulas para assistir` : 'Aula para você assistir'}</b><small>${esc(a.titulo)} · com ${esc(a.professor || '')}</small></div><button class="btn btn-primary">Assistir</button></div>`;
 }
+// ---- v584: aula em partes. Cada parte é uma aula com trechos do mesmo vídeo do YouTube (campos opcionais: trechos [{a,b}] em segundos, capa, serie). A barra fica embaixo do vídeo, nunca por cima ----
+let AUP = null, auPlVel = 1, auPlMudo = 0; // player aberto · velocidade escolhida · vezes seguidas em que o YouTube não respondeu
+const AUP_ORIG = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'], AUP_VELS = [1, 1.25, 1.5, 2];
+const AUP_IC = {
+  toca:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.3v13.4c0 .8.9 1.3 1.6.8l10-6.7c.6-.4.6-1.2 0-1.6l-10-6.7C8.9 4 8 4.5 8 5.3z"/></svg>',
+  pausa:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>',
+  abre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>',
+  sai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/></svg>' };
+// trechos em ordem, sem sobreposição; aula sem o campo devolve lista vazia e segue no player de sempre
+const auTrechos = a => { const r = []; (Array.isArray(a?.trechos) ? a.trechos : []).map(t => ({ a:Math.max(0, Number(t?.a)), b:Number(t?.b) })).filter(t => t.b > t.a).sort((x, y) => x.a - y.a)
+  .forEach(t => { const u = r[r.length - 1]; if (u && t.a <= u.b) u.b = Math.max(u.b, t.b); else r.push(t); }); return r; };
+const auProxima = a => { const g = auTrilhas().find(x => x.k.startsWith('s:') && x.l.some(y => y.id === a?.id)); if (!g) return null; const l = g.l, i = l.findIndex(x => x.id === a.id);
+  const p = i >= 0 && l[i + 1]; if (!p) return null; const m = String(p.titulo || '').match(/(?:^|[^\p{L}])(aula|parte)\s*(\d+)/iu); // o nome e o número do botão vêm do título ("Aula 2: ..." ou "... parte 2")
+  return { id:p.id, txt:`Ir para a ${m ? m[1].toLowerCase() + ' ' + Number(m[2]) : 'parte ' + (i + 2)}` }; };
+const auCapaUrl = a => { const c = String(a?.capa || '').trim(); return /^https:\/\//i.test(c) || (c && !/^([a-z][\w+.-]*:|[\\/]{2})/i.test(c)) ? c : ''; };
+const auPlTot = tr => tr.reduce((s, x) => s + x.b - x.a, 0);
+const auPlRel = (tr, t) => { let s = 0; for (const x of tr) { if (t < x.b) return s + Math.max(0, t - x.a); s += x.b - x.a; } return s; }; // tempo do vídeo -> tempo da parte
+const auPlAbs = (tr, r) => { for (const x of tr) { if (r < x.b - x.a) return x.a + Math.max(0, r); r -= x.b - x.a; } return tr[tr.length - 1].b; }; // tempo da parte -> tempo do vídeo
+const auPlHms = s => { s = Math.max(0, Math.floor(s + .001)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
+// onde a pessoa parou (por usuário e aula), neste aparelho
+const auPlChave = id => 'auPos_' + uidAtual + '_' + id;
+const auPlGrava = (id, t) => { try { if (t) localStorage.setItem(auPlChave(id), t.toFixed(1)); else localStorage.removeItem(auPlChave(id)); } catch(e) {} };
+const auPlInicio = (tr, id) => { let t = 0; try { t = Number(localStorage.getItem(auPlChave(id))) || 0; } catch(e) {} const r = auPlRel(tr, t); return auPlAbs(tr, r > 3 && r < auPlTot(tr) - 3 ? r : 0); };
+// só vão comandos do player por aqui, nada sensível; o '*' evita erro no console enquanto o iframe ainda não abriu
+const auPlDiz = m => { try { AUP.fr.contentWindow.postMessage(JSON.stringify({ id:1, channel:'widget', ...m }), '*'); } catch(e) {} };
+const auPlManda = (func, ...args) => auPlDiz({ event:'command', func, args });
+const auPlAgora = P => P.t + (P.est === 1 && P.tocou && !P.salto && !P.fim ? Math.min(.8, (Date.now() - P.em) / 1000) * P.vel : 0);
+function auPlAbre(a, v, tr){
+  const el = $('auVideo'), P = AUP = { id:a.id, v, el, tr, tot:auPlTot(tr), t:auPlInicio(tr, a.id), em:0, est:-1, vel:1, ini:Date.now(), salvo:0 };
+  el.innerHTML = `<div class="aup"><div class="aup-v"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?enablejsapi=1&controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&start=${Math.round(P.t)}&origin=${encodeURIComponent(location.origin)}" title="Vídeo da aula" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="aup-b"><div class="aup-l" role="slider" tabindex="0" aria-label="Tempo da aula" aria-valuemin="0"><i></i></div><button type="button" class="aup-t" onclick="auPlToca()"></button><span class="aup-h"></span><button type="button" class="aup-p hide"></button><button type="button" class="aup-r" onclick="auPlRitmo()" aria-label="Velocidade"></button><button type="button" class="aup-c" onclick="auPlCheia()"></button></div></div>`;
+  const q = s => el.querySelector(s); P.cx = q('.aup'); P.fr = q('iframe'); P.ln = q('.aup-l'); P.bt = q('.aup-t'); P.hr = q('.aup-h'); P.px = q('.aup-p'); P.rt = q('.aup-r'); P.ch = q('.aup-c');
+  P.fr.addEventListener('load', () => { P.carregou = P.carregou || Date.now(); });
+  P.ouve = e => auPlOuve(P, e); addEventListener('message', P.ouve);
+  P.fs = () => { if (P.fixa) return; P.cheia = (document.fullscreenElement || document.webkitFullscreenElement) === el; el.classList.toggle('cheia', P.cheia); auPlPinta(); };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, P.fs));
+  P.esc = e => { if (e.key === 'Escape' && P.fixa) auPlFixa(false); }; document.addEventListener('keydown', P.esc);
+  P.ro = new ResizeObserver(() => auPlMede(P)); P.ro.observe(el);
+  P.ln.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); P.ln.setPointerCapture?.(e.pointerId); P.pega = auPlOnde(P, e); P.ln.focus({ preventScroll:true }); auPlPinta(); });
+  P.ln.addEventListener('pointermove', e => { if (P.pega != null) { P.pega = auPlOnde(P, e); auPlPinta(); } });
+  P.ln.addEventListener('pointerup', e => { if (P.pega == null) return; const r = auPlOnde(P, e); P.pega = null; auPlPula(r); });
+  P.ln.addEventListener('pointercancel', () => { P.pega = null; auPlPinta(); });
+  P.ln.addEventListener('keydown', e => { const p = { ArrowRight:10, ArrowUp:10, ArrowLeft:-10, ArrowDown:-10 }[e.key]; if (!p && e.key !== 'Home') return; e.preventDefault(); auPlPula(p ? auPlRel(P.tr, auPlAgora(P)) + p : 0); });
+  P.tk = setInterval(() => auPlTique(P), 250); auPlMede(P); auPlPinta();
+}
+// mesma gravação já tocando: troca só os trechos, sem recarregar o vídeo (no iPhone, continua com som sem novo toque)
+function auPlTroca(a, v, tr){
+  const P = AUP; if (!P || !P.vivo || !P.tocou || P.v.id !== v.id) return false;
+  if (P.id !== a.id && !P.fim) auPlGrava(P.id, P.t);
+  P.id = a.id; P.tr = tr; P.tot = auPlTot(tr); P.pega = null; auPlVai(auPlInicio(tr, a.id)); auPlManda('playVideo'); auPlPinta(); return true;
+}
+function auPlFim(){
+  const P = AUP; if (!P) return; if (P.tocou && !P.fim) auPlGrava(P.id, auPlAgora(P));
+  if (P.fixa) auPlFixa(false); else if (P.cheia) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch(e) {}
+  AUP = null; clearInterval(P.tk); removeEventListener('message', P.ouve); ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.removeEventListener(n, P.fs)); document.removeEventListener('keydown', P.esc); P.ro.disconnect();
+  P.el.classList.remove('au-tr', 'cheia', 'girar', 'larga'); P.el.removeAttribute('style'); P.el.innerHTML = '';
+}
+// o YouTube não respondeu: fica o player comum dele, do primeiro ao último trecho
+function auPlComum(v, tr, id){ $('auVideo').innerHTML = `<iframe src="${v.src}&controls=1&start=${Math.round(auPlInicio(tr, id))}&end=${Math.round(tr[tr.length - 1].b)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; }
+function auPlTique(P){
+  if (AUP !== P) return; const n = Date.now();
+  if (!$('auVerModal').classList.contains('open')) { auPlFim(); return; }
+  if (!P.vivo) { auPlDiz({ event:'listening' }); // 8 s sem resposta; se a internet está lenta e o vídeo ainda nem carregou, espera um pouco mais
+    if (n - P.ini > 8000 && (P.carregou ? n - P.carregou > 3000 : n - P.ini > 16000)) { const { v, tr, id } = P; auPlMudo++; auPlFim(); auPlComum(v, tr, id); } return; }
+  if (P.salto && n - P.salto.em > 3000) P.salto = null;
+  if (P.fim && P.est === 1 && !P.parou && n - P.fimEm > 1000) { P.fimEm = n; auPlManda('pauseVideo'); }
+  if (P.est === 1 && P.tocou && !P.fim && n - P.salvo > 3000) { P.salvo = n; auPlGrava(P.id, auPlAgora(P)); }
+  auPlOlha(); auPlPinta();
+}
+function auPlOuve(P, e){
+  if (AUP !== P || e.source !== P.fr.contentWindow || !AUP_ORIG.includes(e.origin)) return;
+  let d = e.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch(x) { return; } if (!d || !d.event) return;
+  if (!P.vivo) { P.vivo = true; auPlMudo = 0; }
+  const i = d.event === 'onStateChange' ? { playerState:d.info } : d.info; if (!i || typeof i !== 'object') { auPlPinta(); return; }
+  const u = P.tr[P.tr.length - 1]; if (i.duration > u.a + 1 && i.duration < u.b && u.b - i.duration < 30) { u.b = i.duration; P.tot = auPlTot(P.tr); } // o último trecho passa um pouco do fim do vídeo
+  if (typeof i.playbackRate === 'number') { P.vel = i.playbackRate || 1; if (P.tocou && Date.now() - (P.velEm || 0) > 1500) auPlVel = P.vel; }
+  if (typeof i.playerState === 'number' && i.playerState !== P.est) { const ant = P.est; P.est = i.playerState; if (P.est === 1) P.em = Date.now();
+    if (P.est === 1 && !P.tocou) { P.tocou = true; if (auPlVel !== 1) { P.velEm = Date.now(); auPlManda('setPlaybackRate', auPlVel); } if (P.espera) { P.espera = false; auPlVai(P.t); } }
+    else if (P.est === 1 && P.fim && P.parou) auPlVai(P.tr[0].a); // tocou de novo depois do fim: volta para o começo da parte
+    if (P.fim && [0, 2, 5].includes(P.est)) P.parou = true;
+    if (P.est === 2 && ant === 1 && !P.fim) auPlGrava(P.id, P.t);
+    if (P.est === 0 && P.tocou && !P.fim && !P.salto) { auPlAcaba(); P.parou = true; } }
+  if (typeof i.currentTime === 'number' && P.tocou && !P.fim) { const t = i.currentTime, s = P.salto;
+    if (!s || (t > s.t - .6 && t < s.t + 2.5)) { P.salto = null; P.t = t; P.em = Date.now(); } } // enquanto o pulo não chega, ignora o tempo antigo
+  auPlOlha(); auPlPinta();
+}
+function auPlOlha(){ // buraco entre trechos: pula para o próximo; antes do início: volta; passou do fim: pausa
+  const P = AUP; if (!P || !P.tocou || P.fim || P.salto || P.pega != null) return;
+  const t = auPlAgora(P); if (t >= P.tr[P.tr.length - 1].b - .15) return auPlAcaba();
+  const x = P.tr.find(x => t < x.b - .05); if (x && t < x.a - .6) auPlVai(x.a);
+}
+function auPlVai(t){ const P = AUP; P.t = t; P.em = Date.now(); P.fim = P.parou = false; if (!P.tocou) { P.espera = true; return; } P.salto = { t, em:Date.now() }; auPlManda('seekTo', t, true); }
+function auPlPula(r){ const P = AUP; if (!P) return; auPlVai(auPlAbs(P.tr, Math.max(0, Math.min(P.tot - 1, r)))); if (P.tocou) auPlGrava(P.id, P.t); auPlPinta(); }
+function auPlAcaba(){ const P = AUP; P.fim = true; P.fimEm = Date.now(); P.parou = P.est !== 1 && P.est !== 3; P.t = P.tr[P.tr.length - 1].b; auPlManda('pauseVideo'); auPlGrava(P.id, 0); auPlPinta(); }
+const auPlOnde = (P, e) => { const r = P.ln.getBoundingClientRect(), f = P.el.classList.contains('girar') ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width; return Math.max(0, Math.min(1, f)) * P.tot; };
+window.auPlToca = () => { const P = AUP; if (!P) return; if (P.tocando) auPlManda('pauseVideo'); else { if (P.fim) auPlVai(P.tr[0].a); auPlManda('playVideo'); } };
+window.auPlRitmo = () => { const P = AUP; if (!P) return; auPlVel = AUP_VELS[(AUP_VELS.indexOf(auPlVel) + 1) % AUP_VELS.length]; if (P.tocou) { P.velEm = Date.now(); auPlManda('setPlaybackRate', auPlVel); } auPlPinta(); };
+function auPlPinta(){
+  const P = AUP; if (!P) return; const r = P.pega ?? (P.fim ? P.tot : Math.min(P.tot, auPlRel(P.tr, auPlAgora(P)))), hr = auPlHms(r) + ' de ' + auPlHms(Math.round(P.tot)), por = (h, el, k = 'innerHTML') => { if (el['_' + k] !== h) el[k] = el['_' + k] = h; };
+  P.tocando = !P.fim && (P.est === 1 || (P.est === 3 && !!P.tocou && P.tocando !== false));
+  P.ln.style.setProperty('--p', (P.tot ? r / P.tot * 100 : 0).toFixed(3) + '%'); P.ln.setAttribute('aria-valuemax', Math.round(P.tot)); P.ln.setAttribute('aria-valuenow', Math.floor(r)); P.ln.setAttribute('aria-valuetext', hr);
+  por(hr, P.hr, 'textContent'); P.hr.dataset.m = auPlHms(Math.round(P.tot)).replace(/\d/g, '0') + ' de ' + auPlHms(Math.round(P.tot)); por(P.tocando ? AUP_IC.pausa : AUP_IC.toca, P.bt); por(P.tocando ? 'Pausar' : 'Tocar', P.bt, 'ariaLabel');
+  por(String(auPlVel).replace('.', ',') + 'x', P.rt, 'textContent'); por(P.cheia ? AUP_IC.sai : AUP_IC.abre, P.ch); por(P.cheia ? 'Sair da tela cheia' : 'Tela cheia', P.ch, 'ariaLabel');
+  P.cx.classList.toggle('espera', !P.vivo); P.bt.classList.toggle('no-video', !P.tocou && (ehIOS || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1))); // iPhone e iPad: o primeiro toque é no próprio vídeo
+  const px = P.fim ? auProxima(aulas.find(x => x.id === P.id)) : null; P.px.classList.toggle('hide', !px); if (px) { por(px.txt, P.px, 'textContent'); P.px.onclick = () => auIrParte(px.id); }
+}
+// tela cheia: a do aparelho quando existe; no iPhone, o player ocupa a tela por cima do app, deitado se o aparelho estiver em pé
+window.auPlCheia = () => {
+  const P = AUP; if (!P) return; if (P.fixa) return auPlFixa(false);
+  if (P.cheia) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch(e) {} return; }
+  const f = P.el.requestFullscreen || P.el.webkitRequestFullscreen; if (!f || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return auPlFixa(true);
+  try { const r = f.call(P.el, { navigationUI:'hide' }); r?.then?.(() => { try { if (navigator.maxTouchPoints) screen.orientation?.lock?.('landscape')?.catch(() => {}); } catch(e) {} }, () => { if (AUP === P) auPlFixa(true); }); } catch(e) { auPlFixa(true); }
+};
+function auPlFixa(on){ const P = AUP, c = $('auVerModal').querySelector('.sheet-body'); if (on) P.rola = c.scrollTop; P.fixa = P.cheia = on; $('auVerModal').classList.toggle('au-fixa', on); P.el.classList.toggle('cheia', on); if (!on) c.scrollTop = P.rola || 0; auPlMede(P); auPlPinta(); }
+function auPlMede(P){ const w = P.el.clientWidth, h = P.el.clientHeight, g = !!P.fixa && h > w; P.el.classList.toggle('girar', g); P.el.classList.toggle('larga', (g ? h : w) >= 600); P.el.style.setProperty('--w', (g ? h : w) + 'px'); P.el.style.setProperty('--h', (g ? w : h) + 'px'); }
+window.auIrParte = id => { abrirAula(id); const c = $('auVerModal').querySelector('.sheet-body'); if (c) c.scrollTop = 0; };
+// voltou da edição para a aula em partes: abre o vídeo de novo, de onde parou
+let auUlt = null;
+window.aoReabrir_auVerModal = () => { if (!auUlt) return; if (aulas.some(x => x.id === auUlt)) abrirAula(auUlt); else setTimeout(() => fechar('auVerModal'), 0); };
 window.abrirAula = async id => {
   const a = aulas.find(x => x.id === id); if (!a) return;
   if (a.tipo === 'leitura') return abrirLeitura(id);
   auAberta = id;
   const v = auVideo(a.url), t = auTemaInfo(a.tema);
   $('auVerTit').textContent = a.titulo;
-  $('auVideo').innerHTML = !v ? `<div class="au-semv">Não deu para abrir este vídeo aqui. <a href="${esc(a.url)}" target="_blank" rel="noopener">Abrir o vídeo</a></div>`
+  const tr = v?.tipo === 'youtube' ? auTrechos(a) : [];
+  if (tr.length) { if (!auPlTroca(a, v, tr)) { auPlFim(); if (auPlMudo > 1) auPlComum(v, tr, id); else { $('auVideo').classList.add('au-tr'); auPlAbre(a, v, tr); } } }
+  else auPlFim(), $('auVideo').innerHTML = !v ? `<div class="au-semv">Não deu para abrir este vídeo aqui. <a href="${esc(a.url)}" target="_blank" rel="noopener">Abrir o vídeo</a></div>`
     : v.tipo === 'arquivo' ? `<video src="${esc(v.src)}" controls playsinline preload="metadata"></video>`
     : `<iframe src="${v.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   pintarInfoAula();
@@ -16061,11 +16239,11 @@ function pintarInfoAula(){
     const lista = (l, cls) => l.map(p => `<span class="au-p ${cls}">${esc(primeiro(p.nome))}</span>`).join('') || '<span class="muted">ninguém</span>';
     quem = `<div class="au-gest"><div><b>✓ Assistiram (${sim.length})</b><div>${lista(sim, 'ok')}</div></div><div><b>Começaram (${meio.length})</b><div>${lista(meio, 'meio')}</div></div><div><b>Ainda não abriram (${nao.length})</b><div>${lista(nao, 'nao')}</div></div></div>`; }
   /* v319: Drive/YouTube embutido pode pedir cookies; botão para abrir o vídeo direto no app do Drive/YouTube */
-  const vv = auVideo(a.url), fora = !vv || vv.tipo === 'arquivo' ? '' : vv.tipo === 'drive' ? `https://drive.google.com/file/d/${vv.id}/view` : vv.tipo === 'youtube' ? `https://youtu.be/${vv.id}` : a.url;
+  const vv = auVideo(a.url), fora = !vv || vv.tipo === 'arquivo' ? '' : vv.tipo === 'drive' ? `https://drive.google.com/file/d/${vv.id}/view` : vv.tipo === 'youtube' ? `https://youtu.be/${vv.id}${auTrechos(a).length ? '?t=' + Math.round(auTrechos(a)[0].a) : ''}` : a.url, px = auProxima(a);
   const linkFora = fora ? `<a class="au-fora" href="${esc(fora)}" target="_blank" rel="noopener">Vídeo não carregou? Abrir no ${vv.tipo === 'drive' ? 'Google Drive' : vv.tipo === 'youtube' ? 'YouTube' : 'navegador'}</a>` : '';
-  $('auVerInfo').innerHTML = linkFora + `<div class="au-meta"><span class="au-tag" style="--c:${t.cor}">${t.ic} ${t.nome}</span><span>com <b>${esc(a.professor || '—')}</b></span>${a.duracao ? `<span>${esc(a.duracao)}</span>` : ''}</div>
+  $('auVerInfo').innerHTML = linkFora + `<div class="au-meta"><span class="au-tag" style="--c:var(--accent)">${esc(auTrilhas().find(g => g.l.some(x => x.id === a.id))?.nome || t.nome)}</span><span>com <b>${esc(a.professor || '—')}</b></span>${auDur(a) ? `<span>${esc(auDur(a))}</span>` : ''}${souGerente() && auPapeis(a).length ? `<span>para ${esc(auParaQuem(auPapeis(a)))}</span>` : ''}</div>
     ${a.descricao ? `<p class="au-desc">${esc(a.descricao).replace(/\n/g, '<br>')}</p>` : ''}
-    <div class="au-acoes">${meus ? (viu ? '<span class="au-feito">✓ Você já assistiu esta aula</span>' : `<button class="btn btn-primary" onclick="marcarAssistida('${a.id}')">✓ Terminei de assistir</button>`) : ''}${souGerente() ? `<button class="btn btn-ghost" onclick="editarAula('${a.id}')">Editar</button>` : ''}</div>${quem}`;
+    <div class="au-acoes">${meus ? (viu ? '<span class="au-feito">✓ Você já assistiu esta aula</span>' : `<button class="btn btn-primary" onclick="marcarAssistida('${a.id}')">✓ Terminei de assistir</button>`) : ''}${px ? `<button class="btn btn-ghost au-prox" onclick="auIrParte('${px.id}')">${px.txt}</button>` : ''}${souGerente() ? `<button class="btn btn-ghost" onclick="editarAula('${a.id}')">Editar</button>` : ''}</div>${quem}`;
 }
 // ---- material de estudo (leitura em módulos + prova no final) · v87 ----
 let alAula = null, alPos = 0, alResp = {}, alResultado = null;
@@ -16173,14 +16351,14 @@ window.importarMaterial = async inp => {
     avisarCarteiro('aula', r.id, true); toast('📖 Material publicado! A equipe recebe o aviso.');
   } catch(e) { toast('Não consegui importar: ' + e.message); }
 };
-window.fecharAula = () => { $('auVideo').innerHTML = ''; auAberta = null; fechar('auVerModal'); };
+window.fecharAula = () => { auUlt = auTrechos(aulas.find(x => x.id === auAberta)).length ? auAberta : null; auPlFim(); $('auVideo').innerHTML = ''; auAberta = null; fechar('auVerModal'); };
 window.marcarAssistida = async id => {
   try { await setDoc(doc(db,'aulas_vistas', id + '_' + uidAtual), { aulaId:id, uid:uidAtual, nome:perfil.nome, assistiu:Date.now() }, { merge:true }); festejar('🎓 Aula concluída!'); } catch(e) { toast('Erro: ' + e.message); }
 };
 let auEditando = null;
 function auPreencherProfs(){ const nomes = [...new Set([...aulas.map(a => a.professor).filter(Boolean), ...perfisLista.filter(p => p.papel === 'gerente' && p.status === 'ativo').map(p => p.nome)])]; $('auProfs').innerHTML = nomes.map(n => `<option value="${esc(n)}">`).join(''); }
 window.novaAula = () => { auEditando = null; $('auUrl').closest('.fg').classList.remove('hide'); $('auEdTit').textContent = 'Nova aula'; $('auSalvarBt').textContent = 'Publicar aula'; $('auExcluir').classList.add('hide');
-  ['auUrl','auTitulo','auDur','auDesc','auOrdem'].forEach(i => $(i).value = ''); pintarAuTemas(); pintarAuPapeis([]); if ($('auCapaV')) $('auCapaV').checked = false; $('auTema').value = auTema !== 'todas' ? auTemaInfo(auTema).nome : ''; $('auProf').value = ((aulas || []).slice().sort((x, y) => (y.criadoEm || 0) - (x.criadoEm || 0))[0] || {}).professor || perfil.nome || ''; /* v310: repete quem deu a última aula */ $('auObrig').checked = true; $('auAvisar').checked = true; $('auAvisar').closest('label').classList.remove('hide');
+  ['auUrl','auTitulo','auDur','auDesc','auOrdem'].forEach(i => $(i).value = ''); pintarAuTemas(); pintarAuPapeis([]); if ($('auCapaV')) $('auCapaV').checked = false; $('auTema').value = auTema.startsWith('t:') ? auTemaInfo(auTema.slice(2)).nome : auTema.startsWith('s:') ? auTrilhas().find(g => g.k === auTema)?.nome || '' : ''; /* v584: o nome da trilha no assunto já põe a aula nela */ $('auProf').value = ((aulas || []).slice().sort((x, y) => (y.criadoEm || 0) - (x.criadoEm || 0))[0] || {}).professor || perfil.nome || ''; /* v310: repete quem deu a última aula */ $('auObrig').checked = true; $('auAvisar').checked = true; $('auAvisar').closest('label').classList.remove('hide');
   auPreencherProfs(); auPrevia(); abrir('auEdModal'); };
 window.editarAula = id => { const a = aulas.find(x => x.id === id); if (!a) return; fecharAula(); auEditando = id;
   $('auEdTit').textContent = 'Editar aula'; $('auSalvarBt').textContent = 'Salvar'; $('auExcluir').classList.remove('hide'); $('auUrl').closest('.fg').classList.toggle('hide', a.tipo === 'leitura');
@@ -25925,5 +26103,42 @@ html body .rt-cf input{flex:1;min-width:0;width:100%;height:46px;border:0!import
 .rt-e{display:block;padding:11px 13px 10px}.rt-e>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.rt-e p{margin:0;min-width:0}.rt-e div:first-child b,.rt-c.nao .rt-e div:first-child b,.rt-g3.nao .rt-e div:first-child b{font-size:15.5px;font-weight:700;color:#10263B;font-variant-numeric:tabular-nums}
 .rt-e strong{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(11,107,62,.18);font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#0B6B3E;font-variant-numeric:tabular-nums}.rt-e strong span{font-weight:700}.nao .rt-e strong{color:#B53C05;border-color:rgba(181,60,5,.2)}
 html.v2.v2.v2 body:has(#app:not(.hide)) .rt-barra .btn.btn-primary.esp.esp.esp{background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important}
+/* v584: aba Aulas por trilha */
+#v-aulas>.page-head.au-h{flex-wrap:wrap;gap:14px 12px;z-index:6;align-items:center}#v-aulas>.page-head>div:first-child{flex:1;min-width:0}
+#v-aulas .ph-acoes.ph-acoes{display:flex;flex-wrap:nowrap;gap:8px;width:auto;flex:none}#v-aulas .ph-acoes.hide{display:none}
+#v-aulas .ph-acoes .btn{min-height:44px;white-space:nowrap;flex:none}#v-aulas .fin-mais .btn{width:44px;padding:0!important}#v-aulas .fin-mais svg{width:22px;height:22px}#v-aulas .fin-menu{min-width:200px;border:0;border-radius:18px;padding:8px}#v-aulas .fin-menu button{min-height:44px;box-sizing:border-box;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:600;line-height:20px}
+.aul-chips{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.aul-chips:empty{display:none}
+.aul-chips button{flex:none;min-height:38px;padding:0 15px;border:0;border-radius:99px;background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(2,44,69,.06);font:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}.aul-chips button.on{background:#022C45;color:#fff}html[data-theme="dark"] .aul-chips button.on{background:#E8510C}
+.aul-capa{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#022C45}.aul-capa::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(2,44,69,.09);pointer-events:none}.aul-dc .aul-capa::after{display:none}.aul-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.aul-des{position:absolute;inset:0;container-type:inline-size;background:linear-gradient(155deg,#0A4164,#022C45 72%);color:#fff;text-align:left}.aul-capa.tem .aul-des{visibility:hidden}
+.aul-des .au-art{position:absolute;right:-4%;bottom:-6%;width:52%;height:auto;opacity:.16}.aul-des img{position:absolute;left:6%;top:9%;width:10%;height:auto}.aul-des b{position:absolute;left:6%;right:12%;bottom:10%;font-size:15px;font-size:7.6cqw;line-height:1.14;font-weight:800;letter-spacing:-.025em;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.aul-and{position:absolute;left:0;bottom:0;height:4px;background:#FF6A1F;border-radius:0 4px 4px 0}
+.aul-dest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 1px 2px rgba(2,44,69,.05),0 14px 34px -12px rgba(2,44,69,.22);margin-bottom:34px}
+.aul-dc{all:unset;cursor:pointer;display:block}.aul-dc:focus-visible{outline:3px solid #E8510C;outline-offset:-3px}.aul-dt{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:26px 32px;min-width:0}
+.aul-dt small{font-size:14px;font-weight:700;color:#C24408}html[data-theme="dark"] .aul-dt small{color:#FF9A4D}.aul-dt h2{margin:6px 0 0;font-size:27px;line-height:1.14;font-weight:800;letter-spacing:-.03em;color:var(--text);text-wrap:balance}.aul-dt p{margin:9px 0 0;font-size:15.5px;font-weight:600;color:var(--text2)}
+.aul-dp{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:3px;font-size:15px;color:var(--text2)}.aul-dt .btn{margin-top:20px;min-height:50px;padding:0 30px;font-size:16px}
+.aul-tr{margin-bottom:38px}.aul-tr>header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}.aul-tr h2{margin:0;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.028em;color:var(--text)}.aul-tr header p{margin:3px 0 0;font-size:15px;color:var(--text2)}
+.aul-pr{flex:none;width:190px;border:0;background:none;padding:0;font:inherit;text-align:right;color:var(--text2)}.aul-pr span{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.aul-pr i{display:block;height:4px;margin-top:8px;border-radius:9px;background:linear-gradient(90deg,#0B7A47 var(--q),color-mix(in srgb,var(--text) 11%,transparent) var(--q))}html[data-theme="dark"] .aul-pr i{background:linear-gradient(90deg,#3FC587 var(--q),rgba(255,255,255,.13) var(--q))}
+button.aul-pr{cursor:pointer;padding:8px 0 4px;-webkit-tap-highlight-color:transparent}button.aul-pr:hover span{color:var(--text)}button.aul-pr:focus-visible{outline:2px solid #E8510C;outline-offset:4px;border-radius:6px}
+.aul-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 18px}@media(max-width:1299px){.aul-gr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.aul-c{display:flex;flex-direction:column;border:0;padding:0;margin:0;font:inherit;text-align:left;color:var(--text);background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(2,44,69,.05),0 12px 30px -10px rgba(2,44,69,.16);-webkit-tap-highlight-color:transparent}button.aul-c{cursor:pointer;transition:transform .18s}@media(hover:hover){button.aul-c:hover{transform:translateY(-3px)}}button.aul-c:focus-visible{outline:3px solid #E8510C;outline-offset:2px}
+.aul-c>.aul-capa{flex:none;width:100%}.aul-tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:13px 15px 16px}.aul-l1{display:flex;gap:12px;min-width:0;min-height:19px;align-items:center;font-size:13px;font-weight:600;color:var(--text2);line-height:1.3;white-space:nowrap}.aul-l1 span+span{font-weight:500}.aul-ld{display:flex;align-items:center;gap:8px}.aul-tx.so>b{grid-column:1}.aul-tx.so .aul-ld{grid-column:2;grid-row:1;align-self:start}.aul-x{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--text2)}
+.aul-tx:not(.so)>b{grid-column:1/-1}.aul-tx>b{font-size:16px;line-height:1.25;font-weight:700;letter-spacing:-.015em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.aul-ok{flex:none;display:block;width:19px;height:19px;color:#0B7A47}.aul-ok svg{width:100%;height:100%;display:block}html[data-theme="dark"] .aul-ok{color:#5FD39A}.aul-qt{flex:none;font-size:13px;font-weight:600;line-height:1.3;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.aul-mv{flex:none;display:flex;gap:6px}.aul-mv button{width:44px;height:44px;border:0;border-radius:14px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:grid;place-items:center;cursor:pointer}.aul-mv button:disabled{opacity:.35;cursor:default}.aul-mv svg{width:20px;height:20px;transform:rotate(90deg)}
+.aul-vazio{padding:60px 20px;text-align:center;font-size:17px;font-weight:600;color:var(--text2)}#auTreino{font-size:17px;margin-bottom:16px}
+#auQuemCorpo h3{display:flex;justify-content:space-between;margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.02em}#auQuemCorpo ul{list-style:none;margin:0 0 22px;padding:0}#auQuemCorpo li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:15px}#auQuemCorpo li b{font-weight:600;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}#auQuemCorpo .ok li b{color:#0B7A47}html[data-theme="dark"] #auQuemCorpo .ok li b{color:#5FD39A}
+.aul-gr.org{grid-template-columns:minmax(0,1fr);max-width:760px}
+.aul-gr.org,.aul-lst{gap:0;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(2,44,69,.05),0 12px 30px -10px rgba(2,44,69,.16)}
+.org .aul-c{flex-direction:row;align-items:center;border-radius:0;box-shadow:none;background:none;padding:10px 12px;border-top:1px solid var(--border)}.org .aul-c:first-child{border-top:0}.org .aul-c>.aul-capa{width:132px;border-radius:11px}.org .aul-tx{flex:1;min-width:0;padding:0 0 0 13px}.org .aul-ld{grid-row:1/9;grid-column:2}.org .aul-tx>:not(.aul-ld){grid-column:1}
+@media(max-width:900px){#v-aulas{padding-bottom:80px}}
+@media(max-width:760px){
+.aul-chips{flex-wrap:nowrap;overflow-x:auto;flex-basis:calc(100% + 32px);margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.aul-chips::-webkit-scrollbar{display:none}html .aul-chips button{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}html .aul-chips button.on{background:#fff;color:#022C45}html[data-theme="dark"] .aul-chips button.on{background:#fff;color:#022C45}
+.aul-dest{grid-template-columns:minmax(0,1fr);border-radius:24px;margin-bottom:26px}.aul-dt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:13px 16px 16px;gap:0 12px}.aul-dt>*{grid-column:1/-1}.aul-dt h2{font-size:20px;margin-top:3px}.aul-dt p{margin-top:5px;font-size:14.5px;grid-column:1}.aul-dt .aul-dp{grid-column:1;font-size:14.5px}.aul-dt .btn{grid-column:2;grid-row:3/5;margin:0;min-height:48px;padding:0 22px}
+.aul-tr{margin-bottom:26px}.aul-tr>header{margin-bottom:11px;padding:0 2px}.aul-tr h2{font-size:19px}.aul-tr header p{font-size:14px;margin-top:2px}.aul-pr{width:auto;min-width:112px}.aul-pr span{font-size:13px;white-space:nowrap}.aul-pr i{margin-top:6px}
+.aul-gr{grid-template-columns:minmax(0,1fr);gap:0;background:var(--card);border-radius:22px;overflow:hidden;padding:4px 0;box-shadow:0 1px 2px rgba(2,44,69,.05),0 12px 30px -10px rgba(2,44,69,.16)}
+.aul-c{flex-direction:row;align-items:center;border-radius:0;box-shadow:none;background:none;padding:6px 14px 6px 10px}.aul-c>.aul-capa{width:132px;border-radius:12px}.aul-c .aul-tx{flex:1;min-width:0;padding:0 0 0 12px;gap:2px 8px}.aul-tx>b{font-size:15px;line-height:1.22}
+.org .aul-c{padding:8px 10px}.org .aul-c>.aul-capa{width:84px}.aul-mv{gap:4px}
+}
 </style></body>
 </html>
