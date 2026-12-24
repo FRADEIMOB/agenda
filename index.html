@@ -9586,7 +9586,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 572;
+const APP_VERSAO = 573;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -22271,6 +22271,8 @@ window.mdLetPausa = v => { _mdLetPausa = v; };
 
 // ---------- gerência: guarda os números de cada um para o ranking de todos (corretor não lê os dados dos outros) ----------
 let _mdSinc = 0;
+/* v573: ao abrir, as pastas enviadas chegam depois e as docs saíam menores por 1 minuto. Agora o número só baixa se der o mesmo em duas conferências seguidas, no computador do gestor */
+const _mdBx = new Map(), mdBaixaOk = (k, v) => { const a = _mdBx.get(k), t = Date.now(); if (a && a.v === v) return t - a.t >= 100e3; _mdBx.set(k, { v, t }); return false; };
 async function sincMetasDia(forcar){
   if (!souGerente() || souCeo() || (!forcar && Date.now() - _mdSinc < 60e3) || !carregado.visitas) return; // v467: sincroniza a cada 1 min (era 3)
   _mdSinc = Date.now();
@@ -22286,7 +22288,7 @@ async function sincMetasDia(forcar){
       const meses = {}; dias.forEach(d => { (meses[d.slice(0, 7)] = meses[d.slice(0, 7)] || []).push(d); });
       Object.entries(meses).forEach(([m, ds]) => {
         const id = m + '_' + p.uid, ra = rankingAtiv.find(r => r.id === id) || {}, up = {};
-        [['vm','mdvm'],['vr','mdvr'],['docs','mddoc']].forEach(([k, c]) => ds.filter(d => k === 'docs' || curtos.has(d)).forEach(d => { const val = ((porUid.get(p.uid) || {})[d] || {})[k] || 0, ant = (ra[c] || {})[d] || 0; if (val !== ant && !(k === 'docs' && val < ant && (!souDono() || !window._avalCompleto))) { /* v393: só o gestor (que tem as docs dos grupos) pode baixar o número de docs; v428: e só com as avaliações do aparelho conferidas com a nuvem */ up[c] = up[c] || {}; up[c][d] = val; } }));
+        [['vm','mdvm'],['vr','mdvr'],['docs','mddoc']].forEach(([k, c]) => ds.filter(d => k === 'docs' || curtos.has(d)).forEach(d => { const val = ((porUid.get(p.uid) || {})[d] || {})[k] || 0, ant = (ra[c] || {})[d] || 0; if (val !== ant && !(k === 'docs' && val < ant && (!souDono() || !window._avalCompleto || EH_CELULAR || !mdBaixaOk(p.uid + d, val)))) { /* v393: só o gestor (que tem as docs dos grupos) pode baixar o número de docs; v428: e só com as avaliações do aparelho conferidas com a nuvem */ up[c] = up[c] || {}; up[c][d] = val; } }));
         if (Object.keys(up).length && n < 400) { b.set(doc(db,'ranking_ativ', id), { mes:m, uid:p.uid, nome:p.nome || '', equipe:p.equipe || '', ...up, atualizadoEm:Date.now() }, { merge:true }); n++; }
       });
     });
