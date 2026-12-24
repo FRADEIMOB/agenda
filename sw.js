@@ -19,7 +19,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(link);
   }));
 });
-// minha-agenda-v576 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v577 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda';
@@ -45,9 +45,10 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/sw.js')) return; // a conferência de versão sempre vai na internet
   if (url.pathname.endsWith('/natal-noel.json')) { e.respondWith(new Response('null', { status:404 })); return; } // v563: o Noel animado travava o iPhone (versões antigas guardadas no celular também param)
   const pagina = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname);
-  const rede = fetch(req, { cache:'no-cache' }).then(res => guardar(pagina ? './index.html' : req, res));
+  const rede = fetch(req, { cache:'no-cache' }).then(res => { const html = /text\/html/i.test(res.headers.get('content-type') || ''); return pagina ? (html ? guardar('./index.html', res) : res) : guardar(req, res); }); // v577: abrir uma imagem ou arquivo do site direto não troca mais a página guardada
   if (pagina) {
     // página: espera a internet no máximo 0,9 s; se demorar, abre a cópia guardada (e a nova fica guardada para a próxima)
+    if (/\.\w{2,5}$/.test(url.pathname) && !/\.html?$/.test(url.pathname)) { e.respondWith(rede); return; }
     e.respondWith(caches.match('./index.html').then(guardada => {
       if (!guardada) return rede.catch(() => caches.match('./index.html'));
       const espera = new Promise(r => setTimeout(() => r(guardada), 900));

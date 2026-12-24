@@ -4956,7 +4956,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
 
       <!-- EMPREENDIMENTOS (material de venda) -->
       <section class="view" id="v-empreendimentos">
-        <div class="page-head emp-head"><div><h1>Imóveis</h1><div class="sub" id="empSub">Fotos, valores, localização e material de venda para mandar ao cliente.</div></div>
+        <div class="page-head emp-head"><div><h1>Imóveis</h1><div class="sub" id="empSub"></div></div>
           <button class="btn btn-ghost hide" id="btnEmpGrupo" onclick="abrirWaLeitura('imoveis')">Ler grupo de imóveis</button></div>
         <div class="emp-filtros"><input id="empBusca" placeholder="Buscar imóvel ou construtora..." oninput="empFiltro=this.value;renderEmp()"><select id="empBairros" aria-label="Filtrar por bairro" onchange="empBairro=this.value;renderEmp()"></select></div>
         <div class="emp-chips" id="empChips"></div>
@@ -6021,12 +6021,12 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
         <div><label>Vagas</label><input id="empVagas" maxlength="8" placeholder="1"></div>
         <div><label>Banheiros</label><input id="empBanhos" maxlength="8" placeholder="1"></div>
       </div>
-      <div class="fg"><label>Resumo <span class="muted">(opcional)</span></label><textarea id="empDesc" rows="2" maxlength="300" placeholder="Ex.: 2 quartos, a partir de R$ 180 mil, entrega em 2027"></textarea></div>
+      <div class="fg"><label>Características</label><input id="empItens" maxlength="240" placeholder="Suíte, Varanda, Elevador, Piscina"></div><div class="fg"><label>Condições</label><textarea id="empDesc" rows="2" maxlength="300" placeholder="Entrada em até 10x no cartão"></textarea></div>
       <div class="row2"><div class="fg"><label>Construtora</label><input id="empConst" maxlength="60" placeholder="Ex.: Almeida e Viana"></div><div class="fg"><label>Contato da construtora</label><input id="empContato" maxlength="30" inputmode="tel" placeholder="83 9 9999-9999"></div></div>
       <div class="row2"><div class="fg"><label>Entrega / status</label><input id="empEntrega" maxlength="60" placeholder="Pronto, Entrega dezembro…"></div><div class="fg"><label>Avaliação</label><input id="empAval" maxlength="60" placeholder="R$ 522 mil"></div></div>
       <div class="fg"><label>Endereço</label><input id="empEnd" maxlength="160" placeholder="Rua, número, bairro"></div>
       <div class="fg"><label>Link do mapa <span class="muted">(opcional)</span></label><input id="empMapa" maxlength="300" inputmode="url" placeholder="https://maps.google.com/…"></div>
-      <div class="fg"><label>Unidades e condições <span class="muted">(opcional)</span></label><textarea id="empUnid" rows="4" maxlength="1500" placeholder="Apto 101 · R$ 237.000&#10;Fluxo: 10% de sinal…"></textarea></div>
+      <div class="fg"><label>Unidades</label><textarea id="empUnid" rows="4" maxlength="1500" placeholder="Apto 101: R$ 237.000"></textarea></div>
       <div class="rep-sec">Fotos</div>
       <div id="empFotosEd" class="ef-grid"></div>
       <div class="int-linha" style="margin:8px 0 4px"><button class="btn btn-ghost" onclick="document.getElementById('empFotoArq').click()">+ Adicionar fotos</button><input type="file" id="empFotoArq" class="hide" accept="image/*" multiple onchange="empAddFotos(this)"></div>
@@ -9592,7 +9592,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 576;
+const APP_VERSAO = 577;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -13195,7 +13195,7 @@ function renderEmp(){
   if ($('btnEmpGrupo')) { $('btnEmpGrupo').classList.toggle('hide', !souGerente() || souCeo()); $('btnEmpGrupo').title = htmlWaLeitInfo('imoveis').replace(/<[^>]+>/g, ''); }
   if (view !== 'empreendimentos') { if (EH_CELULAR && $('empLista') && $('empLista').firstChild) { $('empLista').innerHTML = ''; window._empN = 0; } return; } /* v575: fora da tela, a lista sai da memória */
   const t = norm(window.empFiltro || '');
-  const ger = souGerente() && !souCeo(), ajusta = e => e.fonte === 'whatsapp' && (Number(e.criadoEm) || 0) > Date.now() - 30 * 864e5 && (!precoMil(e) || !((e.nFotos || 0) > 0 || e.capa));
+  const ger = souGerente() && !souCeo(), ajusta = e => !precoMil(e) || !imvBairro(e);
   const ativos = empreendimentos.filter(e => !e.arquivado && (ger || precoMil(e) > 0)).filter(e => !window._empAjuste || ajusta(e)); // v448: sem preço só a gerência vê
   const nAj = ger ? empreendimentos.filter(e => !e.arquivado && ajusta(e)) : [];
   { const g = new Map(); ativos.forEach(e => { const b = bairroEmp(e); if (!b) return; const k = chaveBairro(b), x = g.get(k) || { nome:b, n:0 }; x.n++; if (/[à-ú]/i.test(b) && !/[à-ú]/i.test(x.nome)) x.nome = b; g.set(k, x); });
@@ -13206,41 +13206,27 @@ function renderEmp(){
     $('empBairros').classList.toggle('on', !!empBairro); }
   // v423: filtros rápidos (somam com a busca e o bairro); a lista continua do mais novo para o mais antigo
   const F = window._empF ||= { faixa:'', pronto:'', suite:false, fotos:false, novos:false };
-  const base = ativos.filter(e => (!empBairro || chaveBairro(bairroEmp(e)) === empBairro) && (!t || norm([e.nome, e.local, e.desc, e.construtora, e.endereco, e.contato].join(' ')).includes(t)));
+  const base = ativos.filter(e => (!empBairro || chaveBairro(bairroEmp(e)) === empBairro) && (!t || norm([e.nome, e.local, e.desc, e.construtora, e.endereco, e.contato, ...(e.itens || [])].join(' ')).includes(t)));
   const passa = (e, sem) => { const v = precoMil(e);
     if (sem !== 'faixa' && F.faixa) { const fx = EMP_FAIXAS.find(x => x[0] === F.faixa); if (!fx || !v || v < fx[2] || v > fx[3]) return false; }
-    if (sem !== 'pronto' && F.pronto === 'pronto' && !/pronto/i.test(e.entrega || '')) return false;
-    if (sem !== 'pronto' && F.pronto === 'planta' && (!e.entrega || /pronto/i.test(e.entrega))) return false;
-    if (sem !== 'suite' && F.suite && !(/su[ií]te/i.test([e.desc, e.nome].join(' ')) && !/sem su[ií]te|su[ií]te:\s*n/i.test(e.desc || ''))) return false;
+    if (sem !== 'pronto' && F.pronto === 'pronto' && !imvPronto(e)) return false;
+    if (sem !== 'pronto' && F.pronto === 'planta' && (!e.entrega || imvPronto(e))) return false;
+    if (sem !== 'suite' && F.suite && !(/su[ií]te/i.test([e.desc, e.nome, ...(e.itens || [])].join(' ')) && !/sem su[ií]te|su[ií]te:\s*n/i.test(e.desc || ''))) return false;
     if (sem !== 'fotos' && F.fotos && !((e.nFotos || 0) > 0 || e.capa)) return false;
         return true; };
   const l = base.filter(e => passa(e)).sort((a,b) => quandoEmp(b) - quandoEmp(a) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR')); // v366: os postados por último no grupo aparecem primeiro
   { const n = (k, extra) => base.filter(e => passa(e, k) && extra(e)).length, ch = (on, txt, js, cnt) => `<button class="${on ? 'on' : ''}" onclick="${js}">${txt}${cnt != null ? `<small>${cnt}</small>` : ''}</button>`;
     $('empChips').innerHTML = `<div class="grp">${EMP_FAIXAS.map(([k, txt, a, b]) => ch(F.faixa === k, txt, `empF('faixa','${k}')`, n('faixa', e => { const v = precoMil(e); return v && v >= a && v <= b; }))).join('')}</div>
-      <div class="grp">${ch(F.pronto === 'pronto', 'Pronto para morar', "empF('pronto','pronto')", n('pronto', e => /pronto/i.test(e.entrega || '')))}${ch(F.pronto === 'planta', 'Na planta', "empF('pronto','planta')", n('pronto', e => e.entrega && !/pronto/i.test(e.entrega)))}</div>
+      <div class="grp">${ch(F.pronto === 'pronto', 'Pronto para morar', "empF('pronto','pronto')", n('pronto', e => imvPronto(e)))}${ch(F.pronto === 'planta', 'Na planta', "empF('pronto','planta')", n('pronto', e => e.entrega && !imvPronto(e)))}</div>
       <div class="grp">${ch(F.suite, 'Com suíte', "empF('suite')")}${ch(F.fotos, 'Com fotos', "empF('fotos')")}</div>`;
     const algum = F.faixa || F.pronto || F.suite || F.fotos || empBairro || t;
     $('empRes').innerHTML = algum ? '<button class="link" onclick="empLimpar()">Limpar filtros</button>' : ''; $('empRes').classList.toggle('hide', !algum); }
-  { const nb = new Set(ativos.map(e => chaveBairro(bairroEmp(e))).filter(Boolean)).size; if ($('empSub')) $('empSub').textContent = `${ativos.length} imóve${ativos.length === 1 ? 'l' : 'is'}${nb ? ' em ' + nb + ' bairro' + (nb === 1 ? '' : 's') : ''} · fotos, valores, localização e material para mandar ao cliente`; }
-  const _pN = e => String(e.nome || '').split(' · '), _ehB = e => { const p = _pN(e); return p.length > 1 && bairroEmp(e) && chaveBairro(p[0]) === chaveBairro(bairroEmp(e)); };
-  const nomeCartao = e => _ehB(e) ? _pN(e)[1] : _pN(e)[0], consCartao = e => e.construtora || (_ehB(e) ? '' : (_pN(e)[1] || ''));
-  const monograma = e => nomeCartao(e).replace(/^(Residencial|Res\.|Edif[ií]cio|Ed\.|Casa)\s+/i, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'F';
-  const precoTxt = e => { const m = String(e.preco || '').toLowerCase().replace(/\s/g, '').match(/^(?:r\$)?(\d[\d.]*)(,\d+)?(mil|milh[aãoõ]e?s?|reais)?$/); if (m) { let n = Number(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2].slice(1) : '')); if (/^milh/.test(m[3] || '')) n *= 1e6; else if (n < 1000) n *= 1000; if (n >= 40000 && n <= 5e6) return 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits:0 }); } /* só padroniza preço simples e exato; o resto aparece como foi escrito */ return e.preco ? (/^r\$/i.test(e.preco) || !/\d/.test(e.preco) ? e.preco : 'R$ ' + e.preco) : ''; }; /* v568: preço sempre no mesmo formato */
-  const bonito = t => { t = String(t || '').trim(); return t.length > 4 && t === t.toUpperCase() && /[A-ZÀ-Ú]{3}/.test(t) ? t.toLowerCase().replace(/(^|[\s\-\/])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\s(Da|De|Do|Das|Dos|E)(?=\s)/g, m => m.toLowerCase()) : t; }, limpo = t => bonito(String(t || '').replace(/^[\s,;.\-]+/, ''));
+  { const nb = new Set(ativos.map(e => chaveBairro(bairroEmp(e))).filter(Boolean)).size; if ($('empSub')) $('empSub').textContent = `${ativos.length} imóve${ativos.length === 1 ? 'l' : 'is'}${nb ? ' em ' + nb + ' bairro' + (nb === 1 ? '' : 's') : ''}`; }
   // v437: a lista tinha 245 imóveis com as fotos de capa dentro da página (mais de 7 MB) e travava o celular: agora mostra 24 por vez e carrega mais ao rolar
   { const sig = JSON.stringify([t, empBairro, F]); if (window._empSig !== sig || !window._empN) { window._empSig = sig; window._empN = EH_CELULAR ? 10 : 24; } }
   const lTodos = l, lMostra = l.slice(0, window._empN);
-  const avisoAj = !ger ? '' : window._empAjuste ? `<div class="emp-aviso" style="grid-column:1/-1"><span>🏠 <b>Mostrando só os ${nAj.length} que precisam de ajuste.</b> Abra cada um e complete o preço ou as fotos.</span><button class="btn btn-sm" onclick="_empAjuste=false;renderEmp()">Mostrar todos</button></div>`
-    : nAj.length ? (() => { const sp = nAj.filter(e => !precoMil(e)).length, sf = nAj.filter(e => !((e.nFotos || 0) > 0 || e.capa)).length; return `<div class="emp-aviso" style="grid-column:1/-1"><span>🏠 <b>${nAj.length} imóve${nAj.length === 1 ? 'l' : 'is'} do grupo precisa${nAj.length === 1 ? '' : 'm'} de ajuste</b>${sp ? ' · ' + sp + ' sem preço' : ''}${sf ? ' · ' + sf + ' sem foto' : ''}</span><button class="btn btn-sm btn-primary" onclick="_empAjuste=true;renderEmp()">Ver e corrigir</button></div>`; })() : '';
-  $('empLista').innerHTML = avisoAj + (l.length ? lMostra.map(e => { const c = fotoCurta(capaDe(e)), n = (e.nFotos || 0), b = bairroEmp(e);
-    return `<div class="emp-capa-card emp-v2" role="button" tabindex="0" onclick="verEmp('${e.id}')" onkeydown="if(event.key==='Enter')verEmp('${e.id}')">
-      <div class="emp-capa" id="cap_${e.id}">${c ? `${EH_CELULAR ? '<i class="emp-fundo"></i>' : `<img class="emp-fundo" src="${esc(c)}" alt="" aria-hidden="true" loading="lazy">`}<img class="emp-foto" src="${esc(c)}" alt="${esc(e.nome)}" loading="lazy" onload="this.classList.toggle('enche',this.naturalWidth>this.naturalHeight*.92)" onerror="this.previousElementSibling.remove();this.remove()">` : `<span class="emp-mono">${esc(monograma(e))}</span>`}
-        ${b ? `<span class="emp-tag">${esc(bonito(b))}</span>` : ''}${precoTxt(e) ? `<span class="emp-preco-f"><small>a partir de</small>${esc(precoTxt(e))}</span>` : ''}
-        ${n > 1 ? `<button class="emp-car esq" onclick="event.stopPropagation();cardFoto('${e.id}',-1)" aria-label="Foto anterior">‹</button><button class="emp-car dir" onclick="event.stopPropagation();cardFoto('${e.id}',1)" aria-label="Próxima foto">›</button><i class="emp-n">${n} fotos</i>` : ''}</div>
-      <div class="emp-info"><b>${esc(bonito(nomeCartao(e)))}</b>${consCartao(e) || e.entrega ? `<span class="emp-sub">${esc([limpo(consCartao(e)), limpo(e.entrega)].filter(Boolean).join(' · '))}</span>` : ''}${e.desc ? `<em>${esc(e.desc)}</em>` : ''}</div>
-      ${fichaEmp(e)}
-      <div class="emp-pe">${precoTxt(e) ? `<div class="emp-p"><small>A partir de</small><b>${esc(precoTxt(e))}</b></div>` : ""}<span class="emp-views">${ICF.olho}${Number(e.views) || 0}</span><span class="emp-ver">Ver imóvel</span></div>
-    </div>`; }).join('') + (lTodos.length > lMostra.length ? `<div id="empMais" style="grid-column:1/-1;display:flex;justify-content:center;padding:8px 0 18px"><button class="btn btn-ghost" onclick="empMais()">Ver mais imóveis (${lTodos.length - lMostra.length})</button></div>` : '')
+  const avisoAj = !ger || (!nAj.length && !window._empAjuste) ? '' : `<div class="emp-aviso" style="grid-column:1/-1"><span><b>${nAj.length} ${nAj.length === 1 ? 'imóvel' : 'imóveis'} sem preço ou sem bairro</b></span><button class="btn btn-sm" onclick="_empAjuste=${!window._empAjuste};renderEmp()">${window._empAjuste ? 'Mostrar todos' : 'Ver'}</button></div>`;
+  $('empLista').innerHTML = avisoAj + (l.length ? lMostra.map(e => { return cartaoImv(e); }).join('') + (lTodos.length > lMostra.length ? `<div id="empMais" style="grid-column:1/-1;display:flex;justify-content:center;padding:8px 0 18px"><button class="btn btn-ghost" onclick="empMais()">Ver mais imóveis (${lTodos.length - lMostra.length})</button></div>` : '')
     : `<div class="card" style="grid-column:1/-1">${vazio(base.length || t || empBairro ? 'Nada encontrado' : 'Nenhum imóvel ainda', base.length || t || empBairro ? 'Tire um filtro ou toque em Limpar filtros.' : 'Os imóveis do grupo do WhatsApp aparecem aqui.')}</div>`);
   pintarIcones($('empLista'));
   { const m = document.getElementById('empMais'); if (m && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); empMais(); } }, { rootMargin:'600px' }); io.observe(m); } }
@@ -13260,8 +13246,8 @@ function fichaEmp(e){
 // setas no cartão: busca as fotos só quando alguém passa
 const fotosCache = {};
 window.cardFoto = async (id, d) => {
-  if (!fotosCache[id]) { try { fotosCache[id] = { i:0, l:(await getDocs(query(collection(db,'emp_fotos'), where('empId','==',id)))).docs.map(x => x.data()).sort((a,b) => (a.ordem || 0) - (b.ordem || 0)) }; } catch(e) { return; } }
-  const c = fotosCache[id]; if (!c.l.length) return;
+  if (!fotosCache[id]) { try { const e0 = empreendimentos.find(x => x.id === id); fotosCache[id] = { i:0, l:(await fotosEmp(e0)).filter(f => !f.tab) }; } catch(e) { return; } }
+  const c = fotosCache[id]; if (!c || !c.l.length) return;
   c.i = (c.i + d + c.l.length) % c.l.length;
   const box = $('cap_' + id); if (!box) return; let im = box.querySelector('img.emp-foto') || box.querySelector('img');
   if (!im) { im = document.createElement('img'); im.alt = ''; im.className = 'emp-foto'; box.prepend(im); }
@@ -13272,63 +13258,38 @@ let empVerId = null, empFotos = [], empFotoIdx = 0;
 window.verEmp = async id => {
   const e = empreendimentos.find(x => x.id === id); if (!e) return;
   empVerId = id; empFotos = []; empFotoIdx = 0;
-  $('evNome').textContent = e.nome; $('evLocal').textContent = e.local || '';
+  $('evNome').textContent = imvTitulo(e); $('evLocal').textContent = [imvEmp(e) ? imvBairro(e) : '', imvTipo(e) !== 'Apartamento' && imvEmp(e) ? imvTipo(e) : ''].filter(Boolean).join(' · ');
   $('evEditar').classList.toggle('hide', souCeo() || !(souGerente() || souCoord() || ['adm','marketing'].includes(perfil?.papel))); // v343: corretor, anjo e SDR só veem
   $('evCorpo').innerHTML = htmlEmpDetalhe(e, true);
-  abrir('empVerModal'); contarVisualEmp(id);
+  abrir('empVerModal'); $('evCorpo').scrollTop = 0; contarVisualEmp(id);
   try {
-    const sn = await getDocs(query(collection(db,'emp_fotos'), where('empId','==',id)));
-    empFotos = sn.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.ordem || 0) - (b.ordem || 0));
+    const lf = await fotosEmp(e); if (empVerId === id) empFotos = lf;
   } catch(err) { console.warn('fotos', err.message); }
   if (empVerId === id) $('evCorpo').innerHTML = htmlEmpDetalhe(e, false);
 };
-function htmlEmpDetalhe(e, carregando){
-  const drive = capaDe(e) && !e.capa ? [{ dados:capaDe(e) }] : [];
-  const fotos = empFotos.length ? empFotos : drive, f = fotos[empFotoIdx] || fotos[0];
-  return `${f ? `<div class="ev-galeria"><img class="ev-fundo" src="${esc(f.dados)}" alt="" aria-hidden="true"><img class="ev-foto" src="${esc(f.dados)}" alt="${esc(e.nome)} – foto ${empFotoIdx + 1}">
-      ${fotos.length > 1 ? `<button class="ev-seta esq" onclick="empFotoNav(-1)" aria-label="Foto anterior">‹</button><button class="ev-seta dir" onclick="empFotoNav(1)" aria-label="Próxima foto">›</button><i class="ev-cont">${empFotoIdx + 1} / ${fotos.length}</i>` : ''}</div>
-      ${fotos.length > 1 ? `<div class="ev-minis">${fotos.map((x, i) => `<button class="${i === empFotoIdx ? 'on' : ''}" onclick="empFotoIr(${i})"><img src="${esc(x.dados)}" alt="Foto ${i + 1}"></button>`).join('')}</div>` : ''}
-      ${empFotos.length ? `<div class="ev-foto-acoes"><button class="snooze" onclick="empFotoBaixar()">Baixar foto</button><button class="snooze wa" onclick="empFotoCompartilhar()">${IC.wa}Mandar fotos</button></div>` : ''}`
-    : carregando ? '<div class="ev-galeria vazio"><span class="muted">Carregando fotos…</span></div>' : `<div class="ev-galeria vazio"><span class="muted">Sem fotos ainda${souCeo() ? '' : ' · toque em Editar para adicionar'}</span></div>`}
-    ${e.preco ? `<div class="emp-preco" style="margin-top:14px"><strong>${esc(/^r\$/i.test(e.preco) ? e.preco : 'R$ ' + e.preco)}</strong><small>a partir de</small></div>` : ''}
-    ${fichaEmp(e).replace('emp-ficha', 'emp-ficha ev')}
-    ${e.desc ? `<p class="emp-desc" style="margin-top:14px">${esc(e.desc)}</p>` : ''}
-    ${htmlEmpInfo(e)}
-    <div class="rep-sec">Material de venda</div>
-    <div class="emp-mats">${(e.materiais || []).length ? e.materiais.map((m, i) => `<div class="emp-mat"><div style="min-width:0"><b>${esc(tituloMat(m))}</b>${m.titulo ? `<span>${esc(empTipoNome(m.tipo))}</span>` : ''}</div>
-      <div class="emp-acoes"><a class="snooze" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir</a><button class="snooze" onclick="empCopiar('${e.id}',${i})">Copiar</button><button class="snooze wa" onclick="empWhats('${e.id}',${i})">${IC.wa}Enviar</button></div></div>`).join('')
-      : '<div class="muted" style="font-size:13.5px">Nenhum link ainda.</div>'}</div>
-    ${e.atualizadoPorNome ? `<small class="muted" style="display:block;margin-top:12px">Atualizado por ${esc(primeiro(e.atualizadoPorNome))}${e.atualizadoEm ? ' em ' + new Date(e.atualizadoEm).toLocaleDateString('pt-BR') : ''}</small>` : ''}`;
-}
+function htmlEmpDetalhe(e, carregando){ const quem = souGerente() ? Object.entries(e.viewsU || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([u, n]) => `${esc(primeiro(((pessoasRk() || []).find(p => p.uid === u) || {}).nome || 'Alguém'))} (${n})`) : [];
+  return fichaImv(e, carregando) + (quem.length ? `<div class="ev-views">${ICF.olho}<b>${Number(e.views) || 0}</b> · ${quem.join(', ')}</div>` : ''); }
 // v337: construtora, entrega, avaliação, endereço com mapa, unidades e quem viu
 const mapaDe = e => e.mapa || (e.endereco ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([e.endereco, e.local, 'João Pessoa - PB'].filter(Boolean).join(', ')) : '');
-function htmlEmpInfo(e){
-  const tel = soDig(e.contato || ''), linhas = [['Construtora', e.construtora], ['Entrega', e.entrega], ['Avaliação', e.avaliacao], ['Endereço', e.endereco]].filter(x => x[1]);
-  const mp = mapaDe(e), quem = souGerente() ? Object.entries(e.viewsU || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([u, n]) => `${esc(primeiro(((pessoasRk() || []).find(p => p.uid === u) || {}).nome || 'Alguém'))} (${n})`) : [];
-  return `${linhas.length || tel || mp ? `<div class="ev-info">${linhas.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
-    <div class="ev-info-bts">${mp ? `<a class="snooze" href="${esc(mp)}" target="_blank" rel="noopener">Ver no mapa</a>` : ''}${tel.length >= 10 ? `<a class="snooze wa" href="https://wa.me/55${tel.replace(/^55/, '')}" target="_blank" rel="noopener">${IC.wa}Falar com a construtora</a>` : ''}</div>` : ''}
-    ${e.unidades ? `<div class="rep-sec">Unidades e condições</div><div class="ev-unid">${esc(e.unidades)}</div>` : ''}
-    <div class="ev-views">${ICF.olho}<b>${Number(e.views) || 0}</b> visualizaç${Number(e.views) === 1 ? 'ão' : 'ões'}${quem.length ? ` · quem mais viu: ${quem.join(', ')}` : ''}</div>`;
-}
 // conta a visualização (uma vez por pessoa a cada abertura do app)
 const _empVistos = new Set();
 function contarVisualEmp(id){
   if (!souAtivo() || souCeo() || _empVistos.has(id)) return; _empVistos.add(id);
   updateDoc(doc(db,'empreendimentos',id), { views:increment(1), ['viewsU.' + uidAtual]:increment(1), vistoEm:Date.now() }).catch(e => console.warn('visualização', e.code || e.message));
 }
-window.empFotoNav = d => { const n = empFotos.length || 1; empFotoIdx = (empFotoIdx + d + n) % n; const e = empreendimentos.find(x => x.id === empVerId); if (e) $('evCorpo').innerHTML = htmlEmpDetalhe(e, false); };
+window.empFotoNav = d => { const n = empFotos.filter(f => !f.tab).length || 1; empFotoIdx = (empFotoIdx + d + n) % n; const e = empreendimentos.find(x => x.id === empVerId); if (e) $('evCorpo').innerHTML = htmlEmpDetalhe(e, false); };
 window.empFotoIr = i => { empFotoIdx = i; empFotoNav(0); };
 const blobDeDataUrl = d => fetch(d).then(r => r.blob());
-window.empFotoBaixar = async () => { const f = empFotos[empFotoIdx]; if (!f) return; const e = empreendimentos.find(x => x.id === empVerId);
+window.empFotoBaixar = async () => { const f = empFotos.filter(x => !x.tab)[empFotoIdx]; if (!f) return; const e = empreendimentos.find(x => x.id === empVerId);
   const a = document.createElement('a'); a.href = f.dados; a.download = `${(e?.nome || 'foto').replace(/[^\wÀ-ú -]/g, '')} ${empFotoIdx + 1}.jpg`; document.body.appendChild(a); a.click(); a.remove(); };
 // no celular abre o "compartilhar" do aparelho com as fotos (dá para escolher o WhatsApp do cliente)
 window.empFotoCompartilhar = async () => {
-  const e = empreendimentos.find(x => x.id === empVerId); if (!empFotos.length) return;
+  const e = empreendimentos.find(x => x.id === empVerId), bf = empFotos.filter(f => !f.tab), txt = e ? textoImv(e) : ''; if (!bf.length) return;
   try {
-    const files = await Promise.all(empFotos.slice(0, 10).map(async (f, i) => new File([await blobDeDataUrl(f.dados)], `${(e?.nome || 'foto').replace(/[^\wÀ-ú -]/g, '')} ${i + 1}.jpg`, { type:'image/jpeg' })));
-    if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, text:e?.nome || '' }); return; }
+    const files = await Promise.all(bf.slice(0, 10).map(async (f, i) => new File([await blobDeDataUrl(f.dados)], `${(e ? imvTitulo(e) : 'foto').replace(/[^\wÀ-ú -]/g, '')} ${i + 1}.jpg`, { type:'image/jpeg' })));
+    if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, text:txt }); return; }
   } catch(err) { if (err.name === 'AbortError') return; }
-  toast('Este aparelho não manda várias fotos direto. Use "Baixar foto" e envie pelo WhatsApp.');
+  for (let i = 0; i < Math.min(bf.length, 10); i++) { empFotoIdx = i; await empFotoBaixar(); } empFotoIdx = 0; empFotoNav(0); try { await navigator.clipboard.writeText(txt); toast('Fotos baixadas e texto copiado'); } catch(err) { toast('Fotos baixadas'); }
 };
 window.editarDoVer = () => { const id = empVerId; fechar('empVerModal'); editarEmp(id); };
 // reduz a foto para caber no banco grátis (cerca de 150 KB) e faz a miniatura da capa
@@ -13363,23 +13324,22 @@ window.editarEmp = id => {
   if (souCeo()) { toast('Perfil CEO: só visualização'); return; }
   const e = id ? empreendimentos.find(x => x.id === id) : null; empEdit = e ? e.id : null;
   $('empTit').textContent = e ? 'Editar empreendimento' : 'Novo empreendimento';
-  $('empNome').value = e?.nome || ''; $('empLocal').value = e?.local || ''; $('empDesc').value = e?.desc || '';
+  $('empNome').value = e?.nome || ''; $('empLocal').value = e?.local || ''; $('empDesc').value = e?.desc || ''; if ($('empItens')) $('empItens').value = (e?.itens || []).join(', ');
   [['empPreco','preco'],['empArea','area'],['empQuartos','quartos'],['empVagas','vagas'],['empBanhos','banheiros'],['empConst','construtora'],['empContato','contato'],['empEntrega','entrega'],['empAval','avaliacao'],['empEnd','endereco'],['empMapa','mapa'],['empUnid','unidades']].forEach(([i,k]) => { if ($(i)) $(i).value = e?.[k] || ''; });
   $('empMats').innerHTML = (e?.materiais?.length ? e.materiais : [{ tipo:'fotos' }, { tipo:'tabela' }, { tipo:'book' }]).map(empLinhaMat).join('');
   $('empArqBtn').classList.toggle('hide', !e);
   empNovasFotos = []; empFotosExist = []; empFotosTirar = []; renderFotosEdit();
   abrir('empModal'); setTimeout(() => $('empNome').focus(), 200);
-  if (e) getDocs(query(collection(db,'emp_fotos'), where('empId','==',e.id))).then(sn => { if (empEdit !== e.id) return;
-    empFotosExist = sn.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.ordem || 0) - (b.ordem || 0)); renderFotosEdit(); }).catch(() => {});
+  if (e) fotosEmp(e).then(l => { if (empEdit !== e.id) return; empFotosExist = l; renderFotosEdit(); }).catch(() => {});
 };
 // grava as fotos novas, apaga as tiradas e atualiza a capa e a contagem
 async function gravarFotosEmp(empId, novas, tirar, existentes){
-  let ordem = Math.max(0, ...existentes.map(f => f.ordem || 0)) + 1;
-  for (const d of novas) await gravar(setDoc(doc(collection(db,'emp_fotos')), { empId, dados:d, ordem:ordem++, criadoPor:uidAtual, criadoEm:Date.now() }));
-  for (const id of tirar) await gravar(deleteDoc(doc(db,'emp_fotos',id)));
-  const primeira = existentes[0]?.dados || novas[0] || '';
-  const capa = primeira ? await comprimirFoto(primeira, 480, 0.6) : '';
-  await gravar(setDoc(doc(db,'empreendimentos',empId), { capa, nFotos:existentes.length + novas.length }, { merge:true }));
+  let ordem = Math.max(0, ...existentes.map(f => f.ordem || 0)) + 1; const e = empreendimentos.find(x => x.id === empId) || {}, ids = [];
+  for (const d of novas) { const ref = doc(collection(db,'emp_fotos')); ids.push(ref.id); await gravar(setDoc(ref, { empId, dados:d, ordem:ordem++, criadoPor:uidAtual, criadoEm:Date.now() })); }
+  for (const id of tirar) if (!fotoUsadaEmOutro(id, empId)) await gravar(deleteDoc(doc(db,'emp_fotos',id)));
+  const fica = existentes.filter(f => f.id && !tirar.includes(f.id)), boas = fica.filter(f => !f.tab), tabs = fica.filter(f => f.tab), igual = e.capa && boas[0] && (e.fotoIds || [])[0] === boas[0].id; // capa já recortada continua
+  const primeira = boas[0]?.dados || novas[0] || '', capa = igual ? e.capa : primeira ? await comprimirFoto(primeira, 560, 0.66) : '';
+  await gravar(setDoc(doc(db,'empreendimentos',empId), { capa, nFotos:boas.length + novas.length, nTab:tabs.length, fotoIds:[...boas.map(f => f.id), ...ids], tabIds:tabs.map(f => f.id) }, { merge:true }));
 }
 window.salvarEmp = async () => {
   const nome = $('empNome').value.trim().replace(/\s+/g, ' ');
@@ -13389,8 +13349,9 @@ window.salvarEmp = async () => {
   const dados = { nome:nome.slice(0, 80), local:$('empLocal').value.trim().slice(0, 80), desc:$('empDesc').value.trim().slice(0, 300), materiais:mats.slice(0, 30),
     preco:$('empPreco').value.trim().slice(0, 20), area:$('empArea').value.trim().slice(0, 12), quartos:$('empQuartos').value.trim().slice(0, 8), vagas:$('empVagas').value.trim().slice(0, 8), banheiros:$('empBanhos').value.trim().slice(0, 8),
     construtora:$('empConst').value.trim().slice(0, 60), contato:$('empContato').value.trim().slice(0, 30), entrega:$('empEntrega').value.trim().slice(0, 60), avaliacao:$('empAval').value.trim().slice(0, 60),
-    endereco:$('empEnd').value.trim().slice(0, 160), mapa:linkOk($('empMapa').value.trim()) ? $('empMapa').value.trim().slice(0, 300) : '', unidades:$('empUnid').value.trim().slice(0, 1500),
+    endereco:$('empEnd').value.trim().slice(0, 160), mapa:linkOk($('empMapa').value.trim()) ? $('empMapa').value.trim().slice(0, 300) : '', unidades:$('empUnid').value.trim().slice(0, 1500), itens:($('empItens') ? $('empItens').value : '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 14),
     atualizadoEm:Date.now(), atualizadoPor:uidAtual, atualizadoPorNome:perfil?.nome || '' };
+  { const ant = empEdit && empreendimentos.find(x => x.id === empEdit); if (ant && ant.nome !== dados.nome && typeof ant.emp === 'string') { const p = dados.nome.split(' · '); dados.emp = p.length > 1 ? (/^(apartamento|casa|studio|flat)$/i.test(p[1]) ? '' : p[1]) : p[0]; } }
   if (!empEdit) Object.assign(dados, { criadoEm:Date.now(), criadoPor:uidAtual, arquivado:false });
   try {
     const ref = empEdit ? doc(db,'empreendimentos',empEdit) : doc(collection(db,'empreendimentos'));
@@ -13403,13 +13364,109 @@ window.excluirEmp = async () => {
   const e = empreendimentos.find(x => x.id === empEdit); if (!e) return;
   if (!confirm(`Excluir ${e.nome}?\n\nUse quando o empreendimento não fizer mais parte. Ele e os links do material de venda saem do app.`)) return;
   try { const sn = await getDocs(query(collection(db,'emp_fotos'), where('empId','==',e.id))).catch(() => null);
-    if (sn) for (const d of sn.docs) await gravar(deleteDoc(doc(db,'emp_fotos',d.id)));
+    if (sn) for (const d of sn.docs) if (!fotoUsadaEmOutro(d.id, e.id)) await gravar(deleteDoc(doc(db,'emp_fotos',d.id)));
     await gravar(deleteDoc(doc(db,'empreendimentos',e.id))); fechar('empModal'); toast('Empreendimento excluído'); }
   catch(err) { toast('Erro: ' + (err.code === 'permission-denied' ? 'publique as regras novas do Firebase' : err.message)); }
 };
 // =====================================================================
 // v337: imóveis lidos do grupo do WhatsApp Web (aba do WhatsApp abre o app e manda os dados com as fotos)
 // =====================================================================
+/* ===== v577: Imóveis. Cartão e ficha só com dado do próprio imóvel; nada de texto cru do grupo na tela ===== */
+const IMV_IC = { vazio:'<svg viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 76V20l26-10v66M60 28l28 8v40M22 76h78M42 30h9M42 42h9M42 54h9M42 66h9M69 46h10M69 57h10M69 68h10"/></svg>',
+  foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.500 16l4.800-4.500 4 3.700 2.700-2.400 5.300 4.700"/><circle cx="15.500" cy="9.500" r="1.200"/></svg>',
+  pino:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>' };
+const imvPronto = e => /^(pronto|1ª etapa pronta)/i.test(String(e.entrega || '').trim());
+const imvEntrega = e => { const t = String(e.entrega || '').trim(); if (!t) return ''; const m = t.match(/^([a-zç]{3})[a-zç]*\s*(?:\/|de|-)\s*(\d{2,4})$/i); return m ? 'Entrega ' + m[1].toLowerCase() + '/' + (m[2].length === 2 ? '20' + m[2] : m[2]) : t.length > 34 ? t.slice(0, 33) + '…' : t; };
+const IMV_EM = { no:/^(altiplano|bessa|cristo|geisel|novo geisel|planalto|valentina|varj[aã]o|jos[eé] am[eé]rico|colibris|colinas|parque do sol|portal do sol|cui[aá]|castelo branco|jo[aã]o paulo|novo mil[eê]nio|jardim|alto do|ernani|bairro|condom[ií]nio)/i, nos:/^(banc[aá]rios|funcion[aá]rios)/i, nas:/^(ind[uú]strias)/i, na:/^(cidade das flores|ponta de)/i };
+const imvNoBairro = b => { b = String(b || '').trim(); if (!b) return ''; const p = IMV_EM.no.test(b) ? 'no' : IMV_EM.nos.test(b) ? 'nos' : IMV_EM.nas.test(b) ? 'nas' : IMV_EM.na.test(b) ? 'na' : 'em'; return p + ' ' + b; };
+const imvBairro = e => String(e.local || '').replace(/,\s*jo[aã]o pessoa.*$/i, '').replace(/^casa\s+/i, '').trim();
+const imvTipo = e => e.tipo || (/\bcasa\b/i.test([e.nome, e.local].join(' ')) ? 'Casa' : /\bstudio\b/i.test(e.nome || '') ? 'Studio' : /\bflat\b/i.test(e.nome || '') ? 'Flat' : 'Apartamento');
+const imvEmp = e => { if (typeof e.emp === 'string') return e.emp; const b = chaveBairro(bairroEmp(e)), p = String(e.nome || '').split(' · ').map(x => x.trim()).filter(x => x && !/^r\$|pre[cç]o a confirmar/i.test(x) && !(b && chaveBairro(x) === b) && !/^(apartamento|casa|im[oó]vel|studio|flat)s?$/i.test(x)); return p[0] || ''; };
+const imvTitulo = e => imvEmp(e) || [imvTipo(e), imvNoBairro(imvBairro(e))].filter(Boolean).join(' ');
+const imvReais = t => { const m = String(t || '').toLowerCase().replace(/\s/g, '').match(/^(?:r\$)?(\d[\d.]*)(,\d+)?(mil|milh[aãoõ]e?s?|reais)?$/); if (!m) return 0; let n = Number(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2].slice(1) : '')); if (/^milh/.test(m[3] || '')) n *= 1e6; else if (n < 5000) n *= 1000; return n; };
+const imvGrana = t => { const n = imvReais(t); return n ? 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits:0 }) : ''; };
+const imvAval = e => { const t = String(e.avaliacao || ''); return imvGrana(t) || (/\d{3}/.test(t) && t.length < 26 ? t : ''); };
+const imvUnid = e => String(e.unidades || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(': '); const nome = i > 0 ? l.slice(0, i) : l, r = i > 0 ? l.slice(i + 2).split(' · ') : []; const pr = r.length && /^r\$/i.test(r[0]) ? r.shift() : ''; return { nome, preco:pr, obs:r.join(' · ') }; });
+const imvLimpa = e => Array.isArray(e.itens) || !e.unidades || !/~|conversar|salvar contato|\(link\)|https?:/i.test(e.unidades);
+const imvCons = e => { const c = String(e.construtora || '').trim(); return !c || /^[\d,.;:)(\s]|comiss|avalia|entrega|obs|contato|quartos|unidades|apoio|[:;]$/i.test(c) ? '' : c; };
+const imvFatos = e => { const q = String(e.quartos || '').trim(), a = String(e.area || '').replace(/\s*m²?$/i, '').trim(), l = [];
+  if (a) l.push(a + ' m²'); if (q) l.push(/quarto|studio/i.test(q) ? q : q + (q === '1' ? ' quarto' : ' quartos')); if (e.vagas && !(e.itens || []).some(x => /vaga|garagem/i.test(x))) l.push(e.vagas + (String(e.vagas) === '1' ? ' vaga' : ' vagas')); if (e.banheiros) l.push(e.banheiros + (String(e.banheiros) === '1' ? ' banheiro' : ' banheiros')); return l; };
+// fotos: a lista de cada imóvel guarda quais fotos são dele (fotoIds) e quais são tabela ou folheto (tabIds)
+async function fotosEmp(e){
+  const porEmp = async () => (await getDocs(query(collection(db,'emp_fotos'), where('empId','==',e.id)))).docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+  if (!Array.isArray(e.fotoIds)) return porEmp();
+  const tab = new Set(e.tabIds || []), ids = [...e.fotoIds, ...tab], l = await Promise.all(ids.map(i => getDoc(doc(db,'emp_fotos',i)).then(s => s.exists() ? { id:s.id, ...s.data(), tab:tab.has(i) } : null).catch(() => null)));
+  const novas = (e.nFotos || 0) > e.fotoIds.length ? (await porEmp()).filter(f => !ids.includes(f.id) && (Number(f.criadoEm) || 0) > (Number(e.revisadoEm) || 0)) : [];
+  const boas = l.filter(f => f && !f.tab); return [...boas, ...novas, ...l.filter(f => f && f.tab)];
+}
+window.fotosEmp = fotosEmp;
+const fotoUsadaEmOutro = (id, empId) => empreendimentos.some(x => x.id !== empId && [...(x.fotoIds || []), ...(x.tabIds || [])].includes(id));
+function cartaoImv(e){
+  const c = fotoCurta(capaDe(e)), n = e.nFotos || 0, b = imvBairro(e), emp = imvEmp(e), cons = imvCons(e), pr = imvGrana(e.preco) || (/\d/.test(e.preco || '') ? e.preco : ''), av = imvAval(e), en = imvEntrega(e), vars = imvUnid(e).filter(u => u.preco).length > 1;
+  const it = (e.itens || []).slice(0, 4), fatos = [...imvFatos(e), ...it];
+  return `<article class="imv${c ? '' : ' sf'}" role="button" tabindex="0" onclick="verEmp('${e.id}')" onkeydown="if(event.key==='Enter')verEmp('${e.id}')">
+    <div class="imv-foto" id="cap_${e.id}">${c ? `<img class="emp-foto" src="${esc(c)}" alt="${esc(imvTitulo(e))}" loading="lazy" decoding="async" onerror="this.closest('.imv').classList.add('sf');this.remove()">` : ''}<span class="imv-vz">${IMV_IC.vazio}</span>
+      ${en ? `<span class="imv-ent${imvPronto(e) ? ' ok' : ''}">${esc(en)}</span>` : ''}${n > 1 ? `<span class="imv-n">${IMV_IC.foto}${n}</span><button class="imv-st esq" onclick="event.stopPropagation();cardFoto('${e.id}',-1)" aria-label="Foto anterior">‹</button><button class="imv-st dir" onclick="event.stopPropagation();cardFoto('${e.id}',1)" aria-label="Próxima foto">›</button>` : ''}</div>
+    <div class="imv-tx"><h3>${esc(imvTitulo(e))}</h3>${[emp ? b : '', cons && norm(cons) !== norm(emp) ? cons : ''].filter(Boolean).length ? `<p class="imv-lo">${[emp && b ? `${IMV_IC.pino}${esc(b)}` : '', cons && norm(cons) !== norm(emp) ? esc(cons) : ''].filter(Boolean).join('<i></i>')}</p>` : ''}
+      ${fatos.length ? `<p class="imv-ft"><span>${fatos.slice(0, 5).map(x => `<b>${esc(x)}</b>`).join(' ')}</span></p>` : ''}
+      <div class="imv-pr">${pr ? `<div>${vars ? '<small>A partir de</small>' : ''}<strong>${esc(pr)}</strong></div>` : '<div><strong class="sp">Preço a confirmar</strong></div>'}${av ? `<div class="imv-av"><small>Avaliação</small><b>${esc(av)}</b></div>` : ''}</div></div></article>`;
+}
+function fichaImv(e, carregando){
+  const boas = empFotos.filter(f => !f.tab), tabs = empFotos.filter(f => f.tab), extra = !empFotos.length && capaDe(e) ? [{ dados:capaDe(e) }] : [], fotos = boas.length ? boas : extra; if (empFotoIdx >= fotos.length) empFotoIdx = 0; const f = fotos[empFotoIdx];
+  const pr = imvGrana(e.preco) || (/\d/.test(e.preco || '') ? e.preco : ''), av = imvAval(e), un = imvLimpa(e) ? imvUnid(e) : [], vars = un.filter(u => u.preco).length > 1, tel = soDig(e.contato || '').slice(0, 13), nomeCt = String(e.contato || '').replace(/\s*·?\s*(\+?55\s*)?\(?\d{2}\)?[\s\d.‑-]{8,}.*/, '').trim(), mp = mapaDe(e), cons = imvCons(e), mats = e.materiais || [];
+  const linhas = [['Entrega', imvEntrega(e).replace(/^Entrega /, '')], ['Construtora', cons], ['Contato', nomeCt], ['Endereço', e.endereco]].filter(x => x[1]), desc = Array.isArray(e.itens) || !/~|venda:|bairro:|avalia[cç][aã]o:?\s*r?\$/i.test(e.desc || '') ? e.desc : '';
+  return `${f ? `<div class="ev-galeria"><img class="ev-fundo" src="${esc(f.dados)}" alt="" aria-hidden="true"><img class="ev-foto" src="${esc(f.dados)}" alt="${esc(imvTitulo(e))}, foto ${empFotoIdx + 1}" onclick="imvZoom(this.src)">
+      ${fotos.length > 1 ? `<button class="ev-seta esq" onclick="empFotoNav(-1)" aria-label="Foto anterior">‹</button><button class="ev-seta dir" onclick="empFotoNav(1)" aria-label="Próxima foto">›</button><i class="ev-cont">${empFotoIdx + 1} / ${fotos.length}</i>` : ''}</div>
+      ${fotos.length > 1 ? `<div class="ev-minis">${fotos.map((x, i) => `<button class="${i === empFotoIdx ? 'on' : ''}" onclick="empFotoIr(${i})"><img src="${esc(x.dados)}" alt="Foto ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}` : carregando && (e.nFotos || e.nTab) ? '<div class="ev-galeria vazio"><span class="muted">Carregando fotos…</span></div>' : ''}
+    <div class="imv-vl"><div>${vars ? '<small>A partir de</small>' : '<small>Venda</small>'}<strong>${esc(pr || 'A confirmar')}</strong></div>${av ? `<div><small>Avaliação</small><strong class="v">${esc(av)}</strong></div>` : ''}</div>
+    ${imvFatos(e).length || (e.itens || []).length ? `<div class="imv-tags">${imvFatos(e).map(x => `<b>${esc(x)}</b>`).join('')}${(e.itens || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    <div class="imv-bts">${mp ? `<a class="btn btn-ghost" href="${esc(mp)}" target="_blank" rel="noopener">${IMV_IC.pino}Mapa</a>` : ''}${tel.length >= 10 ? `<a class="btn btn-ghost wa" href="https://wa.me/55${tel.replace(/^55(?=\d{10})/, '')}" target="_blank" rel="noopener">${IC.wa}Construtora</a>` : ''}${boas.length ? `<button class="btn btn-primary" onclick="empFotoCompartilhar()">Mandar fotos</button>` : ''}</div>
+    ${un.length ? `<div class="imv-sec">Unidades</div><div class="imv-un">${un.map(u => `<div class="${/vendid|reservad/i.test(u.obs + u.nome) ? 'fora' : ''}"><span>${esc(u.nome)}${u.obs ? `<small>${esc(u.obs)}</small>` : ''}</span>${u.preco ? `<b>${esc(u.preco)}</b>` : ''}</div>`).join('')}</div>` : ''}
+    ${desc ? `<div class="imv-sec">Condições</div><p class="imv-cd">${esc(desc)}</p>` : ''}
+    ${linhas.length ? `<div class="imv-sec">Informações</div><dl class="imv-dl">${linhas.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${tabs.length ? `<div class="imv-sec">Tabela e folheto</div><div class="imv-tb">${tabs.map((x, i) => `<button onclick="imvZoom(this.firstElementChild.src)"><img src="${esc(x.dados)}" alt="Tabela ${i + 1}" loading="lazy"></button>`).join('')}</div>` : ''}
+    ${mats.length ? `<div class="imv-sec">Material de venda</div><div class="emp-mats">${mats.map((m, i) => `<div class="emp-mat"><div style="min-width:0"><b>${esc(tituloMat(m))}</b>${m.titulo ? `<span>${esc(empTipoNome(m.tipo))}</span>` : ''}</div>
+      <div class="emp-acoes"><a class="snooze" href="${esc(m.link)}" target="_blank" rel="noopener">Abrir</a><button class="snooze" onclick="empCopiar('${e.id}',${i})">Copiar</button><button class="snooze wa" onclick="empWhats('${e.id}',${i})">${IC.wa}Enviar</button></div></div>`).join('')}</div>` : ''}`;
+}
+// foto ou tabela em tela cheia (toque fecha; pinça amplia)
+window.imvZoom = src => { let z = $('imvZm'); if (z) z.remove(); z = document.createElement('div'); z.id = 'imvZm'; z.innerHTML = `<button aria-label="Fechar">×</button><div><img src="${esc(src)}" alt=""></div>`; const f = () => { z.remove(); removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') f(); }; addEventListener('keydown', k); z.onclick = ev => { if (ev.target.tagName === 'IMG') { z.classList.toggle('gr'); return; } f(); }; document.body.appendChild(z); };
+const textoImv = e => [imvTitulo(e) + (imvEmp(e) && imvBairro(e) ? ', ' + imvBairro(e) : ''), [...imvFatos(e), ...(e.itens || []).slice(0, 5)].join(', '), imvGrana(e.preco) ? (imvUnid(e).filter(u => u.preco).length > 1 ? 'A partir de ' : '') + imvGrana(e.preco) : '', imvEntrega(e)].filter(Boolean).join('\n');
+/* ---------- leitura do grupo: cada campo só sai do rótulo dele; o que não tem rótulo não vira dado ---------- */
+const LER_ROT = [['local',/^bairro\b/i],['preco',/^(venda|valor|pre[cç]o)\b/i],['avaliacao',/^avalia[cç][aã]o\b/i],['entrega',/^(prazo(\s+de)?\s+entrega|previs[aã]o(\s+de)?\s+entrega|entrega|status)\b/i],['suite',/^su[ií]te\b/i],['varanda',/^varanda\b/i],['endereco',/^(localiza[cç][aã]o|endere[cç]o)\b/i],['obs',/^(observa[cç][oõaã][oe]?s?|obs)\b\.?/i],['contato',/^contato\b/i],['construtora',/^construtora\b/i]];
+const LER_ITENS = [['Elevador',/\belevador\b/i],['Piscina',/\bpiscinas?\b/i],['Área gourmet',/gourmet/i],['Academia',/academia|fitness/i],['Playground',/playground|parque infantil|brinquedoteca/i],['Salão de festas',/sal[aã]o de festas/i],['Vaga privativa',/(vagas?|garage(m|ns))[^.\n]{0,24}(privativ|individua|fix)/i],['Garagem rotativa',/(vagas?|garage(m|ns))[^.\n]{0,24}rotativ/i],['Quintal',/\bquintal\b/i]];
+const LER_COND = /entrada|parcel|boleto|cart[aã]o|sinal|itbi|cart[oó]rio|documenta|doc\.? inclu|apoio [aà] produ|desconto|aceita|financia/i;
+function lerImovel(texto){
+  const ls = String(texto || '').replace(/[\u200e\u200f\u2060]/g, '').replace(/[*_~]/g, '').split('\n').map(l => l.replace(/^[\s•·\-–>❌✅📍🏠]+/u, '').trim()).filter(Boolean), c = {}; let at = 'topo';
+  ls.forEach(l => { if (/^https?:|^encaminhad|^~|^\d{1,2}:\d{2}$|conversar$|salvar contato$/i.test(l)) return; const h = LER_ROT.find(([, re]) => re.test(l)); if (h) { at = h[0]; l = l.replace(h[1], '').replace(/^\s*[:\-–]\s*/, '').trim(); } if (l) (c[at] ||= []).push(l); });
+  const topo = (c.topo || []).filter(l => !/^r\$/i.test(l)), todo = ls.join('\n'), o = { local:'', emp:'', tipo:'', preco:'', avaliacao:'', entrega:'', area:'', quartos:'', construtora:'', contato:'', endereco:'', itens:[], desc:'', unidades:'' };
+  const vis = Object.values(c).flat().join('\n'), val = t => { const m = String(t || '').match(/(\d{2,3}(?:\.\d{3})+(?:,\d{2})?|\d{2,4}(?:,\d+)?\s*(?:mil|k)\b|\d(?:,\d+)?\s*milh)/i); if (!m) return 0; let s = m[1].toLowerCase().replace(/\s/g, ''); const mil = /mil$|k$/.test(s), mi = /milh$/.test(s); let n = Number(s.replace(/[a-z]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); if (mi) n *= 1e6; else if (mil) n *= 1000; return n >= 40000 && n <= 9e6 ? Math.round(n) : 0; }, gr = n => n ? 'R$ ' + n.toLocaleString('pt-BR') : '';
+  let b = (c.local || [])[0] || topo[0] || ''; { const m = b.match(/^([^()]+)\(([^)]+)\)/); if (m) { b = m[1]; if (!/t[eé]rreo|[aá]rea|normal|\bc\/|usad/i.test(m[2])) o.emp = m[2].trim(); } }
+  b = b.replace(/[.:;,]+$/, '').trim(); o.tipo = /^casa\b|\bcasas?\b/i.test(b + ' ' + (topo[0] || '')) ? 'Casa' : 'Apartamento'; b = b.replace(/^casas?\s+((no|na|em|do|da)\s+)?/i, '').trim(); if (b && b.length <= 34 && !/\d{3}|venda|ap(ar)?t/i.test(b)) { const k = chaveBairro(b), ig = empreendimentos.map(imvBairro).find(x => x && chaveBairro(x) === k && x !== x.toUpperCase()); o.local = ig || tituloPt(b); }
+  if (!o.emp) { const m = (topo[1] || '').match(/^\(([^)]{4,40})\)$/); if (m && !/t[eé]rreo|[aá]rea|normal|usad|venda/i.test(m[1])) o.emp = m[1].trim(); }
+  const nomeTx = (todo.match(/\b((?:residencial|res\.|condom[ií]nio|edif[ií]cio|ed\.)\s+[^\n,.;:(]{3,38})/i) || [])[1]; if (!o.emp && nomeTx && !/fechado|clube|com |de alto/i.test(nomeTx)) o.emp = nomeTx.trim(); if (o.emp) o.emp = tituloPt(o.emp).slice(0, 46);
+  const pls = (c.preco || []).flatMap(l => l.split(/(?=r\$)/i)).map(l => ({ n:val(l), t:(l.match(/\(([^)]+)\)/) || [])[1] || '' })).filter(x => x.n);
+  if (!pls.length) ls.forEach(l => { if (/\bvenda\b/i.test(l) || (!pls.length && /^r\$/i.test(l) && !/avalia|entrada|sinal|comiss|parcel/i.test(l))) { const n = val(l); if (n) pls.push({ n, t:'' }); } });
+  if (pls.length) { o.preco = gr(Math.min(...pls.map(x => x.n))); if (pls.length > 1 && pls.every(x => x.t)) o.unidades = pls.map(x => (/^ap(to|artamento)?\.?\s*(normal)?$/i.test(x.t) ? 'Apartamento' : x.t.charAt(0).toUpperCase() + x.t.slice(1)) + ': ' + gr(x.n)).join('\n'); }
+  let av = val((c.avaliacao || []).join(' ')); if (!av) { const l = ls.find(x => /avalia[cç][aã]o\b|avaliad[oa]/i.test(x) && val(x)); av = l ? val(l) : 0; } o.avaliacao = gr(av);
+  { const t = (c.entrega || []).join(' ') || (vis.match(/entrega[^\n]{0,40}/i) || [])[0] || ''; const m = t.match(/(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*(?:\/|de|-)?\s*(\d{4}|\d{2})\b/i), n = t.match(/\b(0?[1-9]|1[0-2])\s*\/\s*(\d{4}|\d{2})\b/), MS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'], cap = x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(), an = y => y.length === 2 ? '20' + y : y;
+    o.entrega = m ? cap(m[1]) + '/' + an(m[2]) : n ? cap(MS[Number(n[1]) - 1]) + '/' + an(n[2]) : /pront[oa]|entregue|habite/i.test(t) || (!t && /pront[oa] (para|pra) morar/i.test(vis)) ? 'Pronto' : ''; }
+  { const m = vis.match(/\b(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:m²|m2|m\b(?!\s*(?:d[aeo]|lin)))/i), q = vis.split('\n').filter(l => !/op[cç][oõ]es|tamb[eé]m/i.test(l)).join('\n').match(/\b0?([1-5])(?:\s*(e|ou|a)\s*0?([1-5]))?\s*(?:quartos?|qtos?\.?|qts?|dormit)/i); if (m) o.area = m[1].replace('.', ','); if (q) o.quartos = q[3] ? q[1] + ' e ' + q[3] : q[1]; }
+  o.construtora = String((c.construtora || [])[0] || '').slice(0, 40); { const ct = (c.contato || []).slice(0, 2).join(' '), tel = (ct.match(/(?:\+?55\s*)?\(?\d{2}\)?[\s\d.‑-]{8,}/) || [])[0] || ''; const sua = t => t.length > 4 && t === t.toUpperCase() ? tituloPt(t) : t; o.contato = [sua(ct.replace(tel, '').replace(/[()·\s]+$/, '').trim()).slice(0, 24), tel.replace(/^\+?55\s*/, '').replace(/‑/g, '-').trim()].filter(Boolean).join(' · ').slice(0, 44); }
+  o.endereco = String((c.endereco || []).find(l => !/^https?:/i.test(l)) || (vis.match(/\b((?:rua|r\.|av\.?|avenida)\s+[A-ZÀ-Ú][^\n]{4,90})/) || [])[1] || '').slice(0, 140);
+  const sim = t => /^(sim|com e sem|sem e com|com)\b/i.test(t || ''), mis = t => /com e sem|sem e com/i.test(t || ''), su = (c.suite || [])[0], va = (c.varanda || [])[0];
+  if (/^[2-4]$/.test(su || '')) o.itens.push(su + ' suítes'); else if (su != null ? sim(su) : /\bsu[ií]tes?\b/i.test(vis) && !/sem su[ií]te/i.test(vis)) o.itens.push(mis(su) ? 'Opções com suíte' : 'Suíte'); if (va != null ? sim(va) || /^[1-3]$/.test(va) : /\bvaranda\b/i.test(vis) && !/sem varanda/i.test(vis)) o.itens.push(mis(va) ? 'Opções com varanda' : 'Varanda');
+  LER_ITENS.forEach(([n, re]) => { if (re.test(vis)) o.itens.push(n); }); if (/t[eé]rreo[^\n]{0,14}([aá]rea|c\/)/i.test(vis) || /[aá]rea (externa )?privativa/i.test(vis)) o.itens.push('Área privativa');
+  o.desc = [...new Set((c.obs || []).concat(topo.slice(1)).flatMap(l => l.split(/(?<=[.;])\s+/)).map(l => l.trim()).filter(l => LER_COND.test(l) && !/comiss|corretor|reserva/i.test(l) && l.length < 120))].slice(0, 3).join('. ').replace(/\.\./g, '.').slice(0, 220);
+  return o;
+}
+// um bloco do grupo por imóvel: o ❌ fecha o bloco; se dois anúncios vierem no mesmo bloco, separa na linha do bairro
+function separarImoveis(msgs){
+  const bl = []; let at = null; const novo = () => { at = { textos:[], fotos:[], em:0, waId:'' }; bl.push(at); }, anuncio = t => /(^|\n)\s*[*_]*\s*(venda|valor|r\$)/i.test(t) && /(^|\n)[^\n]{3,40}\n/.test(t + '\n');
+  (msgs || []).forEach(m => { const t = String(m.texto || '').trim(), sep = /^[\s❌✖️🚫⛔xX]{1,6}$/u.test(t) && /[❌✖🚫⛔]/u.test(t); if (sep) { at = null; return; } if (!at) novo(); if (t && anuncio(t) && at.textos.some(anuncio)) novo(); if (t) at.textos.push(t); (m.fotos || []).forEach(f => at.fotos.push(f)); at.em = Math.max(at.em, Number(m.em) || 0); at.waId ||= m.id || ''; });
+  return bl.filter(b => b.textos.length).map(b => ({ ...lerImovel(b.textos.find(anuncio) || b.textos.join('\n')), fotos:b.fotos, em:b.em, waId:b.waId }));
+}
+Object.assign(window, { lerImovel, separarImoveis });
+const mesmoImovel = x => { const k = v => norm(String(v || '')).replace(/[^a-z0-9]/g, ''), b = chaveBairro(imvBairro(x)); return empreendimentos.find(e => x.waId && e.waId === x.waId) || empreendimentos.find(e => !e.arquivado && x.emp && k(imvEmp(e)) === k(x.emp) && k(x.emp).length > 4) || empreendimentos.find(e => !e.arquivado && /\d/.test(x.endereco || '') && k(e.endereco).slice(0, 26) === k(x.endereco).slice(0, 26) && k(x.endereco).length > 12) || empreendimentos.find(e => !e.arquivado && b && chaveBairro(imvBairro(e)) === b && precoMil(e) && precoMil(e) === precoMil(x) && k(e.contato) && k(e.contato) === k(x.contato) && !(x.emp && imvEmp(e))) || null; };
 let empWa = [], _empWaOrig = null;
 // cartões quebrados de importações antigas (sem nome de verdade)
 const empQuebrado = e => /^\W*\[?Encaminhad|^\W*Localiza|\.pdf$|^Sem nome|^Torre \d+$|^APARTAMENTOS$|^Condom[ií]nio R$/i.test(String(e.nome || '').trim());
@@ -13506,10 +13563,10 @@ let _matFila = Promise.resolve();
 function anexarMaterialWa(d, origem){
   _matFila = _matFila.then(async () => { let ok = 0, err = '', n = 0;
     try { if (!souAtivo() || souCeo()) throw new Error('sem permissão');
-      const r = d.ref || {}, e = (r.waId && empreendimentos.find(x => x.waId === r.waId)) || (r.chaveWa && empreendimentos.find(x => x.chaveWa === r.chaveWa)) || empreendimentos.find(x => norm(x.nome) === norm(r.nome || ''));
+      const r = d.ref || {}, e = (r.id && empreendimentos.find(x => x.id === r.id)) || (r.waId && empreendimentos.find(x => x.waId === r.waId)) || (r.nome && empreendimentos.find(x => !x.arquivado && norm(x.nome) === norm(r.nome)));
       if (!e) throw new Error('imóvel não achado');
       const fotos = d.tipo === 'frade-pdf' ? await paginasPdf(d.buf, d.max) : (d.fotos || []).filter(f => typeof f === 'string' && f.startsWith('data:image/') && f.length < 900000);
-      const exist = (await getDocs(query(collection(db,'emp_fotos'), where('empId','==',e.id)))).docs.map(x => ({ id:x.id, ...x.data() })).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+      const exist = await fotosEmp(e);
       const ja = new Set(exist.map(f => String(f.dados || '').slice(-200))), novas = fotos.filter(f => !ja.has(f.slice(-200))).slice(0, Math.max(0, 20 - exist.length));
       if (novas.length) await gravarFotosEmp(e.id, novas, [], exist); n = novas.length; ok = 1;
     } catch(e) { err = e.message; }
@@ -13538,28 +13595,32 @@ function nomeEmpPadrao(x){
 }
 window.nomeEmpPadrao = nomeEmpPadrao;
 function salvarEmpWaAuto(x, origem){
-  const nomeOrig = x.nome; try { x = { ...x, nome:nomeEmpPadrao(x) }; } catch(e) {}
-  _ewFila = _ewFila.then(async () => { let ok = 0;
-    try { if (!souAtivo() || souCeo()) throw new Error('sem permissão');
-      // v423: o mesmo imóvel do grupo é achado pela mensagem do cartão (waId) ou por bairro + preço + contato (chaveWa), e só depois pelo nome
-      const chaveDe = e => e.chaveWa || [norm(e.local || '').replace(/^casa /, '').replace(/, joao pessoa$/, ''), (() => { const m = String(e.preco || '').replace(/\s/g, '').match(/(\d[\d.]*)/); if (!m) return ''; let n = Number(m[1].replace(/\./g, '')); if (n >= 1000) n = Math.round(n / 1000); return n ? String(n) : ''; })(), norm(e.contato || '').split(' ')[0]].join('|');
-      const ex = (x.waId && empreendimentos.find(e => e.waId === x.waId)) || (x.chaveWa && empreendimentos.find(e => chaveDe(e) === x.chaveWa)) || empreendimentos.find(e => norm(e.nome) === norm(x.nome) || norm(e.nome) === norm(nomeOrig)), ref = ex ? doc(db,'empreendimentos',ex.id) : doc(collection(db,'empreendimentos')), tx = (v, m) => String(v || '').trim().slice(0, m);
-      const dados = { nome:tx(x.nome, 80), local:tx(x.local, 80), desc:tx(x.desc, 300), preco:tx(x.preco, 20), area:tx(x.area, 12), quartos:tx(x.quartos, 8), construtora:tx(x.construtora, 60), contato:tx(x.contato, 30), entrega:tx(x.entrega, 60), avaliacao:tx(x.avaliacao, 60),
-        endereco:tx(x.endereco, 160), mapa:linkOk(x.mapa || '') ? tx(x.mapa, 300) : '', unidades:tx(x.unidades, 1500), fonte:'whatsapp', fonteGrupo:tx(x.grupo, 60), waId:tx(x.waId, 60), chaveWa:tx(x.chaveWa, 120), atualizadoEm:Date.now(), atualizadoPor:uidAtual, atualizadoPorNome:perfil?.nome || '' };
-      if (ex) ['nome','desc','local','preco','contato','avaliacao','entrega'].forEach(k => { if (ex[k]) delete dados[k]; }); // v423: não troca o que já foi arrumado à mão
-      { const em = Number(x.em) || (ex ? 0 : Date.now()); if (em && em > (Number(ex?.postadoEm) || 0)) dados.postadoEm = em; } // v366: quando foi postado no grupo (ordem da aba Imóveis)
-      Object.keys(dados).forEach(k => { if (dados[k] === '' && ex && ex[k]) delete dados[k]; if (ex && x.soFotos && !['atualizadoEm','atualizadoPor','atualizadoPorNome'].includes(k) && ex[k]) delete dados[k]; });
-      if (!ex) Object.assign(dados, { criadoEm:Date.now(), criadoPor:uidAtual, arquivado:false, materiais:[], views:0 });
-      const ate = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('demorou para gravar')), ms))]); // v423: nunca trava a fila
-      await ate(gravar(setDoc(ref, dados, { merge:true })), 25000);
-      const fotos = [...new Set((x.fotos || []).filter(f => typeof f === 'string' && f.startsWith('data:image/') && f.length < 900000))].slice(0, 15); // sem foto repetida
-      if (fotos.length) { const exist = ex ? (await getDocs(query(collection(db,'emp_fotos'), where('empId','==',ref.id)))).docs.map(d => ({ id:d.id, ...d.data() })) : [];
-        if (fotos.length >= exist.length) await ate(gravarFotosEmp(ref.id, fotos, exist.map(f => f.id), []), 120000); } /* v341: trocarFotos = fotos em boa qualidade (abertas no visualizador do WhatsApp) substituem as miniaturas */
-      ok = 1; _ewAutoN++; toast(`Imóveis do WhatsApp: ${_ewAutoN} salvo${_ewAutoN === 1 ? '' : 's'} (${x.nome})`);
-    } catch(e) { toast('Erro em ' + x.nome + ': ' + e.message); }
-    try { origem.postMessage({ tipo:'frade-emp-ok', nome:nomeOrig, ok }, 'https://web.whatsapp.com'); } catch(e) {}
+  const nomeOrig = x.nome;
+  _ewFila = _ewFila.then(async () => { let ok = 0, id = '';
+    try { const r = await gravarImovelLido(x); ok = r.ok; id = r.id; _ewAutoN++; toast(`Imóveis do WhatsApp: ${_ewAutoN}`); } catch(e) { toast('Erro em ' + (nomeOrig || 'imóvel') + ': ' + e.message); }
+    try { origem.postMessage({ tipo:'frade-emp-ok', nome:nomeOrig, ok, id }, 'https://web.whatsapp.com'); } catch(e) {}
   });
 }
+/* v577: grava um imóvel lido do grupo. Se vier a mensagem inteira (x.texto), os campos saem só dela.
+   Só junta com um que já existe pela mensagem, pelo nome do empreendimento, pelo endereço ou por bairro + preço + contato.
+   Imóvel que já existe: preenche o que falta e atualiza preço, avaliação e entrega se a mensagem for mais nova. Foto não troca de imóvel. */
+async function gravarImovelLido(x){
+  if (!souAtivo() || souCeo()) throw new Error('sem permissão');
+  const lido = x.texto ? lerImovel(x.texto) : {}, tx = (v, m) => String(v || '').trim().slice(0, m), v = { ...x, ...Object.fromEntries(Object.entries(lido).filter(([, y]) => Array.isArray(y) ? y.length : y)) };
+  if (x.texto) ['desc','unidades','construtora','contato','avaliacao','entrega','endereco','area','quartos'].forEach(k => { v[k] = lido[k] || ''; });
+  const ex = mesmoImovel(v), em = Number(x.em) || Date.now(), nova = !ex || em > (Number(ex.postadoEm) || 0), mil = precoMil(v) || (ex ? precoMil(ex) : 0), emp = tx(v.emp || (ex ? imvEmp(ex) : ''), 46), tipo = v.tipo || (ex ? imvTipo(ex) : 'Apartamento'), local = tx(ex && ex.local ? imvBairro(ex) : imvBairro(v), 60);
+  const c = { nome:[local || 'Imóvel', emp || tipo, mil ? 'R$ ' + mil + ' mil' : 'preço a confirmar'].join(' · ').slice(0, 80), emp, tipo, local, preco:tx(v.preco, 20), avaliacao:tx(v.avaliacao, 60), entrega:tx(v.entrega, 60), area:tx(v.area, 12), quartos:tx(v.quartos, 8), construtora:tx(v.construtora, 60), contato:tx(v.contato, 44), endereco:tx(v.endereco, 160), desc:tx(v.desc, 300), unidades:tx(v.unidades, 1500), itens:(v.itens || []).slice(0, 14) }, dados = {};
+  Object.entries(c).forEach(([k, y]) => { const tem = ex && (Array.isArray(ex[k]) ? ex[k].length : ex[k]), vem = Array.isArray(y) ? y.length : y; if (!vem) { if (!ex) dados[k] = y; return; } if (!tem || (nova && ['preco','avaliacao','entrega'].includes(k))) dados[k] = y; });
+  if (ex && dados.preco && dados.preco !== ex.preco) { dados.nome = c.nome; if (ex.unidades && !dados.unidades) dados.unidades = ''; }
+  Object.assign(dados, { fonte:'whatsapp', atualizadoEm:Date.now(), atualizadoPor:uidAtual, atualizadoPorNome:perfil?.nome || '' }); if (x.grupo) dados.fonteGrupo = tx(x.grupo, 60); if (x.waId) dados.waId = tx(x.waId, 60); if (nova) dados.postadoEm = em; if (x.texto) dados.textoGrupo = tx(x.texto, 2500);
+  const ref = ex ? doc(db,'empreendimentos',ex.id) : doc(collection(db,'empreendimentos')); if (!ex) Object.assign(dados, { criadoEm:Date.now(), criadoPor:uidAtual, arquivado:false, materiais:[], views:0, vagas:'' });
+  const ate = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('demorou para gravar')), ms))]); await ate(gravar(setDoc(ref, dados, { merge:true })), 25000);
+  const fotos = [...new Set((x.fotos || []).filter(f => typeof f === 'string' && f.startsWith('data:image/') && f.length < 900000))].slice(0, 15), exist = ex ? await fotosEmp(ex) : [], ja = new Set(exist.map(f => String(f.dados || '').slice(-200))), so = fotos.filter(f => !ja.has(f.slice(-200))).slice(0, Math.max(0, 20 - exist.length));
+  if (so.length) await ate(gravarFotosEmp(ref.id, so, [], exist), 120000);
+  return { ok:1, id:ref.id, novo:!ex };
+}
+// entrada direta da leitura feita pelo Claude: mensagens do grupo na ordem, uma por linha { id, texto, em, fotos }
+window.fradeReceberImoveis = async (msgs, grupo) => { const l = separarImoveis(msgs), out = []; for (const m of l) { const bruto = l.length && m; try { out.push({ ...(await gravarImovelLido({ ...bruto, grupo:grupo || 'TOP 10 IMÓVEIS' })), nome:m.emp || m.local }); } catch(e) { out.push({ ok:0, erro:e.message, nome:m.emp || m.local }); } } try { localStorage.setItem('waLeit_imoveis', JSON.stringify({ em:Date.now(), itens:out.length })); } catch(e) {} return out; };
 window.salvarEmpWa = async () => {
   const sel = [...document.querySelectorAll('#ewCorpo input[data-i]:checked')].map(i => empWa[Number(i.dataset.i)]).filter(Boolean);
   if (!sel.length) { toast('Marque pelo menos um'); return; }
@@ -24869,6 +24930,53 @@ html.v2.v2.v2 .rh-status,html.v2.v2.v2 .rh-st{flex-wrap:wrap}
 html.v2.v2.v2 #v-rh .rh-status select,html.v2.v2.v2 #v-rh .rh-st select{width:100%!important;max-width:none!important}
 }
 @media(max-width:760px){html.v2.v2.v2 body #v-rh .rh-st select{font-size:14px!important;padding-left:14px!important}}
+/* v577: Imóveis */
+.imv{display:flex;flex-direction:column;background:var(--card);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(2,44,69,.05),0 10px 28px rgba(2,44,69,.08);-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.imv:active{transform:scale(.985)}
+.imv:focus-visible{outline:3px solid #F5841F;outline-offset:3px}
+@media(hover:hover){.imv:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(2,44,69,.06),0 20px 44px rgba(2,44,69,.16)}}
+.imv-foto{position:relative;aspect-ratio:4/3;background:linear-gradient(160deg,#0B3D5E,#022C45);overflow:hidden}
+.imv-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.imv-vz{position:absolute;inset:0;display:none;place-items:center;color:rgba(255,255,255,.3)}.imv-vz svg{width:112px}
+.imv.sf .imv-vz{display:grid}
+.imv-ent{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:rgba(2,44,69,.78);color:#fff;font-size:13px;font-weight:600;letter-spacing:.005em}
+.imv-ent.ok{background:#fff;color:#0B5A35}.imv-ent.ok::before{content:"";width:8px;height:8px;border-radius:50%;background:#16A35C}
+.imv-n{position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:99px;background:rgba(2,44,69,.62);color:#fff;font-size:13px;font-weight:600}.imv-n svg{width:15px;height:15px}
+.imv-st{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#022C45;font-size:24px;line-height:1;padding:0 0 3px;cursor:pointer;opacity:0;transition:opacity .2s}.imv-st.esq{left:10px}.imv-st.dir{right:10px}
+@media(hover:hover){.imv:hover .imv-st,.imv:focus-within .imv-st{opacity:1}}
+@media(hover:none){.imv-st{display:none}}
+.imv-tx{display:flex;flex-direction:column;flex:1;padding:15px 17px 17px}
+.imv-tx h3{margin:0;font-size:18px;line-height:1.22;font-weight:700;letter-spacing:-.012em;color:var(--text);text-wrap:balance}
+.imv-lo{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--text2)}.imv-lo svg{width:15px;height:15px;margin-right:4px;color:#E8540C;flex:none}.imv-lo i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;margin:0 8px}
+.imv-ft{margin:10px 0 0;overflow:hidden;font-size:13.5px;line-height:1.55;color:var(--text2)}.imv-ft>span{display:block;margin-left:-15px}.imv-ft b{display:inline-block;position:relative;padding-left:15px;font-weight:400;white-space:nowrap}.imv-ft b::before{content:"";position:absolute;left:6px;top:.72em;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45}
+.imv-pr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px}
+.imv-pr small{display:block;font-size:12.5px;line-height:1.2;color:var(--text2)}.imv-pr strong{display:block;font-size:23px;line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#022C45}.imv-pr strong.sp{font-size:16px;font-weight:600;letter-spacing:0;color:var(--text2)}
+.imv-pr .imv-av{text-align:right}.imv-pr .imv-av b{display:block;font-size:15.500px;line-height:1.3;font-weight:700;color:#0B7A47}
+html[data-theme="dark"] .imv-pr strong,html[data-theme="dark"] .imv-vl strong{color:#fff}html[data-theme="dark"] .imv-pr .imv-av b,html[data-theme="dark"] .imv-vl strong.v{color:#5FD39A}
+.emp-grid{align-items:stretch}
+@media(max-width:760px){html body .emp-grid{grid-template-columns:1fr;gap:16px}.imv.sf .imv-foto{aspect-ratio:auto;height:0;overflow:visible}.imv.sf .imv-vz{display:none}.imv.sf .imv-ent{left:auto;right:14px;top:14px;height:26px;font-size:12.5px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}.imv.sf .imv-ent.ok{background:#E4F5EC;color:#0B5A35}.imv.sf .imv-tx{padding-top:16px}.imv.sf h3{padding-right:112px}.imv.sf:has(.imv-ent:not(.ok)) h3{padding-right:140px}}
+/* ficha */
+#empVerModal .ev-galeria{border-radius:20px;background:#0B2437}
+#empVerModal .ev-foto{cursor:zoom-in}
+#empVerModal .ev-minis button{width:66px;height:50px;border:0;border-radius:11px;opacity:.6}#empVerModal .ev-minis button.on{opacity:1;box-shadow:0 0 0 2px var(--card),0 0 0 4px #F5841F}
+#empVerModal .ev-minis{padding:12px 4px 6px}
+.imv-vl{display:flex;gap:28px;margin-top:16px}.imv-vl small{display:block;font-size:13px;color:var(--text2)}.imv-vl strong{display:block;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#022C45}.imv-vl strong.v{color:#0B7A47}
+.imv-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.imv-tags>*{height:32px;display:inline-flex;align-items:center;padding:0 13px;border-radius:99px;background:color-mix(in srgb,var(--text) 6%,transparent);font-size:13.5px;font-weight:500;color:var(--text)}.imv-tags b{background:#022C45;color:#fff;font-weight:600}
+html[data-theme="dark"] .imv-tags b{background:#1C5F8E}
+.imv-bts{display:flex;gap:8px;margin-top:16px}.imv-bts:empty{display:none}.imv-bts .btn{flex:1;min-width:0;height:46px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:14.5px;white-space:nowrap;text-decoration:none}.imv-bts svg{width:18px;height:18px;flex:none}
+.imv-sec{margin:24px 0 8px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.imv-un{border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent);padding:4px 16px}.imv-un>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0}.imv-un>div+div{border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.imv-un span{font-size:14.5px;line-height:1.35;color:var(--text)}.imv-un small{display:block;font-size:13px;color:#0B7A47;margin-top:1px}.imv-un b{white-space:nowrap;font-size:15.500px;font-variant-numeric:tabular-nums}.imv-un .fora{opacity:.55}.imv-un .fora small{color:inherit}
+html[data-theme="dark"] .imv-un small{color:#5FD39A}
+.imv-cd{margin:0;font-size:15px;line-height:1.5;color:var(--text);max-width:62ch}
+.imv-dl{margin:0;display:grid;gap:10px}.imv-dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px}.imv-dl dt{font-size:14.5px;color:var(--text2)}.imv-dl dd{margin:0;font-size:14.5px;line-height:1.4;font-weight:600;color:var(--text)}
+.imv-tb{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}.imv-tb::-webkit-scrollbar{display:none}.imv-tb button{flex:none;height:150px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(2,44,69,.18);cursor:zoom-in}.imv-tb img{height:100%;width:auto;max-width:280px;object-fit:cover;object-position:top;display:block}
+#imvZm{position:fixed;inset:0;z-index:99999;background:rgba(4,16,26,.94);display:flex;touch-action:pan-x pan-y pinch-zoom}#imvZm>div{margin:auto;max-width:100%;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}#imvZm img{display:block;max-width:100vw;max-height:100dvh;margin:auto;cursor:zoom-in}#imvZm.gr img{max-width:none;max-height:none;width:240vw;cursor:zoom-out}
+@media(min-width:900px){#imvZm.gr img{width:130vw}}
+#imvZm>button{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#022C45;font-size:26px;line-height:1;padding:0 0 3px}
+#v-empreendimentos .emp-aviso{border:0!important;background:var(--card);box-shadow:0 1px 2px rgba(2,44,69,.05);border-radius:16px;padding:10px 10px 10px 16px;color:var(--text2)}#v-empreendimentos .emp-aviso b{font-weight:600}
+html.v2.v2.v2 body #empVerModal .sheet{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.v2.v2.v2 body #empVerModal .sheet-head{background:transparent!important}
+html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--text) 6%,transparent)!important;border:0!important;box-shadow:none!important}
 </style>
 <script>/* v568 */
 (function(){
