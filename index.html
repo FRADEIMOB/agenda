@@ -4280,7 +4280,7 @@ html[data-theme="dark"] #frAbre .fa-nome b{color:#fff}
 @keyframes faMove{0%,37%{top:38%;transform:none}39%{transform:rotate(-3deg)}41%{transform:rotate(2deg)}43%{transform:none}64%{top:38%;transform:none}78%,100%{top:calc(env(safe-area-inset-top,0px) + 56px);transform:scale(.7)}}
 @keyframes faMoveC{0%,37%{transform:none}39%{transform:rotate(-3deg)}41%{transform:rotate(2deg)}43%,100%{transform:none}}
 @keyframes faPnTx{0%,76%{opacity:0;transform:translateY(10px)}84%,100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#frAbre *,#frAbre *::after{animation-duration:.01s!important;animation-delay:0s!important}}
+#frAbre.parado *,#frAbre.parado *::before,#frAbre.parado *::after{animation-duration:var(--T)!important;animation-delay:calc(var(--T) * -.58)!important;animation-play-state:paused!important}#frAbre.parado .fa-treno{display:none}
 /* login no celular: mesmo painel azul da abertura no topo (as funções e os campos do login não mudam) */
 .login-pn{display:none}
 @media(max-width:900px){
@@ -4555,10 +4555,11 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
   };
   el.addEventListener('click', fim);
   /* v567: a fachada só entra se as duas fotos chegarem a tempo; senão fica a abertura de sempre */
-  if (!mot && !document.documentElement.classList.contains('bf-semana')) { var q = 0, ti = performance.now(); (window.CENA || []).forEach(function(u){ var im = new Image(); im.onload = function(){ if (++q < 2) return; document.documentElement.classList.add('fach'); if (el && performance.now() - ti < 900) { el.classList.add('cena'); var esp = 0; /* v568: quem já está logado entra pela porta da loja */ var iv = setInterval(function(){ esp += 100; if (!el || esp > 6300) { clearInterval(iv); return; } if (performance.now() - ti < 4550 || performance.now() - ti > 4900) return; var a = document.getElementById('app'), l = document.getElementById('login'); if (a && !a.classList.contains('hide') && l && l.classList.contains('hide') && window.__porta && __porta(el)) { clearInterval(iv); var e = el; el = null; e.classList.add('dentro'); setTimeout(function(){ e.classList.add('sai'); }, 1040); setTimeout(function(){ e.remove(); }, 1450); } }, 100); } }; im.src = u; }); }
+  var tf = 0; if (mot && !document.documentElement.classList.contains('bf-semana')) { el.classList.add('parado'); el.style.setProperty('--T','7.6s'); if (window.NATAL) try { window.__natalEntrada(el); } catch(e) {} }
+  if (!document.documentElement.classList.contains('bf-semana')) { var q = 0, ti = performance.now(); (window.CENA || []).forEach(function(u){ var im = new Image(); im.onload = function(){ if (++q < 2) return; document.documentElement.classList.add('fach'); if (el && performance.now() - ti < 900) { el.classList.add('cena'); if (mot) { clearTimeout(tf); tf = setTimeout(fim, 2600); return; } var esp = 0; /* v568: quem já está logado entra pela porta da loja */ var iv = setInterval(function(){ esp += 100; if (!el || esp > 6300) { clearInterval(iv); return; } if (performance.now() - ti < 4550 || performance.now() - ti > 4900) return; var a = document.getElementById('app'), l = document.getElementById('login'); if (a && !a.classList.contains('hide') && l && l.classList.contains('hide') && window.__porta && __porta(el)) { clearInterval(iv); var e = el; el = null; e.classList.add('dentro'); setTimeout(function(){ e.classList.add('sai'); }, 1040); setTimeout(function(){ e.remove(); }, 1450); } }, 100); } }; im.src = u; }); }
   var NT = !!window.NATAL && !mot; if (NT) { el.style.setProperty('--T', '7.6s'); try { window.__natalEntrada(el); } catch(e) {} }
   var BFS = NT && document.documentElement.classList.contains('bf-semana'); // v451: na semana da Black a abertura fica mais tempo para mostrar a placa
-  setTimeout(fim, mot ? 500 : (cel ? (BFS ? 11500 : NT ? 6500 : 3250) : (BFS ? 9000 : el && !document.documentElement.classList.contains('bf-semana') ? (NT ? 6500 : 3250) : NT ? 4600 : 2300)));
+  tf = setTimeout(fim, mot ? 900 : (cel ? (BFS ? 11500 : NT ? 6500 : 3250) : (BFS ? 9000 : el && !document.documentElement.classList.contains('bf-semana') ? (NT ? 6500 : 3250) : NT ? 4600 : 2300)));
 })();
 </script>
 
@@ -9585,7 +9586,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 570;
+const APP_VERSAO = 571;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
