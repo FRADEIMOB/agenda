@@ -4892,7 +4892,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
             </div>
             <div class="janela" id="janelaRank"></div>
             <div id="podio"></div><div class="battle" id="battle"></div>
-            <div class="card"><div class="card-head"><h2 id="rankTit">Ranking de corretores</h2><button class="link gest hide" onclick="if(String(rankTipo).startsWith('rk:'))tvModo=rankTipo;else if(String(tvModo).startsWith('rk:'))tvModo='mes';setView('tvrank')">Ver todos na TV</button></div><div id="rankLista"></div>
+            <div class="card"><div class="card-head"><h2 id="rankTit">Ranking de corretores</h2><button class="link gest hide" onclick="tvAbre()">Ver todos na TV</button></div><div id="rankLista"></div>
               <details class="info-tog" style="margin-top:12px"><summary>ⓘ Como é contado</summary><div class="hint" style="margin-top:6px" id="rankNota"></div></details></div>
             <div id="sorteiosRank" style="margin-top:14px"></div><!-- v489: sorteios depois do pódio e da lista -->
           </div>
@@ -9596,7 +9596,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 579;
+const APP_VERSAO = 580;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -10597,7 +10597,7 @@ function renderRankingNovo(id){
   const lista = semFora(todos, String(r.fim || h).slice(0, 7)).filter(x => _eu || !rankEquipe || x.equipe === rankEquipe);
   $('rankTit').textContent = r.nome;
   const quando = `${dataBR(r.inicio).slice(0, 5)} até ${r.fim ? dataBR(r.fim).slice(0, 5) : 'hoje'}`;
-  $('janelaRank').innerHTML = `<div class="rkn-info"><div><b>${esc(r.nome)}</b><small>${r.inicio > h ? `Começa em ${dataBR(r.inicio)}. Até lá, todo mundo está zerado.` : `Conta os pontos de ${quando}${emCurso ? ', em andamento' : r.encerrado ? ', encerrado' : ''}. Todo mundo começou zerado; o ranking do mês continua somando tudo.`}</small></div><div class="rkn-bts">${podeGerir() ? `<button class="btn btn-sm btn-primary" onclick="tvModo=(innerWidth>=900?'av:':'ap:')+'${r.id}';setView('tvrank')">Apresentar na TV</button>` : ''}${souDono() ? `<button class="btn btn-sm btn-ghost" onclick="abrirApelidos()">Nomes na TV</button>${r.auto ? '' : `<button class="btn btn-sm btn-ghost" onclick="abrirRkNovo('${r.id}')">Editar</button>`}${!r.encerrado && !r.auto ? `<button class="btn btn-sm btn-ghost" onclick="encerrarRkNovo('${r.id}')">Encerrar</button>` : ''}` : ''}</div></div>`;
+  $('janelaRank').innerHTML = `<div class="rkn-info"><div><b>${esc(r.nome)}</b><small>${r.inicio > h ? `Começa em ${dataBR(r.inicio)}. Até lá, todo mundo está zerado.` : `Conta os pontos de ${quando}${emCurso ? ', em andamento' : r.encerrado ? ', encerrado' : ''}. Todo mundo começou zerado; o ranking do mês continua somando tudo.`}</small></div><div class="rkn-bts">${podeGerir() ? `<button class="btn btn-sm btn-primary" onclick="tvModo=(avCabe()?'av:':'ap:')+'${r.id}';setView('tvrank')">Apresentar na TV</button>` : ''}${souDono() ? `<button class="btn btn-sm btn-ghost" onclick="abrirApelidos()">Nomes na TV</button>${r.auto ? '' : `<button class="btn btn-sm btn-ghost" onclick="abrirRkNovo('${r.id}')">Editar</button>`}${!r.encerrado && !r.auto ? `<button class="btn btn-sm btn-ghost" onclick="encerrarRkNovo('${r.id}')">Encerrar</button>` : ''}` : ''}</div></div>`;
   $('rankNota').textContent = 'Os pontos valem o mesmo do ranking do mês. Toque no nome para ver de onde vêm os pontos.';
   if (!lista.length) { $('podio').innerHTML = ''; $('rankLista').innerHTML = vazio(r.inicio > h ? 'Ainda não começou' : 'Ninguém pontuou ainda', r.inicio > h ? `O ranking começa em ${dataBR(r.inicio)}.` : 'Os pontos aparecem aqui assim que alguém pontuar a partir da data de início.'); return; }
   const pos = posicoes(lista), top = lista.slice(0, 3);
@@ -12397,11 +12397,11 @@ function mostrarEventoTv(){
   if (tvSom) { if (e.tipo === 'ligacao') Som.moeda(); else if (['feiM','feiC','feiG'].includes(e.tipo)) { Som.festa(); setTimeout(() => Som.moeda(), 1900); } else Som.festa(); }
   setTimeout(() => { box.classList.remove('on'); setTimeout(mostrarEventoTv, 600); }, e.tipo === 'ligacao' ? 3200 : 5200);
 }
-const tvBotoes = rkTv => `<div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
+const avCabe = window.avCabe = () => innerWidth >= 900 || (innerWidth > innerHeight && innerWidth >= 560); window.tvAbre = () => { const id = String(rankTipo).startsWith('rk:') ? rankTipo.slice(3) : rkAutoMes().id; window.tvModo = (avCabe() ? 'av:' : 'ap:') + id; window._tvAuto = id === rkAutoMes().id; setView('tvrank'); }; const tvBotoes = rkTv => `<div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
       const md = window.tvModo || 'mes', mr = String(md).match(/^(av|rk|ap|on):(.+)$/), sel = mr ? mr[2] : md;
       const opts = [['mes','Mês'], ...rkTv.map(x => [x.id, x.nome]), ['metas','Dia e semana'], ['feirao','Feirão']];
-      const sub = mr ? `<span class="tvr-seg">${[...(innerWidth >= 900 ? [['av','Avenida']] : []),['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${mr[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${mr[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : '';
-      return `<select class="tvr-sel" onchange="tvModo=(['mes','metas','feirao'].includes(this.value)?this.value:'${mr ? mr[1] : innerWidth >= 900 ? 'av' : 'ap'}:'+this.value);renderTvRank()" aria-label="Qual ranking mostrar">${opts.map(([k, nn]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(nn)}</option>`).join('')}</select>${sub}`; })()}<button onclick="tvCheia()" title="Tela cheia">⤢</button><button onclick="setView('ranking')" title="Sair">✕</button></div>`;
+      const sub = mr ? `<span class="tvr-seg">${[...(avCabe() ? [['av','Avenida']] : []),['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${mr[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${mr[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : '';
+      return `<select class="tvr-sel" onchange="tvModo=(['mes','metas','feirao'].includes(this.value)?this.value:'${mr ? mr[1] : avCabe() ? 'av' : 'ap'}:'+this.value);renderTvRank()" aria-label="Qual ranking mostrar">${opts.map(([k, nn]) => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${esc(nn)}</option>`).join('')}</select>${sub}`; })()}<button onclick="tvCheia()" title="Tela cheia">⤢</button><button onclick="setView('ranking')" title="Sair">✕</button></div>`;
 /* v572: Avenida Frade. Na TV, cada pessoa é um prédio: a altura são os pontos e cada janela acesa é uma visita */
 const AV = { t:0, pag:0, desde:0, mexe:0, lista:[] };
 const avLigada = () => view === 'tvrank' && !!$('tvRank')?._av;
@@ -12443,6 +12443,7 @@ function avDesenha(el, r, rkTv){
     if (nasce) { e = document.createElement('div'); e.className = 'avd-p'; e.dataset.u = u; e.innerHTML = '<div class="avd-c"><i class="avd-t"></i><div class="avd-pl"><b></b><span></span></div><div class="avd-j"></div><div class="avd-d"></div></div><div class="avd-f"></div><svg class="avd-co" viewBox="0 0 48 30"><path d="M4 27L1 6l12 9L24 1l11 14 12-9-3 21z" fill="#FFC24B"/><path d="M4 27h40v3H4z" fill="#E89B16"/></svg>'; box.appendChild(e); }
     const c = e.querySelector('.avd-c'), f = e.querySelector('.avd-f'), hA = e._h, lA = e._l, eraLider = e.classList.contains('p1'); e._h = h; e._l = left;
     e.style.left = left + 'px'; e.style.setProperty('--h', h + 'px'); e.className = `avd-p${p < 3 ? ' top p' + (p + 1) : ''}`;
+    e.classList.toggle('mil', x.pontos >= 1000);
     const nm = nomeTv(x.uid, x.nome), sp = e.querySelector('.avd-pl span'); if (sp.textContent !== nm) { sp.textContent = nm; sp.style.fontSize = nm.length > 12 ? Math.max(16, Math.floor(24 * 12.4 / nm.length)) + 'px' : ''; }
     const ft = avFoto(x.uid, x.nome); if (f._k !== ft) { f._k = ft; f.innerHTML = ft; }
     e.querySelector('.avd-d').textContent = (p + 1) + 'º';
@@ -12483,9 +12484,9 @@ function renderTvRank(){
   const el = $('tvRank'); if (!el) return;
   { const ok = rkEstavel(); el.classList.toggle('rk-carregando', !ok); if (!ok) { if (!el.innerHTML.trim()) el.innerHTML = '<div class="tvr-topo"></div>'; return; } }
   let d = dadosTvRank(), agora = new Date();
-  if (window.tvModo === undefined) window.tvModo = !souTv() && agora.getDay() === 6 ? 'feirao' : (innerWidth >= 900 ? 'av:' : souTv() ? 'ap:' : 'rk:') + rkAutoMes().id; if (/^av:/.test(window.tvModo) && innerWidth < 900) window.tvModo = window.tvModo.replace('av:', 'ap:'); /* v323; v543: a TV da sala abre no pódio */
+  if (window.tvModo === undefined) window.tvModo = !souTv() && agora.getDay() === 6 ? 'feirao' : (avCabe() ? 'av:' : souTv() ? 'ap:' : 'rk:') + rkAutoMes().id; { const am = String(window.tvModo).match(/^(av|rk|ap|on):(auto\d{6})$/), ja = rkAutoMes().id; if (window._tvAuto !== false && am && am[2] !== ja) window.tvModo = am[1] + ':' + ja; } if (/^av:/.test(window.tvModo) && !avCabe()) window.tvModo = window.tvModo.replace('av:', 'ap:'); /* v323; v543: a TV da sala abre no pódio */
   const rkTv = rkTodos().filter(x => !x.encerrado), modoRk = String(window.tvModo).match(/^(av|rk|ap|on):(.+)$/), rkSel = modoRk ? dadosTvRkNovo(modoRk[2]) : null, ap = !!(modoRk && /^(ap|on)$/.test(modoRk[1]));
-  if (modoRk && !rkSel) window.tvModo = 'mes';
+  if (modoRk && !rkSel) { const nm = (avCabe() ? 'av:' : 'ap:') + rkAutoMes().id; if (window.tvModo !== nm) { window.tvModo = nm; return renderTvRank(); } window.tvModo = 'mes'; }
   if (rkSel && modoRk[1] === 'av') { tvQrDesliga(); avDesenha(el, rkSel.r, rkTv); conferirEventosTv(); if (!_tvRelogio) _tvRelogio = setInterval(() => { if (view === 'tvrank') renderTvRank(); else { clearInterval(_tvRelogio); _tvRelogio = null; } }, 30000); return; } el._av = '';
   if (rkSel) d = { ...d, eqs:rkSel.eqs };
   const fe = window.tvModo === 'feirao', mt = window.tvModo === 'metas', cols = rkSel ? rkSel.cols : fe ? d.feirao : d.cols;
@@ -12883,6 +12884,7 @@ const PC = (() => {
   }
   const ehPrime = a => norm(a).includes('prime') || norm(a).startsWith('david soares');
   function blocos(t, solto){
+    t = t.replace(/(\b(?:cpf|telefone|contato|celular|whatsapp)\s*:)[ \t*_]*\n\s*(?=[+(]?\d[\d ().-]{8,})/gi, '$1 '); // v580: número na linha de baixo do rótulo
     const out = [];
     // v272: além de "Análise de crédito", "Verificar CPF" e "Consulta CPF", também "Nova documentação" e qualquer ficha parecida
     // (Nome + CPF ou telefone, mesmo sem título). Linha só de emojis (❌❌❌, 🟨🟨🟨) separa fichas; um segundo "Nome:" começa outra ficha
@@ -14356,7 +14358,7 @@ async function processarZapCredito(){
       return { ...n, envios:[...new Set([...(o.envios || []), ...(n.envios || [])])].sort().slice(-60), data:velho ? o.data : n.data, aba:velho ? (o.aba || n.aba) : n.aba,
         status:fraco(n.status) ? (o.status || n.status) : n.status, aprovadoEm:o.aprovadoEm || n.aprovadoEm || '', nome:o.nome || n.nome, cpf:o.cpf || n.cpf, telefone:o.telefone || n.telefone, renda:o.renda || n.renda,
         restricoes:n.restricoes || o.restricoes || '', restricoesEm:n.restricoes ? (n.restricoesEm || '') : (o.restricoesEm || '') }; })
-      .filter(n => { const o = porId.get(n.id); if (!o) return true; const k = x => JSON.stringify([x.data, x.aba, x.status, x.aprovadoEm, (x.envios || []).slice().sort(), x.restricoes || '']); return k(n) !== k(o); });
+      .filter(n => { const o = porId.get(n.id); if (!o) return true; const k = x => JSON.stringify([x.data, x.aba, x.status, x.aprovadoEm || '', (x.envios || []).slice().sort(), x.restricoes || '']); return k(n) !== k(o); });
     const assin = JSON.stringify(lista.map(x => [x.id, x.status, (x.envios || []).length, x.restricoes ? 1 : 0]));
     if (!lista.length || assin === window._zcUlt) return;
     window._icwDonos = [];
@@ -24968,6 +24970,9 @@ html.v2.v2.v2 .rh-status,html.v2.v2.v2 .rh-st{flex-wrap:wrap}
 html.v2.v2.v2 #v-rh .rh-status select,html.v2.v2.v2 #v-rh .rh-st select{width:100%!important;max-width:none!important}
 }
 @media(max-width:760px){html.v2.v2.v2 body #v-rh .rh-st select{font-size:14px!important;padding-left:14px!important}}
+
+.avd-p.mil .avd-pl b{font-size:44px!important;letter-spacing:-.05em}
+.avd-p.mil.p1 .avd-pl b{font-size:49px!important}
 /* v577: Imóveis */
 .imv{display:flex;flex-direction:column;background:var(--card);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(2,44,69,.05),0 10px 28px rgba(2,44,69,.08);-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .imv:active{transform:scale(.985)}
