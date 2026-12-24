@@ -4755,6 +4755,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
         <button class="btn btn-primary hide-m" id="btnTopo" onclick="acaoPrincipal()"><i data-ic="plus" style="width:17px;height:17px;display:grid"></i><span id="btnNovoTxt">Nova tarefa</span></button>
       </div>
     </header>
+    <div class="vp-fx hide" id="vpFaixa" role="status"></div>
 
     <div class="content">
       <!-- HOJE -->
@@ -4978,7 +4979,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
       <!-- EMPREENDIMENTOS (material de venda) -->
       <!-- ROTEIRO DE VISITA -->
       <section class="view" id="v-roteiro">
-        <div class="page-head"><div><h1>Roteiro de visita</h1></div></div>
+        <div class="page-head"><button type="button" class="rt-vt" onclick="rtVolta()" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Roteiro de visita</h1></div></div>
         <div class="rt-g" data-ui="cpf">
           <div class="rt-a">
             <div class="rt-cl"><input id="rtCpf" inputmode="numeric" maxlength="14" placeholder="CPF do cliente" autocomplete="off" aria-label="CPF do cliente" oninput="rtCpf(this)"><button class="rt-lp" onclick="rtLimpa()" aria-label="Limpar" data-ic="x"></button></div>
@@ -6250,6 +6251,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
 </div>
 <div class="rt-barra" id="rtBarra"></div><i class="rt-veu" aria-hidden="true"></i>
 <div class="modal" id="rtModal"><div class="sheet"><div class="sheet-head"><h2>Roteiro</h2><button class="icon-btn" onclick="fechar('rtModal')" data-ic="x" aria-label="Fechar"></button></div><div class="sheet-body" data-rt-roteiro></div><div class="sheet-foot"><button class="btn btn-ghost" onclick="fechar('rtModal')">Voltar</button><button class="btn btn-primary" data-rt-salvar onclick="rtSalvar()">Salvar visita</button></div></div></div>
+<div class="modal" id="vpModal"><div class="sheet"><div class="sheet-head"><h2 id="vpTit">Visita sem retorno</h2><button class="icon-btn" onclick="fechar('vpModal')" data-ic="x" aria-label="Fechar"></button></div><div class="sheet-body" id="vpCorpo"></div></div></div>
 <div class="modal" id="fivModal"><div class="sheet"><div class="sheet-head"><div><h2 id="fivTit">Finalizar visita</h2><div class="muted" id="fivCli"></div></div><button class="icon-btn" onclick="fechar('fivModal')" data-ic="x" aria-label="Fechar"></button></div><div class="sheet-body" id="fivCorpo"></div><div class="sheet-foot"><button class="btn btn-ghost" onclick="fechar('fivModal')">Voltar</button><button class="btn btn-primary" id="fivSalvar" onclick="fivSalvar()">Finalizar visita</button></div></div></div>
 <div class="modal" id="vgModal"><div class="sheet"><div class="sheet-body" id="vgCorpo"></div><div class="sheet-foot"><button class="btn btn-ghost" id="vgAnt" onclick="vgAnda(-1)">Voltar</button><button class="btn btn-primary" id="vgProx" onclick="vgAnda(1)">Próximo imóvel</button></div></div></div>
 <div class="modal" id="finModal">
@@ -8276,6 +8278,7 @@ function cardVisita(v, compacto){
   if (v.telefone && v.status !== 'Cancelada') acoes.push(htmlLigar(v.telefone, v.cliente, 'visita'));
   if (v.telefone && AGUARDA_CONF.concat('Confirmada').includes(v.status)) acoes.push(`<button class="snooze wa" onclick="whatsConfirmar('${v.id}')" title="Mandar mensagem de confirmação">${IC.wa}Confirmar</button>`);
   if (v.status === 'Pendente' || v.status === 'Reagendada') acoes.push(`<button class="snooze" onclick="mudarStatus('${v.id}','Confirmada')">Confirmada</button>`);
+  if (podeRoteiro() && podeRegistrarVisita(v) && AGUARDA_CONF.concat('Confirmada').includes(v.status)) acoes.push(`<button class="snooze" onclick="roteiroDaVisita('${v.id}')">${v.roteiro?.length ? 'Mudar roteiro' : 'Montar roteiro'}</button>`); // v583
   if (podeRegistrarVisita(v) && AGUARDA_CONF.concat('Confirmada').includes(v.status) && v.date <= hojeISO()) acoes.push(...(v.roteiro?.length ? [`<button class="snooze fiv-bt" style="background:#E8510C!important;color:#fff!important" onclick="modoVisita('${v.id}')">${v.retorno?.imoveis?.length ? 'Continuar visita' : 'Começar visita'}</button>`, `<button class="snooze" onclick="finalizarVisita('${v.id}')">Finalizar visita</button>`] : [`<button class="snooze fiv-bt" style="background:#E8510C!important;color:#fff!important" onclick="finalizarVisita('${v.id}')">Finalizar visita</button>`]));
   else if (v.status === 'Confirmada' && podeGerir()) acoes.push(`<button class="snooze" onclick="mudarStatus('${v.id}','Realizada')">Realizada</button>`);
   // v150: depois de realizada, registrar como foi a visita e gerar a venda direto
@@ -8287,6 +8290,7 @@ function cardVisita(v, compacto){
   if (v.status === 'Realizada' && v.resultado === 'nao_fechou' && v.roteiroBase && v.corretorUid === uidAtual) acoes.push(`<button class="snooze" onclick="novoRoteiro('${v.id}')">Novo roteiro</button>`);
   if (v.status === 'Realizada' && !cartas.some(c => c.visitaId === v.id)) acoes.push(`<button class="snooze" onclick="cartaDaVisita('${v.id}')">+ Carta aprovada</button>`);
   if (v.status === 'Confirmada' && v.date <= hojeISO()) acoes.push(`<button class="snooze" onclick="mudarStatus('${v.id}','Não compareceu')">Não veio</button>`);
+  if (v.status === 'Não compareceu' && v.recontato?.aberto && podeRegistrarVisita(v)) acoes.push(`<button class="snooze fiv-bt" style="background:#E8510C!important;color:#fff!important" onclick="perdaVisita('${v.id}','rec')">Registrar recontato</button>`);
   if (!compacto) {
     acoes.push(`<button class="icon-btn" onclick="addGoogle(visitaComoTarefa(visitaPorId('${v.id}')))" title="Adicionar ao Google Agenda">${IC.calplus}</button>`);
     if (souSdr()) acoes.push(`<button class="icon-btn" onclick="avisarPeloWhats(visitaPorId('${v.id}'))" title="Avisar o corretor pelo WhatsApp" aria-label="Avisar o corretor pelo WhatsApp">${IC.avisar}</button>`);
@@ -8299,7 +8303,7 @@ function cardVisita(v, compacto){
     <div class="v-body" onclick="editarVisita('${v.id}')">
       <div class="v-top"><b>${esc(v.cliente)}${seloRepetido('visita', v.id)}</b><span class="vst ${stCls(v.status)}">${esc(v.status)}</span></div>
       <div class="v-meta">${meta.join('')}</div>
-      ${v.motivoPerda && !compacto ? `<div class="v-obs">Motivo: ${esc(v.motivoPerda)}</div>` : ''}
+      ${v.motivoPerda && !compacto ? `<div class="v-obs">Motivo: ${esc(v.motivoPerda)}${v.perdaObs ? '. ' + esc(v.perdaObs) : ''}</div>` : ''}${!compacto && v.recontato?.aberto && v.status === 'Não compareceu' ? `<div class="v-obs v-rec">Recontato ${v.recontato.dia === hojeISO() ? 'hoje' : 'em ' + v.recontato.dia.split('-').reverse().slice(0, 2).join('/')} às ${esc(v.recontato.hora || '')}</div>` : ''}
       ${v.obs && !compacto ? `<div class="v-obs">${esc(v.obs)}</div>` : ''}${compacto ? '' : fivCartao(v)}
     </div>
     <div class="v-actions">${acoes.join('')}</div>
@@ -8635,6 +8639,8 @@ window.salvarVisita = async () => {
   { const dig = soDig(d.telefone || '').replace(/^55(?=\d{10,11}$)/, ''); if (!['Realizada','Cancelada','Não compareceu'].includes(d.status) && (dig.length < 10 || dig.length > 11)) { toast('Coloque o telefone do cliente com DDD para agendar a visita'); $('vmFone').focus(); return; } }
   if (!d.origem && !vOrig) { toast('Escolha a origem do cliente'); $('vmOrigem').focus(); return; }
   if (d.origem === 'Outro' && !d.origemDetalhe) { toast('Digite qual foi a origem'); $('vmOrigemOutro').focus(); return; }
+  if (vEditId && vOrig && PERDA_V.includes(d.status) && d.status !== vOrig.status && fivExige(vOrig)) { const i = vEditId; fechar('visModal'); _ultFechado = null; setTimeout(() => perdaVisita(i, d.status), 260); return; } // v583
+  if (vEditId && vOrig && fivExige(vOrig) && fivAtrasada(vOrig) && d.status !== 'Realizada' && (d.date !== vOrig.date || d.time !== vOrig.time)) { const i = vEditId; fechar('visModal'); _ultFechado = null; setTimeout(() => perdaVisita(i, 'Não compareceu', { passo:'remarcou', dia:d.date, hora:d.time }), 260); return; } // v583: passou da hora e mudou a data: conta o que houve
   if (PERDA_V.includes(d.status) && !d.motivoPerda) { toast('Escolha o motivo da perda'); $('vmMotivo').focus(); return; }
   { const sdrU = vOrig ? (vOrig.sdrUid || '') : (souSdr() ? uidAtual : ''); // v451: visita da SDR na Black Friday pede as 3 perguntas ao virar realizada
     if (d.status === 'Realizada' && (!vOrig || vOrig.status !== 'Realizada') && !window._bfQForm && bfPrecisaQualif({ ...(vOrig || {}), ...d, sdrUid:sdrU, qualif:vOrig?.qualif, criadoEm:vOrig?.criadoEm || Date.now() })) { abrirBfQ(vEditId || '', 'form'); return; } }
@@ -8646,7 +8652,7 @@ window.salvarVisita = async () => {
   // v451: mantém as respostas da baixa, a validação da gerência e a hora da baixa ao editar
   if (_qa) dados.qualif = _qa; else if (vOrig?.qualif) dados.qualif = vOrig.qualif;
   if (vOrig?.bfVal) { dados.bfVal = vOrig.bfVal; dados.bfValPor = vOrig.bfValPor || ''; dados.bfValEm = vOrig.bfValEm || 0; }
-  if (vOrig) ['resultado','resultadoMotivo','resultadoObs','resultadoEm','resultadoPor','reservaId','posVisita','roteiro','roteiroBase','retorno'].forEach(k => { if (vOrig[k] !== undefined) dados[k] = vOrig[k]; }); // editar a ficha não apaga o que já foi registrado
+  if (vOrig) ['resultado','resultadoMotivo','resultadoObs','resultadoEm','resultadoPor','reservaId','posVisita','roteiro','roteiroBase','retorno','faltas','perdaObs','recontato'].forEach(k => { if (vOrig[k] !== undefined) dados[k] = vOrig[k]; }); // editar a ficha não apaga o que já foi registrado
   else if (window._rtLista && window._rtLista.cli === norm(dados.cliente)) { dados.roteiro = window._rtLista.l; dados.roteiroBase = window._rtLista.base; }
   window._rtLista = null; const _fivDepois = dados.status === 'Realizada' && !dados.resultado && fivExige({ ...dados, status:'' });
   if (dados.status === 'Realizada') { if (vOrig?.realizadaEm) dados.realizadaEm = vOrig.realizadaEm; else if (!vOrig || vOrig.status !== 'Realizada') dados.realizadaEm = Date.now(); }
@@ -8670,6 +8676,7 @@ window.salvarVisita = async () => {
 };
 window.mudarStatus = async (id, st, motivo, qa) => {
   const v = visitas.find(x => x.id === id); if (!v) return;
+  if (PERDA_V.includes(st) && !motivo && fivExige(v)) { perdaVisita(id, st); return; } // v583: o corretor conta o que houve e marca o próximo passo
   if (PERDA_V.includes(st) && !motivo) { pedirMotivo('v', id, st); return; }
   if (st === 'Realizada' && !qa && window._fivOk !== id && fivExige(v)) { finalizarVisita(id); return; } // o corretor marca e conta como foi junto
   if (st === 'Realizada' && v.status !== 'Realizada' && !qa && bfPrecisaQualif(v)) { abrirBfQ(id, 'status'); return; } // v451: visita da SDR na Black Friday pede as 3 perguntas
@@ -9695,7 +9702,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 582;
+const APP_VERSAO = 583;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -17192,7 +17199,7 @@ function rvLinha(v, D){ const vd = D.vendaDe.get(v.id);
   return { data:dataBR(v.date || ''), hora:v.time || '', cliente:nomeBonito(v.cliente || 'Cliente'), tel:v.telefone ? fmtFone(v.telefone) : '', corretor:nomeBonito(v.corretorNome || 'sem corretor'), equipe:v.equipe ? eqNome(v.equipe).replace(/^[^\p{L}]+/u, '') : '',
     emp:v.empreendimento || '', quem:nomeBonito(v.sdrNome || ''), origem:v.origem || '', st:v.status || '', agendada:v.criadoEm ? new Date(v.criadoEm).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '',
     resultado:v.status !== 'Realizada' ? '' : vd ? 'Virou venda' + (vd.valor ? ' · ' + brl(vd.valor) : '') + (vd.dia ? ' em ' + dataBR(vd.dia).slice(0, 5) : '') : v.resultado === 'nao_fechou' ? 'Não fechou' + (v.resultadoMotivo ? ': ' + v.resultadoMotivo : '') : 'Sem registro de como foi',
-    motivo:v.motivoPerda || '', obs:[v.resultadoObs, v.obs].filter(Boolean).join(' · ') }; }
+    motivo:v.motivoPerda || '', obs:[v.resultadoObs, v.perdaObs, v.obs].filter(Boolean).join(' · ') }; }
 const RV_COLS = [['data','Data'],['hora','Hora'],['cliente','Cliente'],['tel','Telefone'],['corretor','Corretor'],['equipe','Equipe'],['emp','Empreendimento'],['quem','Agendada pela SDR'],['origem','Origem'],['st','Situação'],['resultado','Resultado'],['motivo','Motivo'],['obs','Observação'],['agendada','Agendada em']];
 window.pintarRelVis = () => {
   document.querySelectorAll('#rvAtalhos button').forEach(b => { const [a, z] = rvAtalhoDatas(b.dataset.k); b.classList.toggle('on', a === $('rvDe').value && z === $('rvAte').value); });
@@ -23538,7 +23545,7 @@ function renderSimulador(){
 window.renderSimulador = renderSimulador;
 /* ===== Roteiro de visita: do crédito do cliente aos imóveis que cabem. A carta vem da simulação do grupo de crédito ou do corretor; entrada e FGTS são sempre do corretor ===== */
 const RT_Q0 = () => ({ tipo:'', q:0, pronto:false, itens:[], bs:[], foraB:[], minArea:0, maxVenda:0 });
-const RT_ZERO = () => ({ ui:'cpf', cpf:'', cli:null, nome:'', tel:'', sit:'aprovada', renda:0, parcela:0, prazo:0, sim:0, deu:0, sub:0, grp:null, fgts:0, ent:0, manSel:false, feito:false, quer:RT_Q0(), fora:[], troca:[], ver:4, sel:[], falta:[], cond:'', orig:'', msg:null, corretorUid:'', recontato:null, rid:'' });
+const RT_ZERO = () => ({ ui:'cpf', cpf:'', cli:null, nome:'', tel:'', sit:'aprovada', renda:0, parcela:0, prazo:0, sim:0, deu:0, sub:0, grp:null, fgts:0, ent:0, manSel:false, feito:false, quer:RT_Q0(), fora:[], troca:[], ver:4, sel:[], falta:[], cond:'', orig:'', msg:null, corretorUid:'', recontato:null, rid:'', visita:'' });
 const RT = { ...RT_ZERO(), data:'', hora:'09:00', passo:40 };
 const RT_CAMPOS = [['rtRenda','renda'],['rtParc','parcela'],['rtPrazo','prazo'],['rtDeu','deu'],['rtSub','sub'],['rtFgts','fgts'],['rtEnt','ent']], RT_BAIRROS = 3;
 const RT_FALTA = ['Comprovante de renda','Extrato do FGTS','Certidão','Residência','2º proponente','Restrição no CPF'];
@@ -23693,7 +23700,7 @@ window.rtTroca = id => { const i = RT.sel.findIndex(s => s.id === id); if (i < 0
 window.rtPoe = id => { const i = RT.sel.findIndex(s => s.id === id); if (i >= 0) { if (RT.sel.length === 1) return; RT.sel.splice(i, 1); } else { const x = (_rtR?.todos || []).find(y => y.e.id === id); if (!x) return; RT.sel.push(rtItem(x)); try { navigator.vibrate?.(12); } catch(e) {} } RT.manSel = true; RT.msg = null; rtMostra(); };
 const rtImv = s => empreendimentos.find(e => e.id === s.id);
 function rtBarra(){ const b = $('rtBarra'); if (!b) return; const n = RT.sel.length, tem = RT.ui !== 'cpf', cred = RT.deu > 0, falta = RT_BAIRROS - RT.quer.bs.length, nao = !cred || falta > 0; b.classList.toggle('vai', tem && view === 'roteiro'); if (!tem) return;
-  b.innerHTML = !RT.feito || !cred ? `<b>${!cred ? 'Falta o financiamento' : falta > 0 ? `Falta${falta > 1 ? 'm' : ''} ${falta} bairro${falta > 1 ? 's' : ''}` : rtPoder() > 0 ? 'Compra até ' + rtMil(rtPoder()) : 'Carta de ' + rtMil(RT.deu + RT.sub)}</b><button class="btn btn-primary${nao ? ' esp' : ''}" onclick="rtFaz()">Montar roteiro</button>` : `<span class="rt-mi">${RT.sel.slice(-3).map(s => { const e = rtImv(s), c = e && fotoCurta(capaDe(e)); return c ? `<img src="${esc(c)}" alt="">` : `<i>${IMV_IC.vazio}</i>`; }).join('')}</span><b>${n} ${n === 1 ? 'imóvel' : 'imóveis'}</b><button class="btn btn-primary" onclick="rtMonta()">Marcar visita</button>`; }
+  b.innerHTML = !RT.feito || !cred ? `<b>${!cred ? 'Falta o financiamento' : falta > 0 ? `Falta${falta > 1 ? 'm' : ''} ${falta} bairro${falta > 1 ? 's' : ''}` : rtPoder() > 0 ? 'Compra até ' + rtMil(rtPoder()) : 'Carta de ' + rtMil(RT.deu + RT.sub)}</b><button class="btn btn-primary${nao ? ' esp' : ''}" onclick="rtFaz()">Montar roteiro</button>` : `<span class="rt-mi">${RT.sel.slice(-3).map(s => { const e = rtImv(s), c = e && fotoCurta(capaDe(e)); return c ? `<img src="${esc(c)}" alt="">` : `<i>${IMV_IC.vazio}</i>`; }).join('')}</span><b>${n} ${n === 1 ? 'imóvel' : 'imóveis'}</b><button class="btn btn-primary" onclick="rtMonta()">${RT.visita ? 'Ver roteiro' : 'Marcar visita'}</button>`; }
 /* campos */
 window.rtCampo = (i, k) => { const cents = k !== 'prazo'; let t = i.value.replace(cents ? /[^\d,]/g : /\D/g, ''); if (t.includes(',')) { const p = t.split(','); t = (p[0] ? Number(p[0].slice(0, 8)).toLocaleString('pt-BR') : '0') + ',' + p.slice(1).join('').slice(0, 2); } else t = t ? Number(t.slice(0, 8)).toLocaleString('pt-BR') : ''; i.value = t; const v = lerReais(t); RT[k] = k === 'parcela' || k === 'renda' ? v : Math.round(v); rtSit(); rtMostra(); };
 function rtSit(){
@@ -23726,22 +23733,26 @@ function rtMemoria(){
 /* o que o cliente não gostou ajusta a próxima busca */
 function rtAprende(vs, q){ vs.forEach(v => (v.retorno?.imoveis || []).filter(x => x.nota === 'nao').forEach(x => { const e = empreendimentos.find(y => y.id === x.id), m = x.motivos || [], p = (v.roteiro || []).find(y => y.id === x.id) || {}; if (m.includes('Localização') && e && imvBairro(e) && !q.foraB.includes(imvBairro(e))) { q.foraB = [...q.foraB, imvBairro(e)]; q.bs = q.bs.filter(y => y !== imvBairro(e)); } if (m.includes('Tamanho') && e && rtArea(e)) q.minArea = Math.max(q.minArea, rtArea(e)); if (m.includes('Valor') && p.venda) q.maxVenda = q.maxVenda ? Math.min(q.maxVenda, p.venda) : p.venda; if (m.includes('Vaga') && !q.itens.includes('Vaga')) q.itens = [...q.itens, 'Vaga']; })); }
 /* recontato: aprovado ou condicionado que ainda não comprou. Quem visitou e não fechou vem primeiro */
-let _rcV = 6, _rcCor = '';
+let _rcV = 12, _rcCor = '', _rcL = [], _rcOb = null;
 function rtRecontatos(){
   const m = new Map(), h = hojeISO(), lim = iso(new Date(Date.now() - 120 * 864e5)); avaliacoesTodas.forEach(a => { const c = a.cpfNorm || soDig(a.cpf || ''), st = rtSitDe(a.status) || (a.cred?.venc ? 'aprovada' : ''); if (c.length !== 11 || !st || !(a.sim?.fin || a.cred?.parcela || lerReais(a.parcela) || lerReais(a.renda)) || (a.data || '') < lim) return; const o = m.get(c); if (!o || (a.statusEm || 0) > (o.em || 0)) m.set(c, { cpf:c, nome:a.nome, tel:a.telefone || '', sit:st, uid:a.corretorUid || '', cor:a.corretorNome || '', em:a.statusEm || 0 }); });
   const vt = new Map(); visitas.forEach(v => { const t = v.telNorm || chaveTel(v.telefone || ''); if (t) (vt.get(t) || vt.set(t, []).get(t)).push(v); }); const comprou = new Set(reservas.flatMap(x => [soDig(x.cpfNorm || x.cpf || ''), chaveTel(x.telefone || '')]).filter(x => x && x.length > 6));
   return [...m.values()].filter(c => !comprou.has(c.cpf) && !comprou.has(chaveTel(c.tel) || '-') && !(c.uid && perfisTodos.length && podeGerir() && _rcCor && c.uid !== _rcCor)).map(c => { const vs = (vt.get(chaveTel(c.tel)) || []).sort((a, b) => (b.date || '').localeCompare(a.date || '')), v = vs[0]; if (v && ((v.date || '') >= h && !['Realizada','Não compareceu','Cancelada'].includes(v.status) || v.resultado === 'fechou' || v.reservaId)) return null; const ord = !v ? 2 : v.status === 'Realizada' ? 0 : 1, dias = Math.max(0, Math.round((Date.now() - c.em) / 864e5)); return { ...c, ord, dt:v?.date || '', tx:v ? rtSitVisita(v) : `${c.sit === 'aprovada' ? 'Aprovado' : 'Condicionado'} ${dias ? `há ${dias} dia${dias > 1 ? 's' : ''}` : 'hoje'}, sem visita` }; }).filter(Boolean).sort((a, b) => (a.ord - b.ord) || b.dt.localeCompare(a.dt) || (b.em - a.em));
 }
+const rtRcCard = c => `<button class="rt-rc" onclick="rtAbre('${c.cpf}')"><div><b>${esc(nomeBonito(c.nome || ''))}</b><span>${esc(c.tx)}</span>${c.cor ? `<small>${esc(nomeBonito(c.cor))}</small>` : ''}</div><em class="${c.sit}">${c.sit === 'aprovada' ? 'Aprovado' : 'Condicionado'}</em></button>`;
 function rtInicio(){
-  const el = $('rtInicio'); if (!el || view !== 'roteiro') return; const l = rtRecontatos(), gere = podeGerir(), meus = roteirosG.filter(x => x.corretorUid === uidAtual && x.status === 'novo');
+  const el = $('rtInicio'); if (!el || view !== 'roteiro') return; const gere = podeGerir(), l = _rcL = gere ? rtRecontatos() : [] /* v583: recontato só para a gerência */, meus = roteirosG.filter(x => x.corretorUid === uidAtual && x.status === 'novo');
   const cors = gere ? [...new Map(rtTodosCor().map(c => [c[0], c])).values()] : [];
   el.innerHTML = `<button class="rt-man" onclick="rtManual()">${RT_MAIS}Cliente sem cadastro</button>
   ${meus.length ? `<div class="rt-rh"><h2>Roteiro que a gerência separou</h2></div><div class="rt-rl">${meus.map(x => `<button class="rt-rc g" onclick="rtAbreG('${x.id}')"><div><b>${esc(x.nome)}</b><span>${x.sel.length} imóveis, de ${esc(nomeBonito(primeiro(x.deNome || '')))}</span></div><em>Abrir</em></button>`).join('')}</div>` : ''}
-  <div class="rt-rh"><h2>Recontato</h2><span>${l.length}</span>${gere && cors.length > 1 ? `<select onchange="rtCor(this.value)" aria-label="Corretor"><option value="">Todos os corretores</option>${cors.map(([u, n]) => `<option value="${u}"${u === _rcCor ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}</div>
-  <div class="rt-rl">${l.slice(0, _rcV).map(c => `<button class="rt-rc" onclick="rtAbre('${c.cpf}')"><div><b>${esc(nomeBonito(c.nome || ''))}</b><span>${esc(c.tx)}</span>${gere && c.cor ? `<small>${esc(nomeBonito(c.cor))}</small>` : ''}</div><em class="${c.sit}">${c.sit === 'aprovada' ? 'Aprovado' : 'Condicionado'}</em></button>`).join('')}</div>${l.length > _rcV ? `<button class="btn btn-ghost rt-vm" onclick="rtMaisRc()">Ver mais</button>` : ''}`;
+  ${!gere ? '' : `<div class="rt-rh"><h2>Recontato</h2><span>${l.length}</span>${cors.length > 1 ? `<select onchange="rtCor(this.value)" aria-label="Corretor"><option value="">Todos os corretores</option>${cors.map(([u, n]) => `<option value="${u}"${u === _rcCor ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}</div>
+  <div class="rt-rl" id="rtRcL">${l.slice(0, _rcV).map(rtRcCard).join('')}</div><i id="rtRcFim" aria-hidden="true" style="display:block;height:1px"></i>`}`;
+  _rcOb?.disconnect(); const fim = $('rtRcFim'); if (fim && l.length > _rcV) { _rcOb = new IntersectionObserver(x => { if (x[0].isIntersecting) rtMaisRc(); }, { rootMargin:'0px 0px 700px' }); _rcOb.observe(fim); }
 }
 const rtTodosCor = () => { const v = _rcCor; _rcCor = ''; const l = rtRecontatos().filter(c => c.uid).map(c => [c.uid, nomeBonito(c.cor)]).sort((a, b) => a[1].localeCompare(b[1])); _rcCor = v; return l; };
-window.rtCor = v => { _rcCor = v; _rcV = 6; rtInicio(); }; window.rtMaisRc = () => { _rcV += 10; rtInicio(); };
+window.rtCor = v => { _rcCor = v; _rcV = 12; rtInicio(); };
+/* v583: a lista vai carregando conforme rola */
+window.rtMaisRc = () => { const ul = $('rtRcL'), fim = $('rtRcFim'); if (!ul || !fim) return; do { ul.insertAdjacentHTML('beforeend', _rcL.slice(_rcV, _rcV + 12).map(rtRcCard).join('')); _rcV += 12; } while (_rcV < _rcL.length && fim.getBoundingClientRect().top < innerHeight + 700); if (_rcV >= _rcL.length) _rcOb?.disconnect(); };
 /* a gerência monta e passa pronto para o corretor */
 let roteirosG = [];
 function assinarRoteiros(){ roteirosG = []; if (!souAtivo() || !podeRoteiro() || opTudo() || souSdr()) return; subsPapel.push(onSnapshot(query(collection(db,'roteiros'), where('corretorUid','==',uidAtual)), s => { roteirosG = s.docs.map(d => ({ id:d.id, ...d.data() })); rtSelo(); if (view === 'roteiro' && RT.ui === 'cpf') rtInicio(); }, e => console.warn('roteiros', e.code || e.message))); }
@@ -23757,6 +23768,23 @@ window.rtAbreG = async id => {
   const x = roteirosG.find(y => y.id === id); if (!x) return; rtZera(); $('rtCpf').value = ''; const { quer, ...cr } = x.base || {}; Object.assign(RT, { ui:'cliente', cli:x.ficha || null, nome:x.nome, tel:x.tel || '', ...cr, manSel:true, feito:true, quer:{ ...RT_Q0(), ...(quer || {}) }, sel:x.sel || [], fora:x.fora || [], recontato:x.recontato ? { tx:x.recontato } : null, orig:x.orig || '', rid:id }); $('rtNome').value = RT.nome; $('rtTel').value = RT.tel; rtPreenche(); scrollTo({ top:0 });
   try { await updateDoc(doc(db,'roteiros', id), { status:'visto', vistoEm:Date.now() }); } catch(e) { console.warn('roteiro', e.message); }
 };
+window.rtVolta = () => { const vi = RT.visita; rtLimpa(); if (vi) { RT.data = ''; RT.hora = '09:00'; setView('visitas'); } else scrollTo({ top:0 }); };
+/* v583: monta o roteiro direto da visita marcada. O cliente é achado pelo telefone da visita; se houver mais de um CPF no mesmo telefone, só pelo primeiro nome igual */
+window.roteiroDaVisita = id => {
+  const v = visitas.find(x => x.id === id); if (!v) return; const b = v.roteiroBase, t = v.telNorm || chaveTel(v.telefone || ''), pn = norm(primeiro(v.cliente || ''));
+  let cpf = ''; if (!b && t) { const m = new Map(); avaliacoesTodas.forEach(a => { const c = a.cpfNorm || soDig(a.cpf || ''); if (c.length === 11 && (a.telNorm || chaveTel(a.telefone || '')) === t) m.set(c, a.nome || m.get(c) || ''); }); const l = [...m], g = l.length > 1 ? l.filter(x => pn && norm(primeiro(x[1])) === pn) : l; if (g.length === 1) cpf = g[0][0]; }
+  setView('roteiro'); rtLimpa();
+  if (b) { const { quer, ...cr } = b; Object.assign(RT, { ui:'cliente', ...cr, quer:{ ...RT_Q0(), ...(quer || {}) }, feito:true, manSel:!!v.roteiro?.length, sel:(v.roteiro || []).filter(q => q.id).map(q => ({ id:q.id, un:q.un || '', venda:q.venda, aval:q.aval || 0, falta:q.falta || 0, sobra:q.sobra || 0 })) }); }
+  else if (cpf) rtAbre(cpf); else Object.assign(RT, { ui:'novo', sit:v.avaliacao === 'condicionado' ? 'condicionada' : 'simulacao' });
+  Object.assign(RT, { visita:id, nome:nomeBonito(v.cliente || RT.nome || ''), tel:v.telefone || RT.tel || '', orig:v.origem || RT.orig, corretorUid:v.corretorUid || '', recontato:/^Visita marcada/.test(RT.recontato?.tx || '') ? null : RT.recontato, data:v.date, hora:v.time || '09:00' });
+  $('rtNome').value = RT.nome; $('rtTel').value = RT.tel; rtPreenche(); scrollTo({ top:0 });
+};
+async function rtSalvaNaVisita(lista){
+  const v = visitas.find(x => x.id === RT.visita); if (!v) return;
+  const dd = { roteiro:lista, roteiroBase:rtBase(), atualizadoEm:Date.now(), ...(v.empreendimento ? {} : { empreendimento:lista.map(q => q.nome).join(', ').slice(0, 80) }) };
+  try { await gravar(updateDoc(doc(db,'visitas', v.id), dd)); } catch(e) { toast('Não foi possível salvar: ' + e.message); return; }
+  fechar('rtModal'); _ultFechado = null; rtLimpa(); RT.data = ''; RT.hora = '09:00'; setView('visitas'); toast('Roteiro salvo na visita');
+}
 window.rtLimpa = () => { rtZera(); $('rtCpf').value = ''; $('rtErro').classList.add('hide'); rtRoteiro(); };
 /* roteiro montado */
 const rtHora = i => { const [h, m] = RT.hora.split(':').map(Number), t = h * 60 + m + i * RT.passo; return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60); };
@@ -23771,14 +23799,14 @@ function rtZapCons(e, i){ const dg = x => soDig(x || '').replace(/^55(?=\d{10,11
   return `<a class="zc" target="_blank" rel="noopener" aria-label="Perguntar para ${esc(quem)} se ainda tem" href="https://wa.me/55${t}?text=${encodeURIComponent(`Oi! Ainda tem unidade disponível: ${imvTitulo(e)}${imvEmp(e) && imvBairro(e) ? ' ' + imvNoBairro(imvBairro(e)) : ''}, ${rtN(RT.sel[i].venda)}? Quero levar um cliente ${d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' })} às ${rtHora(i)}.`)}">${IC.wa}${esc(quem)}</a>`; }
 function rtRoteiroHtml(){
   if (!RT.sel.length) return `<div class="rt-vz">${IMV_IC.vazio}</div>`; const tel = soDig(RT.tel || '').replace(/^55(?=\d{10,11}$)/, '');
-  return `<div class="rt-dh"><label>Dia<input type="date" value="${RT.data}" min="${hojeISO()}" onchange="RTset('data',this.value)"></label><label>Começa<input type="time" value="${RT.hora}" onchange="RTset('hora',this.value)"></label><label>Entre visitas<select onchange="RTset('passo',Number(this.value))">${[30,40,50,60].map(n => `<option value="${n}"${n === RT.passo ? ' selected' : ''}>${n} min</option>`).join('')}</select></label></div>
+  return `<div class="rt-dh"><label>Dia<input type="date" ${RT.visita ? 'disabled ' : ''}value="${RT.data}" min="${hojeISO()}" onchange="RTset('data',this.value)"></label><label>Começa<input type="time" ${RT.visita ? 'disabled ' : ''}value="${RT.hora}" onchange="RTset('hora',this.value)"></label><label>Entre visitas<select onchange="RTset('passo',Number(this.value))">${[30,40,50,60].map(n => `<option value="${n}"${n === RT.passo ? ' selected' : ''}>${n} min</option>`).join('')}</select></label></div>
   <ol class="rt-ps">${RT.sel.map((s, i) => { const e = rtImv(s); if (!e) return ''; const c = fotoCurta(capaDe(e)); return `<li data-id="${s.id}"><b class="h">${rtHora(i)}</b>${c ? `<img src="${esc(c)}" alt="">` : `<i>${IMV_IC.vazio}</i>`}<div><strong>${esc(imvTitulo(e))}</strong><span>${esc([rtN(s.venda), imvEmp(e) ? imvBairro(e) : ''].filter(Boolean).join(', '))}</span>${rtZapCons(e, i)}</div><button class="pg" aria-label="Mudar a ordem" onpointerdown="rtArrasta(event)">${RT_PEGA}</button><button class="tr" onclick="rtPoe('${s.id}')" aria-label="Tirar">${IC.x}</button></li>`; }).join('')}</ol>
   <div class="rt-2"><a class="btn btn-ghost" href="${esc(rtRota())}" target="_blank" rel="noopener">${IMV_IC.pino}Abrir rota</a><a class="btn btn-ghost wa" data-wa target="_blank" rel="noopener" href="${tel.length >= 10 ? `https://wa.me/55${tel}` : 'https://wa.me/'}?text=${encodeURIComponent(RT.msg ?? rtTexto())}">${IC.wa}Mandar</a></div>
   ${podeGerir() && !souSdr() ? `<div class="rt-ps2"><select id="rtPara" aria-label="Corretor">${membrosSelecionaveis().filter(p => p.uid !== uidAtual).map(p => `<option value="${p.uid}"${p.uid === RT.corretorUid ? ' selected' : ''}>${esc(nomeBonito(p.nome))}</option>`).join('')}</select><button class="btn btn-ghost" onclick="rtPassa(this.previousElementSibling.value)">Passar para o corretor</button></div>` : ''}
   <textarea class="rt-ms" rows="8" aria-label="Mensagem" oninput="rtMsg(this.value)">${esc(RT.msg ?? rtTexto())}</textarea>
   <div class="rt-dh s"><label>Telefone<input inputmode="tel" value="${esc(RT.tel || '')}" onchange="RTset('tel',this.value)"></label><label>Origem<select data-orig onchange="RTset('orig',this.value)">${opcoes(appCfg.origens, RT.orig, 'Escolha')}</select></label></div>`;
 }
-function rtRoteiro(){ document.querySelectorAll('[data-rt-roteiro]').forEach(b => { b.innerHTML = rtRoteiroHtml(); }); document.querySelectorAll('[data-rt-salvar]').forEach(b => { b.disabled = !RT.sel.length; b.textContent = 'Salvar visita'; }); $('rtLado')?.classList.toggle('tem', RT.sel.length > 0); }
+function rtRoteiro(){ document.querySelectorAll('[data-rt-roteiro]').forEach(b => { b.innerHTML = rtRoteiroHtml(); }); document.querySelectorAll('[data-rt-salvar]').forEach(b => { b.disabled = !RT.sel.length; b.textContent = RT.visita ? 'Salvar na visita' : 'Salvar visita'; }); $('rtLado')?.classList.toggle('tem', RT.sel.length > 0); }
 window.RTset = (k, v) => { RT[k] = v; if (k !== 'orig') { RT.msg = null; rtRoteiro(); } };
 window.rtMsg = v => { RT.msg = v; const n = soDig(RT.tel || '').replace(/^55(?=\d{10,11}$)/, ''); document.querySelectorAll('[data-wa]').forEach(a => a.href = (n.length >= 10 ? `https://wa.me/55${n}` : 'https://wa.me/') + '?text=' + encodeURIComponent(v)); };
 window.rtMonta = () => { if (!RT.data) RT.data = rtDia(); rtRoteiro(); abrir('rtModal'); };
@@ -23786,10 +23814,12 @@ window.rtArrasta = ev => { ev.preventDefault(); const li = ev.target.closest('li
   const fim = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', fim); removeEventListener('pointercancel', fim); const ids = [...ol.children].map(x => x.dataset.id); RT.sel.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); RT.msg = null; rtRoteiro(); rtBarra(); }; addEventListener('pointermove', mv); addEventListener('pointerup', fim); addEventListener('pointercancel', fim); };
 /* salva pela mesma ficha de visita do app: mesmas travas, pontos e avisos */
 window.rtSalvar = async () => {
-  if (!RT.sel.length) return; const nomes = RT.sel.map(rtImv).filter(Boolean).map(imvTitulo), sdr = souSdr(); if (!sdr && RT.nome && RT.orig && soDig(RT.tel).length >= 10) document.documentElement.classList.add('rt-sv'); fechar('rtModal'); _ultFechado = null; /* a ficha não volta para o roteiro depois de salva */
+  if (!RT.sel.length) return;
+  const lista = RT.sel.map((q, i) => { const e = rtImv(q); return e ? { id:q.id, nome:imvTitulo(e), bairro:imvEmp(e) ? imvBairro(e) : '', hora:rtHora(i), venda:q.venda, falta:q.falta, sobra:q.sobra || 0, ...(q.aval ? { aval:q.aval } : {}), ...(q.un ? { un:q.un } : {}) } : null; }).filter(Boolean);
+  if (RT.visita) return rtSalvaNaVisita(lista);
+  const nomes = RT.sel.map(rtImv).filter(Boolean).map(imvTitulo), sdr = souSdr(); if (!sdr && RT.nome && RT.orig && soDig(RT.tel).length >= 10) document.documentElement.classList.add('rt-sv'); fechar('rtModal'); _ultFechado = null; /* a ficha não volta para o roteiro depois de salva */
   abrirFormVisita(null, RT.data || hojeISO()); $('vmHora').value = RT.hora; $('vmCliente').value = nomeBonito(RT.nome || ''); $('vmFone').value = RT.tel || ''; $('vmImovel').value = nomes.join(', ').slice(0, 80); if (RT.orig) { $('vmOrigem').value = RT.orig; vmMostrarIndicado(); }
   if (podeGerir() && RT.corretorUid && [...$('vmCorretor').options].some(o => o.value === RT.corretorUid)) $('vmCorretor').value = RT.corretorUid;
-  const lista = RT.sel.map((q, i) => { const e = rtImv(q); return e ? { id:q.id, nome:imvTitulo(e), bairro:imvEmp(e) ? imvBairro(e) : '', hora:rtHora(i), venda:q.venda, falta:q.falta, sobra:q.sobra || 0, ...(q.aval ? { aval:q.aval } : {}), ...(q.un ? { un:q.un } : {}) } : null; }).filter(Boolean);
   window._rtLista = sdr ? null : { cli:norm(RT.nome || ''), l:lista, base:rtBase() };
   $('vmAval').value = RT.sit === 'aprovada' ? 'aprovado' : RT.sit === 'condicionada' ? 'condicionado' : ''; $('vmObs').value = [sdr ? 'Roteiro: ' + lista.map(q => `${q.hora} ${q.nome}${q.bairro ? ', ' + q.bairro : ''} (${rtN(q.venda)}, ${q.falta ? 'falta ' + rtN(q.falta) : 'sobra ' + rtN(q.sobra)})`).join('; ') : '', RT.sit === 'condicionada' && (RT.falta.length || RT.cond) ? 'Falta para aprovar: ' + [RT.cond, ...RT.falta].filter(Boolean).join(', ') : ''].filter(Boolean).join('. ');
   if (document.documentElement.classList.contains('rt-sv')) { try { await salvarVisita(); } finally { document.documentElement.classList.remove('rt-sv'); } if (!$('visModal').classList.contains('open')) { rtZera(); $('rtCpf').value = ''; setView('visitas'); } }
@@ -23806,6 +23836,9 @@ const FIV_DESDE = '2026-12-24', FIV_NOTAS = [['gostou','Gostou'],['duvida','Na d
 const FIV_IC = { gostou:'<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM7 11l4-8a2.500 2.500 0 0 1 2.500 2.500V9h5.300a2 2 0 0 1 2 2.300l-1.200 7a2 2 0 0 1-2 1.700H7"/>', nao:'<path d="M17 13V4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1zM17 13l-4 8a2.500 2.500 0 0 1-2.500-2.500V15H5.200a2 2 0 0 1-2-2.300l1.200-7a2 2 0 0 1 2-1.700H17"/>', duvida:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-.9.500-1.500 1.200-1.500 2.400M12 17.500v.01"/><circle cx="12" cy="12" r="9.200"/>', nao_viu:'<circle cx="12" cy="12" r="9.200"/><path d="M5.500 18.500l13-13"/>' };
 const FIV_MOT = ['Localização','Tamanho','Valor','Acabamento','Vaga'];
 const fivSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${FIV_IC[k]}</svg>`;
+/* v583: ninguém fecha visita sem contar o que houve. 30 letras e pelo menos 5 palavras diferentes */
+const FIV_MIN = 30, fivLetras = s => (String(s || '').match(/\p{L}/gu) || []).length, fivBom = s => fivLetras(s) >= FIV_MIN && new Set(norm(String(s || '')).split(/[^a-z0-9]+/).filter(x => x.length > 1)).size >= 5;
+const NV_MOT = ['Imprevisto','Trabalho','Sem transporte','Esqueceu','Parou de responder','Outro'], NV_PASSO = [['remarcou','Já remarcou'],['recontato','Vou recontatar'],['desistiu','Desistiu']], NV_DIAS = 7;
 let FIV = null; const fivRasc = {}; /* se a internet cair ao salvar, o que foi escrito continua na ficha */
 const fivImoveis = v => Array.isArray(v.roteiro) && v.roteiro.length ? v.roteiro : v.empreendimento ? [{ id:'', nome:v.empreendimento }] : [];
 const fivFoto = q => { const e = q.id ? empreendimentos.find(x => x.id === q.id) : null; return e ? fotoCurta(capaDe(e)) : ''; };
@@ -23813,19 +23846,78 @@ const fivFoto = q => { const e = q.id ? empreendimentos.find(x => x.id === q.id)
 const fivExige = v => !!v && !podeGerir() && !souSdr() && v.corretorUid === uidAtual && v.status !== 'Realizada';
 const fivFimPrev = v => { const l = fivImoveis(v), h = (l.length > 1 && l[l.length - 1].hora) || v.time; return vrQuando({ ...v, time:h }) + 40 * 60000; };
 const fivAtrasada = v => !!v && AGUARDA_CONF.concat('Confirmada').includes(v.status) && (v.date || '') >= FIV_DESDE && Date.now() > fivFimPrev(v);
-window.finalizarVisita = id => {
+/* v583: a visita que passou da hora fica presa na tela do corretor até ele finalizar, marcar que o cliente não veio ou remarcar */
+const VP_MIN = 10 * 60000; let _vpT = 0; const vpRec = v => v.status === 'Não compareceu' && !!v.recontato?.aberto && Date.now() >= (Date.parse(`${v.recontato.dia}T${v.recontato.hora || '09:00'}:00`) || Infinity);
+const vpLista = () => perfil && souAtivo() && !souGerente() && !souSdr() ? visitas.filter(v => v.corretorUid === uidAtual && !v.arquivado && (fivAtrasada(v) || vpRec(v))).sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || ''))) : [];
+const vpAdia = () => { try { return JSON.parse(localStorage.getItem('vpAdia') || '{}') || {}; } catch(e) { return {}; } };
+const vpQuando = v => `${v.date === hojeISO() ? 'Hoje' : (v.date || '').split('-').reverse().slice(0, 2).join('/')} às ${esc(v.time || '')}`;
+const vpNome = l => l.length > 1 ? (l.every(vpRec) ? `${l.length} recontatos` : `${l.length} visitas sem retorno`) : vpRec(l[0]) ? 'Recontato' : 'Visita sem retorno';
+function vpCorpo(l){
+  $('vpTit').textContent = vpNome(l);
+  const h = l.map(v => vpRec(v) ? `<div class="vp-c"><b>${esc(nomeBonito(v.cliente || ''))}</b><span>Recontato, não veio em ${(v.date || '').split('-').reverse().slice(0, 2).join('/')}</span>${v.telefone ? `<div class="vp-lg">${htmlLigar(v.telefone, v.cliente, 'visita')}</div>` : ''}<button class="btn btn-primary" onclick="vpFaz('rec','${v.id}')">Registrar recontato</button></div>` : `<div class="vp-c"><b>${esc(nomeBonito(v.cliente || ''))}</b><span>${vpQuando(v)}${v.empreendimento ? ', ' + esc(v.empreendimento) : ''}</span><button class="btn btn-primary" onclick="vpFaz('fim','${v.id}')">Finalizar visita</button><div><button class="btn btn-ghost" onclick="vpFaz('nao','${v.id}')">Não veio</button><button class="btn btn-ghost" onclick="vpFaz('rem','${v.id}')">Remarcar</button></div>${v.date === hojeISO() && Date.now() < fivFimPrev(v) + 4 * 36e5 ? `<button class="vp-l" onclick="vpFaz('com','${v.id}')">Ainda estou com o cliente</button>` : ''}</div>`).join('');
+  const c = $('vpCorpo'); if (c._h !== h) { c._h = h; c.innerHTML = h; }
+}
+function vpPinta(){
+  const el = $('vpFaixa'); if (!el) return; const l = vpLista(), v = l[0]; el.classList.toggle('hide', !v); if ($('vpModal').classList.contains('open')) { if (v) vpCorpo(l); else fechar('vpModal'); } if (!v) return;
+  const tb = document.querySelector('.topbar'), h = `<div><b>${l.length > 1 ? vpNome(l) : vpRec(v) ? `Recontato de ${esc(nomeBonito(primeiro(v.cliente || '')))}` : `Como foi a visita de ${esc(nomeBonito(primeiro(v.cliente || '')))}?`}</b><span>${l.length > 1 ? l.slice(0, 3).map(x => esc(nomeBonito(primeiro(x.cliente || '')))).join(', ') : vpRec(v) ? 'Não veio em ' + (v.date || '').split('-').reverse().slice(0, 2).join('/') : vpQuando(v)}</span></div><button onclick="vpAbre()">${l.length > 1 || vpRec(v) ? 'Resolver' : 'Finalizar'}</button>`;
+  if (tb) el.style.setProperty('--vpt', tb.offsetHeight + 'px'); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+window.vpAbre = () => { const l = vpLista(); if (!l.length) return; vpPinta(); vpCorpo(l); _vpT = Date.now() + VP_MIN; _ultFechado = null; abrir('vpModal'); };
+window.vpFaz = (q, id) => {
+  fechar('vpModal'); _ultFechado = null; _vpT = Date.now() + VP_MIN;
+  if (q === 'com') { const a = vpAdia(); Object.keys(a).forEach(k => { if (a[k] < Date.now()) delete a[k]; }); a[id] = Date.now() + 36e5; try { localStorage.setItem('vpAdia', JSON.stringify(a)); } catch(e) {} return; }
+  if (q === 'fim') finalizarVisita(id); else if (q === 'rec') perdaVisita(id, 'rec'); else if (q === 'nao') mudarStatus(id, 'Não compareceu'); else perdaVisita(id, 'Não compareceu', { passo:'remarcou' });
+};
+function vpCobra(){
+  vpPinta(); if (document.hidden || Date.now() < _vpT) return; const a = vpAdia(), l = vpLista(); if (!l.some(v => !(a[v.id] > Date.now()))) return;
+  if (document.querySelector('.modal.open') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { _vpT = Date.now() + 20000; return; } vpAbre();
+}
+setInterval(vpCobra, 6000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { _vpT = Math.min(_vpT, Date.now() + 1500, _vpT - VP_MIN + 2 * 60000); setTimeout(vpCobra, 1800); } });
+/* modo: '' = finalizar (veio ou não veio); 'canc' = cancelar; 'rec' = retorno do recontato */
+window.perdaVisita = (id, st, pre) => { finalizarVisita(id, st === 'Cancelada' ? 'canc' : st === 'rec' ? 'rec' : 'nao'); if (pre && FIV) { Object.assign(FIV, pre); fivPinta(); } };
+window.finalizarVisita = (id, modo = '') => {
+  if ($('vpModal').classList.contains('open')) { fechar('vpModal'); _ultFechado = null; }
   const v = visitas.find(x => x.id === id); if (!v || !podeRegistrarVisita(v)) return; const rt = v.retorno || {};
-  FIV = { id, ja:v.status === 'Realizada', veio:true, notas:Object.fromEntries((rt.imoveis || []).map(q => [q.id || q.nome, q.nota])), mot:Object.fromEntries((rt.imoveis || []).map(q => [q.id || q.nome, q.motivos || []])), res:v.resultado === 'fechou' ? 'fechou' : v.resultadoMotivo || '', obs:v.resultadoObs || '' };
-  if (!FIV.ja && fivRasc[id]) FIV = { ...fivRasc[id] }; else delete fivRasc[id];
-  $('fivTit').textContent = FIV.ja ? 'Como foi a visita?' : 'Finalizar visita'; $('fivCli').textContent = nomeBonito(v.cliente || ''); fivPinta(); abrir('fivModal');
+  FIV = { id, ja:v.status === 'Realizada', modo:modo === 'nao' ? '' : modo, veio:!modo, nvMot:modo === 'rec' ? v.motivoPerda || '' : '', nvTx:'', passo:'', dia:'', hora:'', notas:Object.fromEntries((rt.imoveis || []).map(q => [q.id || q.nome, q.nota])), mot:Object.fromEntries((rt.imoveis || []).map(q => [q.id || q.nome, q.motivos || []])), res:v.resultado === 'fechou' ? 'fechou' : v.resultadoMotivo || '', obs:v.resultadoObs || '' };
+  if (!FIV.ja && !modo && fivRasc[id]) FIV = { ...fivRasc[id] }; else delete fivRasc[id];
+  $('fivTit').textContent = FIV.modo === 'canc' ? 'Cancelar visita' : FIV.modo === 'rec' ? 'Recontato' : FIV.ja ? 'Como foi a visita?' : 'Finalizar visita'; $('fivCli').textContent = nomeBonito(v.cliente || ''); fivPinta(); abrir('fivModal');
 };
 function fivPinta(){
   const v = visitas.find(x => x.id === FIV.id); if (!v) return; const l = fivImoveis(v), k = q => q.id || q.nome;
-  $('fivCorpo').innerHTML = `${FIV.ja ? '' : `<div class="rt-seg fiv-veio"><button aria-pressed="${FIV.veio}" onclick="fivSet('veio',true)">Cliente veio</button><button aria-pressed="${!FIV.veio}" data-v="condicionada" onclick="fivSet('veio',false)">Não veio</button></div>`}
+  $('fivCorpo').innerHTML = `${FIV.ja || FIV.modo ? '' : `<div class="rt-seg fiv-veio"><button aria-pressed="${FIV.veio}" onclick="fivSet('veio',true)">Cliente veio</button><button aria-pressed="${!FIV.veio}" data-v="condicionada" onclick="fivSet('veio',false)">Não veio</button></div>`}
   ${FIV.veio ? `${l.length ? `<div class="fiv-is" data-fiv="imv">${l.map((q, i) => { const c = fivFoto(q); return `<div class="fiv-i"><div class="fiv-t">${c ? `<img src="${esc(c)}" alt="">` : `<i>${IMV_IC.vazio}</i>`}<div><strong>${esc(q.nome)}</strong><span>${esc([q.hora, q.bairro].filter(Boolean).join(', '))}</span></div></div><div class="fiv-n${l.length > 1 ? ' q' : ''}">${FIV_NOTAS.slice(0, l.length > 1 ? 4 : 3).map(([n, t]) => `<button class="${n}" aria-pressed="${FIV.notas[k(q)] === n}" onclick="fivNota(${i},'${n}')">${fivSvg(n)}${t}</button>`).join('')}</div>${FIV.notas[k(q)] === 'nao' ? fivMotivos(k(q), i) : ''}</div>`; }).join('')}</div>` : ''}
   <div class="fiv-r" data-fiv="res"><b>Resultado</b><div><button class="ok" aria-pressed="${FIV.res === 'fechou'}" onclick="fivSet('res','fechou')">Fechou reserva</button>${VR_MOTIVOS.map((m, i) => `<button aria-pressed="${FIV.res === m}" onclick="fivSet('res',VR_MOTIVOS[${i}])">${esc(m)}</button>`).join('')}</div></div>
-  <label class="fiv-o" data-fiv="obs">Como foi a visita<textarea id="fivObs" maxlength="600" rows="4" oninput="FIV.obs=this.value">${esc(FIV.obs)}</textarea></label>` : ''}`;
-  $('fivSalvar').textContent = !FIV.veio ? 'Continuar' : FIV.res === 'fechou' ? 'Finalizar e gerar venda' : FIV.ja ? 'Salvar' : 'Finalizar visita';
+  <label class="fiv-o" data-fiv="obs"><span>Como foi a visita${fivCont(FIV.obs)}</span><textarea id="fivObs" maxlength="600" rows="4" oninput="FIV.obs=this.value;fivConta(this)">${esc(FIV.obs)}</textarea></label>` : fivNaoVeio()}`;
+  $('fivSalvar').textContent = !FIV.veio ? (FIV.modo === 'canc' ? 'Cancelar visita' : 'Salvar') : FIV.res === 'fechou' ? 'Finalizar e gerar venda' : FIV.ja ? 'Salvar' : 'Finalizar visita';
+}
+const fivCont = s => { const n = fivLetras(s); return `<em class="${fivBom(s) ? 'ok' : ''}">${Math.min(n, 999)}/${FIV_MIN}</em>`; };
+window.fivConta = i => { const e = i.closest('.fiv-o').querySelector('em'); if (e) { e.textContent = fivLetras(i.value) + '/' + FIV_MIN; e.classList.toggle('ok', fivBom(i.value)); } };
+/* não veio, cancelada ou recontato: motivo, o que houve e o próximo passo */
+function fivNaoVeio(){
+  const canc = FIV.modo === 'canc', rec = FIV.modo === 'rec', h = hojeISO(), p = FIV.passo;
+  return `${rec ? '' : `<div class="fiv-r" data-fiv="nvm"><b>Motivo</b><div>${(canc ? appCfg.motivos : NV_MOT).map((m, i) => `<button aria-pressed="${FIV.nvMot === m}" onclick="fivNvMot(${i})">${esc(m)}</button>`).join('')}</div></div>`}
+  <label class="fiv-o" data-fiv="obs"><span>${rec ? 'O que o cliente disse' : 'O que houve'}${fivCont(FIV.nvTx)}</span><textarea id="fivObs" maxlength="600" rows="4" oninput="FIV.nvTx=this.value;fivConta(this)">${esc(FIV.nvTx)}</textarea></label>
+  ${canc ? '' : `<div class="fiv-r" data-fiv="passo"><b>Próximo passo</b><div>${NV_PASSO.map(([k, t]) => `<button aria-pressed="${p === k}" onclick="fivPasso('${k}')">${t}</button>`).join('')}</div></div>
+  ${p === 'remarcou' || p === 'recontato' ? `<div class="fiv-dh" data-fiv="dh"><label>${p === 'remarcou' ? 'Novo dia' : 'Dia do recontato'}<input type="date" value="${FIV.dia}" min="${h}"${p === 'recontato' ? ` max="${somaDias(h, NV_DIAS)}"` : ''} onchange="FIV.dia=this.value"></label><label>Horário<input type="time" value="${FIV.hora}" onchange="FIV.hora=this.value"></label></div>` : ''}`}`;
+}
+window.fivNvMot = i => fivSet('nvMot', (FIV.modo === 'canc' ? appCfg.motivos : NV_MOT)[i]);
+window.fivPasso = k => { if (FIV.passo !== k) { FIV.dia = k === 'recontato' ? rtDia() : ''; FIV.hora = k === 'recontato' ? '09:00' : ''; } fivSet('passo', k); };
+/* grava a falta: histórico na visita, e remarca, agenda o recontato ou encerra */
+async function fivSalvaPerda(v){
+  const canc = FIV.modo === 'canc', rec = FIV.modo === 'rec', tx = FIV.nvTx.trim().slice(0, 600), p = canc ? '' : FIV.passo, em = Date.now(), por = perfil.nome || '';
+  if (!rec && !FIV.nvMot) return fivFalta('nvm', 'Escolha o motivo');
+  if (!fivBom(tx)) return fivFalta('obs', fivLetras(tx) < FIV_MIN ? `Conte o que houve com pelo menos ${FIV_MIN} letras` : 'Conte melhor o que houve');
+  if (!canc && !p) return fivFalta('passo', 'Escolha o próximo passo');
+  if (p === 'remarcou' || p === 'recontato') { const q = Date.parse(`${FIV.dia}T${FIV.hora || 'x'}:00`); if (!q) return fivFalta('dh', 'Informe o dia e o horário'); if (q < em) return fivFalta('dh', 'Escolha um horário que ainda não passou'); if (p === 'recontato' && FIV.dia > somaDias(hojeISO(), NV_DIAS)) return fivFalta('dh', `O recontato é em até ${NV_DIAS} dias`); }
+  const hist = [...(v.faltas || []), { tipo:canc ? 'cancelou' : rec ? 'recontato' : 'nao_veio', date:v.date || '', time:v.time || '', motivo:FIV.nvMot || '', obs:tx, passo:p, em, por }].slice(-12);
+  const dd = { faltas:hist, perdaObs:tx, recontato:p === 'recontato' ? { aberto:true, dia:FIV.dia, hora:FIV.hora, n:(rec ? Number(v.recontato?.n) || 1 : 0) + 1 } : { aberto:false, fim:p || 'cancelada', em }, ...(p === 'remarcou' ? { date:FIV.dia, time:FIV.hora, motivoPerda:'' } : {}) };
+  $('fivSalvar').disabled = true;
+  try {
+    if (p === 'remarcou') { window._fivOk = v.id; window._fivDados = dd; try { await mudarStatus(v.id, 'Reagendada'); } finally { window._fivOk = null; window._fivDados = null; } fechar('fivModal'); }
+    else if (rec) { await gravar(updateDoc(doc(db,'visitas', v.id), { ...dd, atualizadoEm:em })); fechar('fivModal'); toast('Recontato registrado'); }
+    else { window._fivOk = v.id; window._fivDados = dd; try { await mudarStatus(v.id, canc ? 'Cancelada' : 'Não compareceu', FIV.nvMot); } finally { window._fivOk = null; window._fivDados = null; } fechar('fivModal'); }
+  } catch(e) { toast('Não foi possível salvar: ' + e.message); }
+  $('fivSalvar').disabled = false;
 }
 const fivMotivos = (k, i) => `<div class="fiv-m">${FIV_MOT.map(m => `<button aria-pressed="${(FIV.mot[k] || []).includes(m)}" onclick="fivMot(${i},'${m}')">${m}</button>`).join('')}</div>`;
 window.fivMot = (i, m) => { const q = fivImoveis(visitas.find(x => x.id === FIV.id))[i], k = q.id || q.nome, l = FIV.mot[k] || []; fivSet('mot', { ...FIV.mot, [k]:l.includes(m) ? l.filter(x => x !== m) : [...l, m] }); };
@@ -23834,11 +23926,11 @@ window.fivNota = (i, n) => { const v = visitas.find(x => x.id === FIV.id), q = f
 const fivFalta = (onde, msg) => { toast(msg); const e = document.querySelector(`#fivModal [data-fiv="${onde}"]`); if (e) { e.scrollIntoView({ block:'center', behavior:'smooth' }); e.classList.remove('fiv-x'); void e.offsetWidth; e.classList.add('fiv-x'); if (onde === 'obs') $('fivObs').focus({ preventScroll:true }); } };
 window.fivSalvar = async () => {
   const v = visitas.find(x => x.id === FIV?.id); if (!v) return;
-  if (!FIV.veio) { fechar('fivModal'); mudarStatus(v.id, 'Não compareceu'); return; }
+  if (!FIV.veio) return fivSalvaPerda(v);
   const l = fivImoveis(v), k = q => q.id || q.nome;
   if (l.some(q => !FIV.notas[k(q)])) return fivFalta('imv', l.length > 1 ? 'Marque o que o cliente achou de cada imóvel' : 'Marque o que o cliente achou do imóvel');
   if (!FIV.res) return fivFalta('res', 'Escolha o resultado da visita');
-  const obs = FIV.obs.trim(); if (obs.length < 8) return fivFalta('obs', 'Conte como foi a visita');
+  const obs = FIV.obs.trim(); if (!fivBom(obs)) return fivFalta('obs', fivLetras(obs) < FIV_MIN ? `Conte como foi com pelo menos ${FIV_MIN} letras` : 'Conte melhor como foi a visita');
   const fechou = FIV.res === 'fechou', em = Date.now(), dd = { retorno:{ imoveis:l.map(q => ({ id:q.id || '', nome:q.nome, nota:FIV.notas[k(q)], ...(FIV.notas[k(q)] === 'nao' && (FIV.mot[k(q)] || []).length ? { motivos:FIV.mot[k(q)] } : {}) })), em, por:perfil.nome }, resultadoObs:obs.slice(0, 600), ...(fechou ? {} : { resultado:'nao_fechou', resultadoMotivo:FIV.res, resultadoEm:em, resultadoPor:perfil.nome }) };
   $('fivSalvar').disabled = true;
   try {
@@ -25733,7 +25825,7 @@ html body .rt-in input{flex:1;min-width:0;width:100%;height:50px;border:0!import
 .rt-fal{grid-column:1/-1;margin:9px 2px 0;font-size:14px;font-weight:600;color:#B53C05}
 .rt-pq{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.rt-pq span{font-size:13px;font-weight:500;line-height:1;padding:7px 11px;border-radius:99px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}.rt-pq .v{background:#E1F4EA;color:#0B5A35}.rt-pq .a{background:#FFF0DA;color:#8A4B00}
 .rt-vm{justify-self:center;min-height:46px}
-.rt-barra{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:9px 9px 9px 12px;border-radius:20px;background:#022C45;color:#fff;box-shadow:0 18px 40px -8px rgba(2,20,32,.6);transform:translateY(190px);transition:transform .34s cubic-bezier(.2,.9,.25,1)}.rt-barra.vai{transform:none}body:has(.modal.open) .rt-barra{transform:translateY(190px)}.rt-barra b{font-size:15.5px;flex:1;white-space:nowrap}.rt-barra .btn{min-height:46px;padding:0 18px;border-radius:14px}
+.rt-barra{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:9px 9px 9px 12px;border-radius:20px;background:#022C45;color:#fff;box-shadow:0 18px 40px -8px rgba(2,20,32,.6);transform:translateY(calc(100% + 150px + env(safe-area-inset-bottom,0px)));transition:transform .34s cubic-bezier(.2,.9,.25,1)}.rt-barra.vai{transform:none}body:has(.modal.open) .rt-barra{transform:translateY(calc(100% + 150px + env(safe-area-inset-bottom,0px)))}.rt-barra b{font-size:15.5px;flex:1;white-space:nowrap}.rt-barra .btn{min-height:46px;padding:0 18px;border-radius:14px}
 .rt-mi{display:flex}.rt-mi>*{width:38px;height:38px;border-radius:11px;object-fit:cover;border:2px solid #022C45;margin-left:-13px;background:#0B3D5E;display:grid;place-items:center}.rt-mi>*:first-child{margin-left:0}.rt-mi svg{width:24px;color:rgba(255,255,255,.4)}
 html[data-view="roteiro"] :is(#fab,#discFab,#zapFab,#dzfLoja,#dzfSdr,.dzf){visibility:hidden!important}html[data-view="roteiro"] body.x{}
 html[data-view="roteiro"] main,html[data-view="roteiro"] #v-roteiro{padding-bottom:86px}
@@ -25796,6 +25888,13 @@ html body .rt-cl input{letter-spacing:.01em;font-variant-numeric:tabular-nums}.r
 .rt-ou{display:grid;gap:12px;margin-top:8px}.rt-ou.hide{display:none}.rt-ou h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--text)}
 .rt-barra .esp{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
 /* v582: no celular, a lista some por trás da barra em vez de vazar entre ela e o menu */
+/* v583: contador e próximo passo */
+.fiv-o>span{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.fiv-o em{font-style:normal;font-size:13.5px;font-weight:700;color:#A83507;font-variant-numeric:tabular-nums}.fiv-o em.ok{color:#0B7A47}.fiv-dh{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:14px;border-radius:14px}.fiv-dh label{font-size:14px;font-weight:600;color:var(--text2)}html body .fiv-dh input{display:block;width:100%;min-width:0;margin-top:6px;height:50px;border-radius:14px!important;font-size:16px!important}.v-obs.v-rec{color:#A83507;font-weight:700}
+.vp-c>.vp-lg{display:block;margin:0 0 8px}.vp-lg .lig-par{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vp-lg .snooze{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:14px;font-size:15px}
+/* v583: visita sem retorno */
+.vp-fx{position:sticky;top:var(--vpt,60px);z-index:7;display:flex;align-items:center;gap:12px;padding:11px 16px;background:#C8420A;color:#fff}.vp-fx.hide{display:none}.vp-fx>div{flex:1;min-width:0}.vp-fx b{display:block;font-size:15px;font-weight:800;letter-spacing:-.015em;line-height:1.25}.vp-fx span{display:block;font-size:13px;opacity:.92;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vp-fx button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#A83507;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.vp-c{padding:16px 0;border-top:1px solid var(--border);display:grid;gap:3px}.vp-c:first-child{border-top:0;padding-top:2px}.vp-c>b{font-size:19px;font-weight:800;letter-spacing:-.02em}.vp-c>span{font-size:15px;color:var(--text2);margin-bottom:12px}.vp-c .btn{width:100%;min-height:50px;justify-content:center}.vp-c>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:7px}html.v2.v2.v2 body:has(#app:not(.hide)) .vp-c>div .btn.btn-ghost{background:color-mix(in srgb,var(--text) 7%,transparent)!important;color:var(--text)!important;border:0!important}.vp-l{margin-top:6px;min-height:44px;border:0;background:none;color:var(--text2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#v-roteiro .rt-vt{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:color-mix(in srgb,currentColor 12%,transparent);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}#v-roteiro .rt-vt svg{width:22px;height:22px;display:block}#v-roteiro .rt-vt:active{transform:scale(.94)}#v-roteiro:has(.rt-g:not([data-ui=cpf])) .rt-vt{display:inline-flex}#v-roteiro:has(.rt-g:not([data-ui=cpf]))>.page-head{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-direction:row!important}@media(max-width:820px){#v-roteiro .rt-vt{color:#fff;background:rgba(255,255,255,.16)}}
 .rt-veu{display:none}@media(max-width:820px){.rt-veu{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(196px + env(safe-area-inset-bottom,0px));z-index:7;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(rgba(240,243,248,0),#F0F3F8 34%)}html[data-theme=dark] .rt-veu{background:linear-gradient(transparent,var(--bg) 34%)}.rt-barra.vai+.rt-veu{opacity:1}body:has(.modal.open) .rt-veu{opacity:0}}
 .vg-o{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;background:none;color:#C24408;font-weight:700;font-size:15.5px;line-height:1;font-family:inherit;cursor:pointer}.vg-o svg{width:19px;height:19px}
 html[data-theme="dark"] .rt-gt dd{color:#fff}html[data-theme="dark"] .rt-gt .v dd{color:#5FD39A}html[data-theme="dark"] :is(.rt-ed,.rt-gb button+button,.vg-o,.rt-bb .mais){color:#FF9A4D}html[data-theme="dark"] .rt-e small{color:#3D5A50}
