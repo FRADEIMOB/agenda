@@ -4177,6 +4177,10 @@ html.dia .fa-img::after{background:#796557}
 #login [hidden],#login .hero,#login .auth::before,#login .login-pn::after,#login .login-pn>:is(.nt-neve,.nt-luzes){display:none!important}
 #login .lc{position:absolute;inset:0;overflow:hidden;background:linear-gradient(var(--ce1),var(--ce2) var(--gy),var(--chao) var(--gy))}
 #login .lc-z{position:absolute;inset:0}
+html.volta-ja :is(.view,.modal,.modal *){animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}
+/* a barra do relógio do iPhone copia a cor da página: na entrada ela é a do céu, não a do painel */
+html:has(#login:not(.hide):not(.dentro)),html:has(#login:not(.hide):not(.dentro)) body{background:#0F3168!important}html:has(#login.noite:not(.hide):not(.dentro)),html:has(#login.noite:not(.hide):not(.dentro)) body{background:#061021!important}
+#login .lc-st{display:none}@media(max-width:900px){#login .lc-st{display:block;position:fixed;left:0;right:0;top:0;height:8px;background:var(--ce1)}#login.dentro .lc-st{display:none}}
 #login .lc-ft{position:absolute;left:var(--il);top:var(--it);width:var(--iw);height:var(--ih);opacity:0;transform:translateY(var(--sobe,0px));transition:opacity .35s ease-out,transform .42s cubic-bezier(.25,.8,.25,1)}
 #login.pr .lc-ft{opacity:1}
 #login .lc-ft img{display:block;position:absolute;max-width:none}
@@ -4648,7 +4652,7 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
     <div class="hero-foot">© <span id="ano"></span> Frade Imóveis · Seus dados protegidos na nuvem</div>
     <div class="hero-deco"></div>
   </div>
-  <div class="lc" aria-hidden="true"><div class="lc-z"><div class="lc-ft"><img class="lc-f" alt=""><span class="lc-b"><img alt=""></span><span class="lc-d"><img alt=""></span><span class="lc-p"><canvas class="z" width="8" height="64"></canvas><canvas class="e" width="1" height="1"></canvas><canvas class="d" width="1" height="1"></canvas></span><img class="lc-n" alt=""></div></div><div class="lc-a"><div class="fa-img"><i></i><i class="on"></i></div></div></div>
+  <div class="lc" aria-hidden="true"><i class="lc-st"></i><div class="lc-z"><div class="lc-ft"><img class="lc-f" alt=""><span class="lc-b"><img alt=""></span><span class="lc-d"><img alt=""></span><span class="lc-p"><canvas class="z" width="8" height="64"></canvas><canvas class="e" width="1" height="1"></canvas><canvas class="d" width="1" height="1"></canvas></span><img class="lc-n" alt=""></div></div><div class="lc-a"><div class="fa-img"><i></i><i class="on"></i></div></div></div>
   <div class="login-pn" aria-hidden="true">
     <div class="lp-logo"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#133F63"/><path fill="#FFFFFF" d="M132 201.5 256 146l94 42H196v70h176v56H196v114h-64z"/><path fill="#E8510C" d="M224 212h152v30H224zM224 340h152v88H224z"/><defs><linearGradient id="lpTelha" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8A1A"/><stop offset=".5" stop-color="#FF7400"/><stop offset=".5" stop-color="#E65A06"/><stop offset="1" stop-color="#D04600"/></linearGradient></defs><path fill="url(#lpTelha)" d="M258 84 416 156v60h-8L256 148 104 216h-8v-60z"/></svg></div>
   </div>
@@ -7261,6 +7265,85 @@ function toast(texto, acao, fn, chave){
 // ================= Navegação =================
 const VIEW_SALVA = (() => { try { return sessionStorage.getItem('fradeView') || ''; } catch(e) { return ''; } })();
 const TITULOS = {roteiro:'Roteiro de visita', carteira:'Carteira dos afilhados', rh:'RH', bvisitas:'Bolsão de visitas', loja:'Loja Frade', sdrcomp:'Desafio das SDRs', salao:'Desafio relâmpago', blackfriday:'Black Friday', anjos:'Anjos', sdrs:'SDR', reservas:'Reservas', acomp:'Meus corretores', marketing:'Marketing', simulador:'Simulador Caixa', tvrank:'Rankings na TV', funil:'Funil de ligações', bolsao:'Bolsão', analises:'Correspondente', aulas:'Aulas', recepcao:'Recepção', sorteio:'Sorteio', comissoes:'Minhas comissões', financeiro:'Financeiro', whatsapp:'WhatsApp', ranking:'Ranking', empreendimentos:'Imóveis', apresentacao:'Apresentação', assistente:'Assistente', vendas:'Vendas', resumo:'Resumo do dia', desempenho:'Desempenho', painel:'Painel executivo', avaliacoes:'Avaliações', hoje:'Hoje', tarefas:'Tarefas', calendario:'Calendário', relatorios:'Relatórios', config:'Configurações', visitas:'Visitas', corretores:'Corretores', cartas:'Cartas aprovadas'};
+// ================= Voltar =================
+/* v585: puxar da borda esquerda no iPhone (e o voltar do Android e do navegador) volta um passo: fecha o quadro aberto ou vai para a tela de antes, no mesmo ponto da rolagem.
+   O gesto é o do próprio aparelho; aqui o app só guarda no histórico quantos passos existem. pos = passo atual no histórico; base = primeiro passo do app; pilha = telas por onde a pessoa passou. */
+const Volta = (() => {
+  const H = history, poe = H.replaceState.bind(H), soma = H.pushState.bind(H), IOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let pos = Number(H.state?.fr) || 0, base = pos, pilha = [], frente = [], indo = false, tMenos = 0, voltando = false, yToque = 0, seq = 0; const ySub = {}, modais = document.getElementsByClassName('modal');
+  const marca = () => { try { poe({ ...(H.state || {}), fr:pos }, ''); } catch(e) {} };
+  marca(); try { H.scrollRestoration = 'manual'; } catch(e) {}
+  H.replaceState = (s, t, u) => poe({ ...(s || {}), fr:pos }, t, u); // quem limpa o endereço não perde o passo
+  addEventListener('click', () => { yToque = scrollY; }, true);
+  const rola = y => { const f = () => { if (window.lenis) window.lenis.scrollTo(y, { immediate:true, force:true }); else window.scrollTo(0, y); }; f(); if (!y) return; let mexeu = false; const p = () => { mexeu = true; }; addEventListener('touchstart', p, { once:true, passive:true }); addEventListener('wheel', p, { once:true, passive:true }); requestAnimationFrame(f); [90, 260, 520].forEach(t => setTimeout(() => { if (!mexeu && Math.abs(scrollY - y) > 3) f(); }, t)); };
+  /* botão que só fecha o quadro; sem ele, o quadro é obrigatório e o voltar não fecha */
+  const btFecha = m => m.querySelector('[data-n]') || [...m.querySelectorAll('[onclick]')].find(b => /^\s*fechar\w*\(('[^']*')?\);?\s*$/.test(b.getAttribute('onclick') || ''));
+  const fechaModal = m => { const b = btFecha(m); if (!b) return; if (m._sujo && m.querySelector('.btn-primary')) { toast('Você ainda não salvou. Para sair sem salvar, toque em fechar.'); return; } b.click(); };
+  /* o que está aberto por cima da tela, do mais de cima para o de baixo: [nome, como fechar, quadro] */
+  function camadas(){
+    const l = [], tem = i => document.getElementById(i), on = (i, c) => tem(i)?.classList.contains(c); let x;
+    if (x = tem('docVer')) l.push(['doc', () => x.querySelector('.dv-x').click()]);
+    if (tem('imvZm')) l.push(['zoom', () => tem('imvZm').querySelector('button').click()]);
+    if (tem('cwFichaM')) l.push(['cwf', () => cwFichaFecha()]);
+    if (on('apresent', 'open')) l.push(['ap', () => fecharApresentacao()]);
+    if (on('simIA', 'on')) l.push(['sim', () => fecharSimIA()]);
+    const ab = []; for (const m of modais) if (m.classList.contains('open')) ab.push(m);
+    ab.sort((a, b) => (b._vz || 1e9) - (a._vz || 1e9)).forEach(m => { l.push(['m', () => fechaModal(m), m]); if (m._pai && m._pai.id !== m.id) l.push(['pai', () => {}]); });
+    if (on('iaPainel', 'open')) l.push(['ia', () => iaFechar()]);
+    if (tem('sinoPainel') && !on('sinoPainel', 'hide')) l.push(['sino', () => fecharSino()]);
+    if (view === 'whatsapp' && innerWidth <= 760) { if (on('v-whatsapp', 'zap-det-on')) l.push(['det', () => zapVoltar()]); if (on('v-whatsapp', 'zap-chat-aberto')) l.push(['chat', () => zapVoltar()]); }
+    if (view === 'rh' && rhAberto && document.querySelector('#v-rh .rh-volta')) l.push(['rh', () => rhFechar()]);
+    if (view === 'carteira' && cwSel && !cwSoEu()) l.push(['cw', () => cwEscolher('')]);
+    if (view === 'roteiro' && !RT.visita && document.querySelector('#v-roteiro .rt-g:not([data-ui=cpf])')) l.push(['rt', () => rtVolta()]);
+    return l;
+  }
+  const fora = () => !!$('app')?.classList.contains('hide'), fundo = () => base + pilha.length - 1 + camadas().length;
+  const zera = () => { base = pos; frente = []; pilha = view ? [{ v:view, y:0 }] : []; };
+  let vistos = new Set();
+  function sync(){
+    for (const m of modais) { const a = m.classList.contains('open'); if (a && !m._vz) { m._vz = ++seq; m._sujo = false; } else if (!a && m._vz) { m._vz = 0; m._sujo = false; } }
+    if (indo || voltando || !pilha.length || fora()) return;
+    const nomes = new Set(camadas().map(c => c[0])); nomes.forEach(n => { if (!vistos.has(n)) ySub[n] = yToque; }); vistos = nomes;
+    const alvo = fundo();
+    if (alvo > pos) { frente = []; while (pos < alvo) { try { soma({ fr:pos + 1 }, ''); } catch(e) { return; } pos++; } }
+    else if (alvo < pos && !tMenos) tMenos = setTimeout(() => { tMenos = 0; if (indo || voltando || fora()) return; const n = pos - fundo(); if (n > 0) { for (let i = 0; i < n; i++) frente.push(null); anda(-n); } else sync(); }, 380); // espera um pouco: quase sempre um quadro fecha para abrir outro
+  }
+  function anda(n){ indo = true; const p = pos; H.go(n); setTimeout(() => { if (indo && pos === p) { indo = false; base = pos - (pilha.length - 1 + camadas().length); } }, 1500); }
+  /* chamado pelo setView antes de trocar a tela */
+  function tela(de, para){
+    if (voltando) return; if (fora() || !pilha.length) { base = pos; frente = []; pilha = [{ v:para, y:0 }]; return; }
+    const topo = pilha[pilha.length - 1]; if (topo.v === para) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { topo.v = para; return; } // o app abriu direto em outra tela
+    if (de === 'roteiro' && para === 'visitas' && pilha[pilha.length - 2]?.v === para) { pilha.pop(); return; } // a seta do roteiro
+    topo.y = Math.round(scrollY || yToque); pilha.push({ v:para, y:0 }); if (pilha.length > 40) { pilha.shift(); base++; } sync();
+  }
+  const vaiPara = (v, y) => { voltando = true; try { setView(v); } finally { voltando = false; } pilha[pilha.length - 1].v = view; rola(y || 0); };
+  /* um passo para trás; false = o quadro não pode ser fechado assim */
+  function recua(){
+    const c = camadas()[0];
+    if (c) { c[1](); if (c[2] ? c[2].classList.contains('open') : camadas().some(x => x[0] === c[0])) return false; frente.push(null); if (/^(rh|cw|rt)$/.test(c[0])) rola(ySub[c[0]] || 0); return true; }
+    if (pilha.length < 2) return true;
+    if (view === 'roteiro' && RT.visita) { rtLimpa(); RT.data = ''; RT.hora = '09:00'; }
+    const s = pilha.pop(); s.y = Math.round(scrollY); frente.push(s); const p = pilha[pilha.length - 1]; vaiPara(p.v, p.y); return true;
+  }
+  /* no gesto do iPhone a tela anterior já apareceu deslizando: o app troca sem animar de novo */
+  let tJa = 0; const semAnimar = () => { window.__voltaJa = true; document.documentElement.classList.add('volta-ja'); clearTimeout(tJa); tJa = setTimeout(() => { window.__voltaJa = false; document.documentElement.classList.remove('volta-ja'); }, 520); };
+  addEventListener('popstate', e => {
+    const i = e.state?.fr, ant = pos; if (typeof i !== 'number') { pos++; marca(); setTimeout(sync, 0); return; } // link com # dentro do app
+    pos = i; if (indo) { indo = false; sync(); return; } if (fora() || !pilha.length) { zera(); return; } if (i === ant) return;
+    if (IOS || e.hasUAVisualTransition) semAnimar();
+    if (i > ant) { const x = frente.pop(); if (i === ant + 1 && x) { x.y0 = scrollY; pilha[pilha.length - 1].y = Math.round(scrollY); pilha.push({ v:x.v, y:x.y }); vaiPara(x.v, x.y); sync(); } else { frente.push(x || null); anda(ant - i); } return; }
+    if (i < base) { base = i; if (pilha.length > 1 || view !== 'hoje') { pilha = [{ v:'hoje', y:0 }]; vaiPara('hoje', 0); } return; } // passos de antes de recarregar a página
+    let g = 0, ok = true; try { while (ok && g++ < 45 && fundo() > pos) ok = recua(); } catch(x) { console.warn('voltar', x); }
+    if (!ok) { frente = []; while (pos < ant) { try { soma({ fr:pos + 1 }, ''); } catch(x) { break; } pos++; } } else sync();
+  });
+  addEventListener('input', e => { const t = e.target, m = e.isTrusted && t.closest?.('.modal.open'); if (m && /^(INPUT|TEXTAREA)$/.test(t.tagName) && !/^(search|checkbox|radio|range|file)$/.test(t.type) && !/busc|pesquis|procur|filtr/i.test((t.placeholder || '') + t.id)) m._sujo = true; }, true);
+  addEventListener('click', e => { const b = e.target.closest?.('.modal .btn-primary'); if (b) b.closest('.modal')._sujo = false; }, true);
+  const certo = f => (...a) => { try { return f(...a); } catch(e) { console.warn('voltar', e); } }, ss = certo(sync);
+  setTimeout(() => { new MutationObserver(ss).observe(document.body, { subtree:true, attributes:true, attributeFilter:['class','data-ui'] }); new MutationObserver(ss).observe(document.body, { childList:true }); }, 80);
+  return { sync:ss, tela:certo(tela), _ver:() => ({ pos, base, pilha:pilha.map(p => p.v), camadas:camadas().map(c => c[0]), indo, frente:frente.length }) };
+})();
+window.__volta = Volta;
 window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'corretores' && !podeGerir() && !abaLiberada('corretores')) v = 'hoje';
   if (v === 'painel' && !souDirecao()) v = 'hoje';
@@ -7300,7 +7383,7 @@ window.setView = v => { document.documentElement.classList.remove("fab-aberto");
   if (v === 'resumo' && view !== 'resumo') setTimeout(abrirFormResumo, 0);
   if ((v === 'cartas' || v === 'avaliacoes') && perfil?.papel === 'sdr' && !abaLiberada(v)) v = 'hoje';
   if (v !== 'hoje' && v !== 'config' && abaOculta(v)) v = 'hoje';
-  view = v; document.documentElement.dataset.view = v; try { sessionStorage.setItem('fradeView', v); } catch(e) {}
+  Volta.tela(view, v); view = v; document.documentElement.dataset.view = v; try { sessionStorage.setItem('fradeView', v); } catch(e) {}
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-'+v));
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.title = TITULOS[v] + ' · Minha Agenda';
@@ -8112,7 +8195,7 @@ function voltarAoModalPai(){
       if (!aberto && ag) { m._pai = (!m._reaberto && _ultFechado && Date.now() - _ultFechado.t < 600 && _ultFechado.id !== m.id) ? _ultFechado : null; m._reaberto = false; } // v367: modal reaberto pela volta não ganha "pai" (evitava o vai e volta sem fim)
       if (aberto && !ag && m._pai) { const p = m._pai; m._pai = null;
         setTimeout(() => { if (document.querySelector('.modal.open')) return; const pm = $(p.id); if (!pm) return;
-          _ultFechado = null; pm._reaberto = true; try { window['aoReabrir_' + p.id]?.(); } catch(e) {} pm.classList.add('open'); requestAnimationFrame(() => { const c = _corpoModal(p.id); if (c) c.scrollTop = p.top; }); }, 150); }
+          _ultFechado = null; pm._reaberto = true; try { window['aoReabrir_' + p.id]?.(); } catch(e) {} pm.classList.add('open'); requestAnimationFrame(() => { const c = _corpoModal(p.id); if (c) c.scrollTop = p.top; }); }, window.__voltaJa ? 0 : 150); }
       aberto = ag; }).observe(m, { attributes:true, attributeFilter:['class'] }); }); }
 setTimeout(voltarAoModalPai, 0);
 
@@ -9731,7 +9814,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 584;
+const APP_VERSAO = 585;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -12059,7 +12142,7 @@ window.cwSalvarNome = async () => { const ref = window._cwFichaObj, el = $('cwNo
     _cwIx = null; toast('Nome salvo'); cwFicha(window._cwFichaI); renderCarteira(true); } catch(e) { toast('Não foi possível salvar: ' + e.message); } };
 window.cwTab = k => { cwFoco = k; renderCarteira(true); };
 window.cwFilt = k => { cwFiltro = cwFiltro === k ? '' : k; renderCarteira(true); };
-window.cwEscolher = v => { cwSel = v; cwFoco = ''; renderCarteira(); window.scrollTo?.(0, 0); };
+window.cwEscolher = v => { cwSel = v; cwFoco = ''; renderCarteira(); window.scrollTo?.(0, 0); Volta.sync(); };
 window.cwSetFoco = f => { cwFoco = cwFoco === f ? '' : f; renderCarteira(); };
 const cwAbre = new Set(); window.cwMais = k => { cwAbre.add(k); renderCarteira(true); };
 const CW_SEC = [['semVis','Aprovado sem visita','#ea580c','aprovado sem visita','aprovados sem visita'],['visSemVenda','Aprovado que visitou','#7c3aed','aprovado visitou','aprovados visitaram'],['realSem','Visita sem venda','#2563eb','visita sem venda','visitas sem venda'],['faltou','Faltou','#dc2626','falta','faltas'],['pend','Pendente','#d97706','pendente','pendentes']];
@@ -20233,7 +20316,6 @@ function zapNoApp(c){
 function abrirConversa(id){
   if (zapSel === id && zapSubMsgs) { document.getElementById('v-whatsapp')?.classList.add('zap-chat-aberto'); return; }
   document.getElementById('v-whatsapp')?.classList.add('zap-chat-aberto'); document.getElementById('v-whatsapp')?.classList.remove('zap-det-on');
-  if (zapCel() && !(history.state && history.state.zap)) history.pushState({ zap:'chat' }, '');
   zapSel = id; zapMsgs = []; if (zapSubMsgs) zapSubMsgs();
   zapSubMsgs = onSnapshot(query(collection(db,'zap_conversas',id,'msgs'), orderBy('em','desc'), limit(200)), s => { zapMsgs = s.docs.map(d => ({ id:d.id, ...d.data() })).reverse(); renderZap();
     const cc = zapConvs.find(x => x.id === zapSel); if (cc?.naoLidas && view === 'whatsapp' && !document.hidden) setDoc(doc(db,'zap_conversas',zapSel), { naoLidas:0 }, { merge:true }).catch(() => {}); }, e => console.warn('msgs:', e.message));
@@ -20245,12 +20327,9 @@ function abrirConversa(id){
 window.abrirConversa = abrirConversa;
 // v152: no celular, o botão voltar (da tela e do aparelho) volta um passo: detalhes → conversa → lista
 const zapCel = () => innerWidth <= 760;
-window.zapVoltar = () => { if (history.state && history.state.zap) { history.back(); return; } const v = document.getElementById('v-whatsapp'); v?.classList.remove('zap-det-on'); v?.classList.remove('zap-chat-aberto'); };
+window.zapVoltar = () => { const v = document.getElementById('v-whatsapp'); if (!v) return; if (zapCel() && v.classList.contains('zap-det-on')) { v.classList.remove('zap-det-on'); return; } v.classList.remove('zap-det-on'); v.classList.remove('zap-chat-aberto'); };
 window.zapDetalhes = () => { const v = document.getElementById('v-whatsapp'); if (!v) return;
-  if (v.classList.contains('zap-det-on')) { if (zapCel() && history.state && history.state.zap === 'det') history.back(); else v.classList.remove('zap-det-on'); return; }
-  v.classList.add('zap-det-on'); if (zapCel()) history.pushState({ zap:'det' }, ''); };
-addEventListener('popstate', () => { const v = document.getElementById('v-whatsapp'); if (!v) return;
-  if (v.classList.contains('zap-det-on')) v.classList.remove('zap-det-on'); else if (v.classList.contains('zap-chat-aberto')) v.classList.remove('zap-chat-aberto'); });
+  v.classList.toggle('zap-det-on'); };
 const _zapCache = {};
 function zapPor(el, html){ const e = $(el); if (!e) return false; if (_zapCache[el] === html) return false; _zapCache[el] = html; e.innerHTML = html; return true; }
 window.renderZap = () => renderZap();
@@ -23538,7 +23617,7 @@ const _abreJan = window.open.bind(window);
 function docCelular(){
   document.getElementById('docVer')?.remove();
   const v = document.createElement('div'); v.id = 'docVer'; v.innerHTML = '<div class="dv-top"><button type="button" class="dv-x">Fechar</button><button type="button" class="dv-pdf">Salvar PDF</button></div><div class="dv-corpo"><div class="dv-folha"></div></div>'; document.body.appendChild(v);
-  let html = '', fr = null, larg = 794, pronto = null; const fecha = () => v.remove(); v.querySelector('.dv-x').onclick = fecha; history.pushState({ docVer:1 }, ''); addEventListener('popstate', fecha, { once:true });
+  let html = '', fr = null, larg = 794, pronto = null; const fecha = () => v.remove(); v.querySelector('.dv-x').onclick = fecha;
   const mede = () => { if (!fr) return; const d = fr.contentDocument; if (!d || !d.body) return; const s = v.querySelector('.dv-corpo').clientWidth / larg, h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, 600); fr.style.width = larg + 'px'; fr.style.height = h + 'px'; fr.style.transform = `scale(${s})`; v.querySelector('.dv-folha').style.height = Math.ceil(h * s) + 'px'; };
   const pinta = () => { const pg = /@page[^{]*\{[^}]*landscape/i.test(html); larg = pg ? 1123 : 794; const f = v.querySelector('.dv-folha'); f.innerHTML = ''; fr = document.createElement('iframe'); fr.setAttribute('scrolling', 'no'); fr.style.width = larg + 'px'; f.appendChild(fr); const cw = fr.contentWindow, d = cw.document; d.open(); d.write(html.replace(/@media\s+print/gi, '@media all').replace(/<head([^>]*)>/i, '<head$1><script>window.print=function(){parent.__docPdf&&window.__ok&&parent.__docPdf()};window.close=function(){parent.__docFecha&&parent.__docFecha()};setTimeout(function(){window.__ok=1},2500)<\/script><style>.no-print,.barra,.acoes,.topo-acoes{display:none!important}</style>')); d.close(); [60, 400, 1200, 2600].forEach(t => setTimeout(mede, t)); };
   const pdf = async () => { const b = v.querySelector('.dv-pdf'); if (pronto) return envia(pronto); b.disabled = true; b.textContent = 'Gerando…';
@@ -24470,8 +24549,8 @@ function htmlRH(){
     ${rhAssHtml(d, ger, alvo)}
     <div class="rh-acoes"><button class="btn btn-primary" onclick="rhSalvar()">Salvar</button><button class="btn btn-ghost" onclick="rhDoc()">🖨️ Gerar documento para imprimir</button>${ger ? `<button class="btn btn-ghost" onclick="rhCopiar()">Copiar para o Onvio</button>` : ''}</div>`;
 }
-window.rhAbrir = id => { rhAberto = id; rhForm = null; render(); try { window.scrollTo(0, 0); } catch(e) {} };
-window.rhFechar = () => { rhAberto = ''; rhForm = null; render(); };
+window.rhAbrir = id => { rhAberto = id; rhForm = null; render(); try { window.scrollTo(0, 0); } catch(e) {} setTimeout(Volta.sync, 0); };
+window.rhFechar = () => { rhAberto = ''; rhForm = null; render(); setTimeout(Volta.sync, 0); };
 window.rhMuda = (k, v) => { if (rhForm) rhForm[k] = v; };
 const rhLimpa = (k, v) => { v = String(v || '').trim(); if (k === 'email') return v.toLowerCase(); if (['cpf','telefone','cep'].includes(k)) return v.replace(/\D/g, ''); return v.toUpperCase().replace(/[^\p{L}\p{N} ,.\/\-\n:()º°]/gu, ''); };
 window.rhSalvar = async () => {
@@ -25778,6 +25857,7 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
  var iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), ap=/iPhone/.test(ua)?'iPhone':iPad?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'Mac':'Aparelho';
  var NOME={iPhone:'Face ID',iPad:'Face ID',Mac:'Touch ID',Android:'Digital',Windows:'Windows Hello'}[ap]||'Desbloqueio do aparelho';
  var COM=ap==='Android'?'a digital':NOME, ATIVOU=NOME+(ap==='Android'?' ativada':' ativado')+' neste aparelho';
+ var CEL=ap==='iPhone'||ap==='iPad'||ap==='Android', KQ='fradeFaceQuer';
  var podeApi=location.hostname===RP&&window.isSecureContext&&!!window.PublicKeyCredential&&!!(navigator.credentials&&navigator.credentials.create);
  var $=function(i){ return document.getElementById(i); };
  function ler(){ try{ var l=JSON.parse(localStorage.getItem(K)||'[]'); return Array.isArray(l)?l.filter(function(x){ return x&&typeof x.id==='string'; }).slice(0,12):[]; }catch(e){ return []; } }
@@ -25799,21 +25879,26 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
 
  /* o servidor diz se o Face ID está ligado; sem resposta = desligado */
  var srv=null; function servidor(){ return srv||(srv=fetch(url('ativo'),{method:'POST',body:'{}'}).then(function(r){ return r.json(); }).then(function(j){ return j.ativo===true; }).catch(function(){ srv=null; return false; })); }
- var temAparelho=null, tem=function(){ return temAparelho||(temAparelho=podeApi&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){ return false; }):Promise.resolve(false)); };
+ var temAparelho=null, tem=function(){ return temAparelho||(temAparelho=(podeApi&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){ return false; }):Promise.resolve(false)).then(function(v){ if(!v) temAparelho=null; return v; })); }; /* um 'não' é perguntado de novo depois */
 
  /* ---------- tela de entrada ---------- */
  var F=$('lgFace'), FP=F&&F.parentNode;
- (function(){ var s=F&&F.querySelector(':scope>span'), b=F&&F.querySelector('button'); if(s) s.textContent=NOME; if(b){ b.setAttribute('aria-label','Entrar com '+COM); b.addEventListener('pointerdown',function(){ dEntrar.traz(); },{passive:true}); } })();
+ (function(){ var s=F&&F.querySelector(':scope>span'), b=F&&F.querySelector('button'); if(s) s.textContent=NOME; if(b){ b.setAttribute('aria-label','Entrar com '+COM); b.addEventListener('pointerdown',function(){ if(ler().length) dEntrar.traz(); },{passive:true}); } })();
  function liga(on){ var L=$('login'), V=window.LOGIN_VIAS=window.LOGIN_VIAS||{}; if(!L||!F||!!V.face===on) return; V.face=on?1:0;
   var at=document.activeElement, usando=!L.classList.contains('hide')&&L.classList.contains('mail')&&!!at&&at.tagName==='INPUT'&&L.contains(at); /* já está digitando: não troca a tela na frente da pessoa */
   if(window.lgAtualiza){ if(on&&usando) L.__escolheu=true; lgAtualiza(); return; }
   if(on){ if(!F.isConnected){ var sb=$('supBox'); if(sb&&sb.parentNode===FP) FP.insertBefore(F,sb); else FP.appendChild(F); } if(!usando){ L.classList.remove('mail','semvias'); L.classList.add('vias'); } else L.classList.remove('semvias'); }
   else { F.remove(); if(!V.google&&!V.apple){ L.classList.remove('vias'); L.classList.add('mail','semvias'); } } }
- async function botao(){ liga(podeApi&&ler().length>0&&(await tem())&&(await servidor())&&ler().length>0); }
+ /* no celular o botão está sempre lá; no computador, que pode ser dividido, só depois de ativar */
+ var mostra=function(){ return CEL||ler().length>0; };
+ async function botao(){ liga(podeApi&&mostra()&&(await tem())&&(await servidor())&&mostra()); }
+ /* tocou no botão antes de ativar: entra uma vez e a ativação abre em seguida */
+ function quer(v){ try{ if(v===undefined) return Date.now()-(+localStorage.getItem(KQ)||0)<15*60000; v?localStorage.setItem(KQ,Date.now()):localStorage.removeItem(KQ); }catch(e){} return false; }
  function falhou(t){ if(window.lgAviso){ lgAviso(t); return; } setTimeout(function(){ if(window.lgTroca) lgTroca('mail'); setTimeout(function(){ var m=$('msg'); if(m){ m.textContent=t; m.classList.remove('ok'); } },260); },30); }
  var espera=function(ms){ return new Promise(function(o){ setTimeout(o,ms); }); };
  window.__lgVia=Object.assign(window.__lgVia||{},{face:async function(){
-  var L=$('login'), l=ler(), j=await dEntrar.traz(); dEntrar.gasta(); if(!j.ok){ if(j.desligado) liga(false); falhou(j.erro); return; } var c;
+  var L=$('login'), l=ler(); if(!l.length){ quer(true); window.__lgTit='Ativar '+(ap==='Android'?'a digital':'o '+NOME); if(window.lgTroca) lgTroca('mail'); return; }
+  var j=await dEntrar.traz(); dEntrar.gasta(); if(!j.ok){ if(j.desligado) liga(false); falhou(j.erro); return; } var c;
   try{ c=await navigator.credentials.get({publicKey:{challenge:u8(j.desafio),rpId:RP,userVerification:'required',timeout:60000,allowCredentials:l.map(function(x){ return {type:'public-key',id:u8(x.id),transports:['internal']}; })}}); }
   catch(e){ if(e.name!=='NotAllowedError'&&e.name!=='AbortError') falhou('Não deu certo. Entre com e-mail e senha.'); return; }
   var id=b64(c.rawId), r=c.response, v=await pede('entrar',{id:id,clientDataJSON:b64(r.clientDataJSON),authenticatorData:b64(r.authenticatorData),signature:b64(r.signature),userHandle:r.userHandle&&r.userHandle.byteLength?b64(r.userHandle):''});
@@ -25822,6 +25907,9 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
   try{ await fa().signInWithCustomToken(fa().auth,v.token); }catch(e){ falhou(/disabled/.test(e.code||'')?'Seu acesso não está liberado. Fale com a gerência.':'Não deu certo. Entre com e-mail e senha.'); return; }
   for(var i=0;i<60&&!L.classList.contains('hide')&&fa().auth.currentUser;i++) await espera(100); /* segura a tela até o app abrir */
  }});
+ /* abriu o app na tela de entrada com o aparelho já ativado: chama sozinho, uma vez por abertura (nunca depois de tocar em Sair) */
+ var sozinho=true; async function chama(){ if(!sozinho||!CEL||!ler().length) return; sozinho=false; var L=$('login');
+  for(var i=0;i<80;i++){ if(fa().auth.currentUser||L.classList.contains('mail')||L.__rosto) return; if((window.LOGIN_VIAS||{}).face&&!L.classList.contains('hide')&&!document.hidden&&!$('frAbre')&&!document.querySelector('.modal.open')){ dEntrar.traz(); await espera(450); if(!fa().auth.currentUser&&L.classList.contains('vias')&&!L.__rosto&&window.lgEntrar) lgEntrar('face'); return; } await espera(150); } }
  /* convite: uma vez por pessoa em cada aparelho */
  function convidou(uid,apaga){ var l=[]; try{ l=JSON.parse(localStorage.getItem(KC)||'[]'); if(!Array.isArray(l)) l=[]; }catch(e){} if(apaga===undefined) return l.indexOf(uid)>=0; l=l.filter(function(x){ return x!==uid; }); if(!apaga) l.push(uid); try{ localStorage.setItem(KC,JSON.stringify(l.slice(-20))); }catch(e){} return true; }
  if(!podeApi) return; botao().catch(function(){});
@@ -25847,17 +25935,17 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
   m.querySelector('form').onsubmit=async function(ev){ ev.preventDefault(); if(b.disabled) return; b.disabled=true; var e=await faz(m,fim).catch(function(){ return 'Não deu certo agora. Tente de novo.'; }); if(!m.isConnected) return; b.disabled=false;
    var p=m.querySelector('.fc-e'); if(!e){ if(p) p.remove(); return; } if(!p){ p=m.querySelector('.sheet-body').appendChild(document.createElement('p')); p.className='fc-e'; p.setAttribute('role','alert'); } p.textContent=e; };
   document.body.appendChild(m); (m.querySelector('input')||b).focus({preventScroll:true}); }
- function convite(){ dCad.traz(); var u=fa().auth.currentUser; if(u) convidou(u.uid,false);
+ function convite(){ quer(false); dCad.traz(); var u=fa().auth.currentUser; if(u) convidou(u.uid,false);
   janela('Entrar com '+COM+'?','<p>Da próxima vez, sem digitar a senha.</p>','Ativar',async function(m,fim){ var v=await ativa(); if(v.ok){ fim(); avisa(ATIVOU); pinta(); return ''; } if(v.antigo){ senha(); return ''; } return v.quieto?'':v.erro; }); }
  /* o login já é antigo: confirma a senha antes de ativar */
  function senha(){ var u=fa().auth.currentUser, tp=(u&&u.providerData||[]).some(function(x){ return x.providerId==='password'; }); if(!u||!tp||!fa().confirma){ avisa('Saia e entre de novo para ativar'); return; }
   janela('Confirme sua senha','<input type="password" autocomplete="current-password" aria-label="Senha">','Continuar',async function(m){ var i=m.querySelector('input'); if(!i.value){ i.focus(); return ''; } try{ await fa().confirma(i.value); }catch(e){ i.select(); return /password|credential/.test(e.code||'')?'Senha incorreta.':/too-many/.test(e.code||'')?'Muitas tentativas. Aguarde alguns minutos.':'Não deu certo agora. Tente de novo.'; } dCad.gasta(); convite(); return ''; }); }
  async function talvez(user){
-  if(convidou(user.uid)||meu()||!(await tem())||!(await servidor())) return;
+  var q=quer(); if(meu()){ quer(false); return; } if((convidou(user.uid)&&!q)||!(await tem())||!(await servidor())) return;
   var t=await user.getIdTokenResult(), via=t.signInProvider; if((via!=='password'&&via!=='google.com')||Date.now()-Date.parse(t.authTime)>10*60000) return;
   var e=await pede('estado',{},true); if(!e.ok||!e.liberado) return;
-  for(var i=0,livre=0;i<150;i++){ await espera(700); var c=fa().auth.currentUser; if(!c||c.uid!==user.uid||meu()) return;
-   var a=$('app'), x=document.elementFromPoint(innerWidth/2,innerHeight/2), o=!document.hidden&&a&&!a.classList.contains('hide')&&$('login').classList.contains('hide')&&!$('frAbre')&&!document.querySelector('[class*="modal"].open,.sheet.open,.driver-popover')&&x&&a.contains(x); livre=o?livre+1:0; /* só com a tela livre: sem abertura, janela, tour ou aviso por cima */ if(livre>=3){ convite(); return; } } }
+  for(var i=0,livre=0;i<(q?900:150);i++){ await espera(700); var c=fa().auth.currentUser; if(!c||c.uid!==user.uid||meu()) return;
+   var a=$('app'), x=document.elementFromPoint(innerWidth/2,innerHeight/2), o=!document.hidden&&a&&!a.classList.contains('hide')&&$('login').classList.contains('hide')&&!$('frAbre')&&!document.querySelector('[class*="modal"].open,.sheet.open,.driver-popover')&&x&&a.contains(x); livre=o?livre+1:0; /* só com a tela livre: sem abertura, janela, tour ou aviso por cima */ if(livre>=(q?1:3)){ convite(); return; } } }
 
  /* ---------- Configurações ---------- */
  function tiraLinhas(){ [].forEach.call(document.querySelectorAll('#rowFace,.fc-o'),function(x){ x.remove(); }); }
@@ -25874,7 +25962,7 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
   else { var id=o==='sai'?(meu()||{}).id:b.dataset.i; v=id?await pede('remover',{id:id},true):{ok:true}; if(v.ok||v.semEsse){ if(id) tira(id); avisa('Desativado'); } else avisa(v.erro); }
   b.disabled=false; pinta(); }
  (function comeca(n){ var a=fa().auth; if(!a||!a.onAuthStateChanged){ if(n<200) setTimeout(function(){ comeca(n+1); },150); return; }
-  a.onAuthStateChanged(function(u){ if(u){ talvez(u).catch(function(){}); return; } var m=$('faceModal'); if(m) m.remove(); tiraLinhas(); dCad.gasta(); botao().catch(function(){}); /* saiu da conta: a tela de entrada mostra (ou tira) o botão */ });
+  a.onAuthStateChanged(function(u){ if(u){ sozinho=false; talvez(u).catch(function(){}); return; } var m=$('faceModal'); if(m) m.remove(); tiraLinhas(); dCad.gasta(); botao().then(chama).catch(function(){}); /* saiu da conta: a tela de entrada mostra (ou tira) o botão */ });
   var H=document.documentElement, viu=''; new MutationObserver(function(){ var n=H.getAttribute('data-view'); if(n!==viu){ viu=n; if(n==='config') pinta().catch(function(){}); } }).observe(H,{attributes:true,attributeFilter:['data-view']}); if(H.getAttribute('data-view')==='config') pinta().catch(function(){}); })(0);
 })();
 </script>
@@ -25893,10 +25981,11 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
  window.lgAviso=function(t,ok){ var e=L&&L.classList.contains('vias')?G('lgMsg'):G('msg'); if(e){ e.textContent=t||''; e.classList.toggle('ok',!!ok); } };
  lgAtualiza();
  var _alt=null, t0=setInterval(function(){ if(!window.alternarModo) return; clearInterval(t0); _alt=window.alternarModo; window.alternarModo=function(){ _alt(); if(L.classList.contains('mail')) ajusta(); else lgTroca('mail'); }; },200); setTimeout(function(){ clearInterval(t0); },20000);
+ function tit(){ var t=window.__lgTit; window.__lgTit=''; if(G('campoNome').classList.contains('hide')) G('authTitle').textContent=t||'Bem-vindo de volta'; }
  window.lgTroca=function(modo){ if(!L||!CX[modo]||L.classList.contains(modo)) return; if(ocup){ setTimeout(function(){ lgTroca(modo); },150); return; } ocup=true; lgAviso('');
   var au=L.querySelector('.auth'), sai=CX[modoAt()], entra=CX[modo], volta=modo==='vias'; if(volta&&_alt&&!G('campoNome').classList.contains('hide')) _alt(); /* saiu do cadastro: volta para "entrar" */
   L.querySelector('.auth-box').style.setProperty('--lado',volta?-1:1); if(sai) sai.classList.add('lg-vai');
-  setTimeout(function(){ var y=au.getBoundingClientRect().top; if(sai) sai.classList.remove('lg-vai'); poeModo(modo); L.__escolheu=!volta; ajusta(); entra.classList.add('lg-vem');
+  setTimeout(function(){ var y=au.getBoundingClientRect().top; if(sai) sai.classList.remove('lg-vai'); poeModo(modo); L.__escolheu=!volta; tit(); ajusta(); entra.classList.add('lg-vem');
    if(!menos&&!largo.matches&&au.animate){ y-=au.getBoundingClientRect().top; if(Math.abs(y)>2) au.animate([{transform:'translateY('+y+'px)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.25,.8,.25,1)'}); }
    if(largo.matches&&modo==='mail') (G('campoNome').classList.contains('hide')?(G('email').value?G('senha'):G('email')):G('nome')).focus();
    setTimeout(function(){ entra.classList.remove('lg-vem'); ocup=false; },menos?0:560); },menos?0:210); };
@@ -25916,7 +26005,7 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
   var im=new Image(); im.onload=function(){ if(foto!==u) return; [].forEach.call(L.querySelectorAll('.lc-f,.lc-b img,.lc-d img'),function(e){ e.src=u; }); if(window.NATAL) L.querySelector('.lc-n').src='fundos/login-natal-'+(dia?'dia':'noite')+'-v2.webp'; pronta=im; L.classList.add('pr'); }; im.onerror=function(){ if(foto===u) foto=''; }; im.src=u; }
  function folhas(){ var w=pronta.naturalWidth, h=pronta.naturalHeight, x=w*.36729, y=h*.60883, lw=w*.0607, lh=h*.15632, p=L.querySelector('.lc-p'), z=p.querySelector('.z').getContext('2d'), g=z.createLinearGradient(0,0,0,64); g.addColorStop(0,'#FFF6E4'); g.addColorStop(.6,'#FFE9C6'); g.addColorStop(1,'#FFD9A0'); z.fillStyle=g; z.fillRect(0,0,8,64);
   ['e','d'].forEach(function(k,i){ var c=p.querySelector('.'+k); c.width=Math.round(lw); c.height=Math.round(lh); c.getContext('2d').drawImage(pronta,x+lw*i,y,lw,lh,0,0,c.width,c.height); }); }
- function aparece(){ L.__vis=true; L.__escolheu=false; L.classList.remove('lendo','leu'); if(_alt&&!G('campoNome').classList.contains('hide')) _alt(); lgAviso(''); lgAtualiza(); ajusta(); cena(); }
+ function aparece(){ L.__vis=true; L.__escolheu=false; L.classList.remove('lendo','leu'); if(_alt&&!G('campoNome').classList.contains('hide')) _alt(); lgAviso(''); lgAtualiza(); tit(); ajusta(); cena(); }
  /* depois de entrar: a porta abre, a câmera entra e o app aparece. O app já está aberto por baixo; se algo falhar, a tela de entrada só some */
  var anims=[];
  function fecha(){ L.__ind=false; if(G('app').classList.contains('hide')){ aparece(); } else { L.classList.add('hide'); L.__vis=false; } anims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); anims=[]; L.classList.remove('dentro','lendo','leu'); }
@@ -25946,7 +26035,7 @@ html body #empVerModal .imv-bts .btn-ghost{background:color-mix(in srgb,var(--te
  window.__porta=porta;
  /* troca de tela: o conteúdo desliza na direção da aba e a faixa azul muda de altura junto */
  var ORD=['hoje','visitas','bolsao','bvisitas','ranking','empreendimentos'], ant=H.getAttribute('data-view'), fx0=0;
- new MutationObserver(function(){ var n=H.getAttribute('data-view'); if(n===ant) return; var va=document.getElementById('v-'+ant), v=document.getElementById('v-'+n); var a=ORD.indexOf(ant), b=ORD.indexOf(n); ant=n; if(!v||menos||document.hidden) return;
+ new MutationObserver(function(){ var n=H.getAttribute('data-view'); if(n===ant) return; var va=document.getElementById('v-'+ant), v=document.getElementById('v-'+n); var a=ORD.indexOf(ant), b=ORD.indexOf(n); ant=n; if(!v||menos||document.hidden||window.__voltaJa) return;
   var lado=(a>=0&&b>=0&&b<a)?-1:1; if(!pc&&va){ var h0=va.__fx||112; v.style.setProperty('--fx',h0+'px'); getComputedStyle(v,'::before').height; var alvo=v.__fx; v.__fx=0; requestAnimationFrame(function(){ if(alvo) v.style.setProperty('--fx',alvo+'px'); window.__medeFaixa&&window.__medeFaixa(v); }); }
   requestAnimationFrame(function(){ var k=0; [].forEach.call(v.children,function(e){ if(!e.offsetHeight||k>(pc?7:4)||!e.animate||e.offsetHeight>innerHeight*(pc?3:1.1)) return; /* v575: lista comprida não anima (no iPhone virava uma camada gigante e estourava a memória) */ e.animate([{opacity:0,transform:'translate3d('+(lado*(pc?22:38))+'px,0,0)'},{opacity:1,transform:'none'}],{duration:360,delay:k*38,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}); k++; }); });
  }).observe(H,{attributes:true,attributeFilter:['data-view']});
