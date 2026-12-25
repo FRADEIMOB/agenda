@@ -9814,7 +9814,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 585;
+const APP_VERSAO = 586;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -12615,7 +12615,7 @@ function mostrarEventoTv(){
   if (tvSom) { if (e.tipo === 'ligacao') Som.moeda(); else if (['feiM','feiC','feiG'].includes(e.tipo)) { Som.festa(); setTimeout(() => Som.moeda(), 1900); } else Som.festa(); }
   setTimeout(() => { box.classList.remove('on'); setTimeout(mostrarEventoTv, 600); }, e.tipo === 'ligacao' ? 3200 : 5200);
 }
-const avCabe = window.avCabe = () => innerWidth >= 900 || (innerWidth > innerHeight && innerWidth >= 560); window.tvAbre = () => { const id = String(rankTipo).startsWith('rk:') ? rankTipo.slice(3) : rkAutoMes().id; window.tvModo = (avCabe() ? 'av:' : 'ap:') + id; window._tvAuto = id === rkAutoMes().id; setView('tvrank'); }; const tvBotoes = rkTv => `<div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
+const avPe = () => !(innerWidth >= 900 || (innerWidth > innerHeight && innerWidth >= 560)), avCabe = window.avCabe = () => true; window.tvAbre = () => { const id = String(rankTipo).startsWith('rk:') ? rankTipo.slice(3) : rkAutoMes().id; window.tvModo = (avCabe() ? 'av:' : 'ap:') + id; window._tvAuto = id === rkAutoMes().id; setView('tvrank'); }; const tvBotoes = rkTv => `<div class="tvr-bts"><button class="tvr-modo tvr-som ${tvSom && Som.pronto() ? 'liga' : 'desl'}" onclick="tvTrocaSom()" title="Som das comemorações">${tvSom && Som.pronto() ? 'Som ligado' : 'Ativar som'}</button>${(() => { /* v268: escolha compacta (uma linha só): o ranking num menu e Ranking / Pódio / Ontem em botões curtos */
       const md = window.tvModo || 'mes', mr = String(md).match(/^(av|rk|ap|on):(.+)$/), sel = mr ? mr[2] : md;
       const opts = [['mes','Mês'], ...rkTv.map(x => [x.id, x.nome]), ['metas','Dia e semana'], ['feirao','Feirão']];
       const sub = mr ? `<span class="tvr-seg">${[...(avCabe() ? [['av','Avenida']] : []),['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${mr[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${mr[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : '';
@@ -12634,7 +12634,19 @@ function avConta(el, para){ const de = Number(el.dataset.v || 0); if (el.dataset
   if (!avMov()) { el.textContent = avNum(para); return; } const t0 = performance.now(), dur = 1100;
   const f = t => { if (Number(el.dataset.v) !== para) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = avNum(de + (para - de) * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 const avFoto = (uid, nome) => { const f = fotoTv(uid); return f ? `<img src="${esc(f)}" alt="">` : `<span>${esc(((nome || '?').trim()[0] || '?').toUpperCase())}</span>`; };
-function avMonta(el, r){
+const avSeg = () => { const m = String(window.tvModo).match(/^(av|rk|ap|on):(.+)$/); return m ? `<span class="tvr-seg">${[['av','Avenida'],['rk','Ranking'],['ap','Pódio'],['on','Ontem']].map(([k, nn]) => `<button class="tvr-modo ${m[1] === k ? 'on' : ''}" onclick="tvModo='${k}:${m[2]}';renderTvRank()">${nn}</button>`).join('')}</span>` : ''; };
+const avNomeRk = r => r.auto ? 'Ranking de ' + nomeMes(r.inicio.slice(0, 7)).split(' ')[0].toLowerCase() : r.nome;
+/* v586: Avenida em pé, para o celular: os 5 primeiros são os prédios e o resto da equipe vem na rua, rolando */
+function avMontaPe(el, r){
+  const R = avSorte('frade'); let cid = ''; for (let x = -20; x < 1080;) { const w = 70 + R() * 90, h = 130 + R() * 230; cid += `<rect x="${x.toFixed(0)}" y="${(402 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`; x += w + 8 + R() * 34; }
+  const est = Array.from({ length:70 }, () => `<circle cx="${(R() * 1080).toFixed(0)}" cy="${(R() * 900).toFixed(0)}" r="${(1.4 + R() * 2.2).toFixed(1)}" opacity="${(.3 + R() * .6).toFixed(2)}"/>`).join('');
+  el.innerHTML = `<div class="avn pe"><div class="avd-cena"><div class="avd-ceu"></div><div class="avd-ceu2"></div><div class="avd-palco">
+    <svg class="avd-est" viewBox="0 0 1080 1000" fill="#fff">${est}</svg><i class="avd-astro"></i><svg class="avd-cid" viewBox="0 0 1080 402">${cid}</svg><div class="avd-calc"></div><div class="avd-pr"></div><div class="avd-aviso"></div></div>
+    <div class="avd-topo"><img src="${MARCA_IMG}" alt="Frade Imóveis"><div><b>Avenida Frade</b><span class="avd-nome"></span></div><button type="button" onclick="setView('ranking')" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="avd-meta"></div></div>
+    <div class="avd-fila"></div><div class="avd-ctl"></div></div>`;
+  el._av = r.id; AV.pag = 0; AV.desde = Date.now(); const n = el.querySelector('.avn'); n.addEventListener('scroll', () => n.classList.toggle('rolou', n.scrollTop > 24), { passive:true });
+}
+function avMonta(el, r){ if (avPe()) { avMontaPe(el, r); return; }
   const R = avSorte('frade'); let cid = ''; for (let x = -20; x < 1920;) { const w = 70 + R() * 90, h = 110 + R() * 190; cid += `<rect x="${x.toFixed(0)}" y="${(342 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`; x += w + 8 + R() * 34; }
   const est = Array.from({ length:90 }, () => `<circle cx="${(R() * 1920).toFixed(0)}" cy="${(R() * 620).toFixed(0)}" r="${(.8 + R() * 1.7).toFixed(1)}" opacity="${(.3 + R() * .6).toFixed(2)}"/>`).join('');
   el.innerHTML = `<div class="avn"><div class="avd-ceu"></div><div class="avd-ceu2"></div><div class="avd-palco">
@@ -12648,12 +12660,14 @@ function avMonta(el, r){
   if (avMov()) try { n.querySelector('.avd-ceu').animate([{ transform:'translateX(0)' }, { transform:'translateX(-7%)' }], { duration:120e3, iterations:Infinity, direction:'alternate', easing:'linear' }); } catch(e) {}
 }
 function avMexeu(){ const n = document.querySelector('#tvRank .avn'); if (!n) return; n.classList.add('mexe'); clearTimeout(AV.mexe); AV.mexe = setTimeout(() => n.classList.remove('mexe'), 6000); }
+function avMedePe(n){ const s = innerWidth / 1080, st = parseFloat(getComputedStyle(n.querySelector('.avd-topo')).paddingTop) || 0, alto = Math.round(Math.max(470, Math.min(innerHeight * .64, 640))), H = Math.round(alto / s);
+  n.querySelector('.avd-cena').style.height = alto + 'px'; const p = n.querySelector('.avd-palco'); p.style.height = H + 'px'; p.style.transform = `scale(${s})`; n.style.setProperty('--ch', (H - 38) + 'px'); return { H, livre:Math.round((st + 112) / s) }; }
 function avMede(el){ const n = el.querySelector('.avn'), p = n.querySelector('.avd-palco'), lt = document.querySelector('.md-let'), b = lt && document.documentElement.classList.contains('com-let') ? Math.max(0, lt.getBoundingClientRect().bottom) : 0;
   const s = innerWidth / 1920, H = Math.max(760, Math.round((innerHeight - b) / s)); n.style.top = b + 'px'; p.style.height = H + 'px'; p.style.transform = `scale(${s})`; n.style.setProperty('--ch', (H - 180) + 'px'); return H; }
 function avDesenha(el, r, rkTv){
-  const novo = el._av !== r.id || !el.querySelector('.avn'); if (novo) avMonta(el, r);
-  const H = avMede(el), n = el.querySelector('.avn'), L = AV.lista = avLista(r), pos = posicoes(L), T = L.slice(0, 10), N = T.length, mx = Math.max(1, ...T.map(x => x.pontos)), mn = Math.max(0, Math.min(...T.map(x => x.pontos)));
-  const teto = Math.max(260, H - 180 - 162 - 156 - 44), rz = mn / mx, base = teto * rz >= 206 || rz >= 1 ? 0 : (206 - teto * rz) / (1 - rz), W = 160, G = 21.3, x0 = 960 - (N * W + (N - 1) * G) / 2, meio = Math.floor(N / 2);
+  const pe = avPe(), novo = el._av !== r.id || el.querySelector('.avn')?.classList.contains('pe') !== pe; if (novo) { AV.abre = 1; try { mdLetreiroPulso(); } catch(e) {} AV.abre = 0; avMonta(el, r); }
+  const n = el.querySelector('.avn'), mp = pe ? avMedePe(n) : null, H = pe ? mp.H : avMede(el), L = AV.lista = avLista(r), pos = posicoes(L), T = L.slice(0, pe ? 5 : 10), N = T.length, mx = Math.max(1, ...T.map(x => x.pontos)), mn = Math.max(0, Math.min(...T.map(x => x.pontos)));
+  const teto = pe ? Math.max(420, H - 38 - mp.livre - 200 - 62) : Math.max(260, H - 180 - 162 - 156 - 44), rz = mn / mx, pq = pe ? 330 : 206, base = teto * rz >= pq || rz >= 1 ? 0 : (pq - teto * rz) / (1 - rz), W = pe ? 188 : 160, G = pe ? 14 : 21.3, x0 = (pe ? 540 : 960) - (N * W + (N - 1) * G) / 2, meio = Math.floor(N / 2);
   const box = n.querySelector('.avd-pr'), vivos = new Set();
   T.forEach((x, k) => {
     const u = x.uid || x.nome, vaga = k % 2 ? meio - (k + 1) / 2 : meio + k / 2, left = Math.round(x0 + vaga * (W + G)), h = Math.round(base + (teto - base) * Math.max(0, x.pontos) / mx), p = pos[k]; vivos.add(String(u));
@@ -12662,10 +12676,10 @@ function avDesenha(el, r, rkTv){
     const c = e.querySelector('.avd-c'), f = e.querySelector('.avd-f'), hA = e._h, lA = e._l, eraLider = e.classList.contains('p1'); e._h = h; e._l = left;
     e.style.left = left + 'px'; e.style.setProperty('--h', h + 'px'); e.className = `avd-p${p < 3 ? ' top p' + (p + 1) : ''}`;
     e.classList.toggle('mil', x.pontos >= 1000);
-    const nm = nomeTv(x.uid, x.nome), sp = e.querySelector('.avd-pl span'); if (sp.textContent !== nm) { sp.textContent = nm; sp.style.fontSize = nm.length > 12 ? Math.max(16, Math.floor(24 * 12.4 / nm.length)) + 'px' : ''; }
+    const nc = nomeTv(x.uid, x.nome), n1 = nc.split(' ')[0], nm = pe && T.filter(q => nomeTv(q.uid, q.nome).split(' ')[0] === n1).length < 2 ? n1 : nc, sp = e.querySelector('.avd-pl span'); if (sp.textContent !== nm) { sp.textContent = nm; if (pe) { sp.style.fontSize = ''; const cb = sp.parentNode.clientWidth, tx = sp.scrollWidth; if (tx > cb) sp.style.fontSize = Math.floor(40 * cb / tx) + 'px'; } else sp.style.fontSize = nm.length > 12 ? Math.max(16, Math.floor(24 * 12.4 / nm.length)) + 'px' : ''; }
     const ft = avFoto(x.uid, x.nome); if (f._k !== ft) { f._k = ft; f.innerHTML = ft; }
     e.querySelector('.avd-d').textContent = (p + 1) + 'º';
-    const esp = h - 78 - (p < 1 ? 142 : 128), qv = visFeitas(x), mini = Math.floor(esp / 29) * 5 < qv, lin = Math.max(0, Math.floor(esp / (mini ? 20 : 29))), tot = lin * (mini ? 7 : 5), vis = Math.min(tot, qv), jk = lin + '|' + vis + mini, j = e.querySelector('.avd-j');
+    const esp = pe ? h - 108 - (p < 1 ? 172 : 160) : h - 78 - (p < 1 ? 142 : 128), qv = visFeitas(x), mini = Math.floor(esp / 29) * 5 < qv, lin = Math.max(0, Math.floor(esp / (mini ? 20 : 29))), tot = lin * (mini ? 7 : 5), vis = Math.min(tot, qv), jk = lin + '|' + vis + mini, j = e.querySelector('.avd-j');
     if (j._k !== jk) { j._k = jk; j.classList.toggle('mini', mini); const rr = avSorte(u), od = Array.from({ length:tot }, (_, i) => i); for (let i = tot - 1; i > 0; i--) { const q = Math.floor(rr() * (i + 1)); [od[i], od[q]] = [od[q], od[i]]; } const on = new Set(od.slice(0, vis)); j.innerHTML = Array.from({ length:tot }, (_, i) => `<i${on.has(i) ? ' class="on"' : ''}></i>`).join(''); }
     if (nasce) { const d = novo ? 250 + (N - 1 - k) * 150 : 0; avAnima(c, [{ transform:`translateY(${h + 24}px)` }, { transform:'none' }], { duration:1100, delay:d }); avAnima(f, [{ transform:'scale(0)' }, { transform:'scale(1.12)', offset:.7 }, { transform:'scale(1)' }], { duration:520, delay:d + 820 }); }
     else { if (hA !== h) { avAnima(c, [{ height:hA + 'px' }, { height:h + 'px' }], { duration:1100 }); avAnima(f, [{ transform:`translateY(${h - hA}px)` }, { transform:'none' }], { duration:1100 }); }
@@ -12675,18 +12689,21 @@ function avDesenha(el, r, rkTv){
   });
   [...box.children].forEach(c => { if (!vivos.has(c.dataset.u)) c.remove(); });
   const mt = n.querySelector('.avd-meta'), mh = mzAtiva() && window._rvOk ? (() => { const c = metaCfg(), q = mzConta(); return `<div><span>Meta de ${esc(nomeMes(c.mes).split(' ')[0].toLowerCase())}</span><b>${q} de ${c.total}</b></div><i><i style="width:${Math.min(100, q / c.total * 100)}%"></i></i>`; })() : ''; if (mt._h !== mh) { mt._h = mh; mt.innerHTML = mh; }
-  const ct = n.querySelector('.avd-ctl'), ch = tvBotoes(rkTv) + '<div id="tvSp"></div>'; if (ct._h !== ch) { ct._h = ch; ct.innerHTML = ch; const sp = $('tvSp'); if (sp) sp._h = ''; } spPintar();
+  if (pe) { const nr = n.querySelector('.avd-nome'), ls = rkTv.length > 1 && rkTv.some(q => q.id === r.id), hn = ls ? `<select onchange="tvModo='av:'+this.value;renderTvRank()" aria-label="Qual ranking mostrar">${rkTv.map(q => `<option value="${esc(q.id)}" ${q.id === r.id ? 'selected' : ''}>${esc(avNomeRk(q))}</option>`).join('')}</select>` : esc(avNomeRk(r)); if (nr._h !== hn) { nr._h = hn; nr.innerHTML = hn; } }
+  const ct = n.querySelector('.avd-ctl'), ch = pe ? avSeg() : tvBotoes(rkTv) + '<div id="tvSp"></div>'; if (ct._h !== ch) { ct._h = ch; ct.innerHTML = ch; const sp = $('tvSp'); if (sp) sp._h = ''; } if (!pe) spPintar();
   avFila(false); avPasso(); if (!AV.t) AV.t = setInterval(() => { if (!avLigada()) { clearInterval(AV.t); AV.t = 0; return; } avPasso(); }, 1000);
 }
 /* do 11º em diante: dez por vez na rua, trocando sozinho */
 function avFila(troca){
-  const n = document.querySelector('#tvRank .avn'); if (!n) return; const f = n.querySelector('.avd-fila'), pos = posicoes(AV.lista), res = AV.lista.slice(10), pg = Math.max(1, Math.ceil(res.length / 10)); AV.pag %= pg;
+  const n = document.querySelector('#tvRank .avn'); if (!n) return; const f = n.querySelector('.avd-fila'), pos = posicoes(AV.lista);
+  if (n.classList.contains('pe')) { const h = AV.lista.slice(5).map((x, i) => `<div class="avd-l" data-u="${esc(x.uid || x.nome)}"><em>${pos[5 + i] + 1}º</em><div class="avd-rf">${avFoto(x.uid, x.nome)}</div><b>${esc(nomeTv(x.uid, x.nome))}</b><span>${avNum(x.pontos)}</span></div>`).join(''); if (f._h !== h) { f._h = h; f.innerHTML = h; } return; }
+  const res = AV.lista.slice(10), pg = Math.max(1, Math.ceil(res.length / 10)); AV.pag %= pg;
   const h = res.slice(AV.pag * 10, AV.pag * 10 + 10).map((x, i) => `<div class="avd-r" data-u="${esc(x.uid || x.nome)}"><div class="avd-rf">${avFoto(x.uid, x.nome)}<em>${pos[10 + AV.pag * 10 + i] + 1}º</em></div><div><b>${avNum(x.pontos)}</b><span>${esc(nomeTv(x.uid, x.nome).split(' ')[0])}</span></div></div>`).join('');
   if (f._h === h) return; f._h = h; f.innerHTML = h; if (troca) [...f.children].forEach((c, i) => avAnima(c, [{ transform:'translateX(60px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:520, delay:i * 45 }));
 }
 function avPasso(){
   const n = document.querySelector('#tvRank .avn'); if (!n) return; const a = new Date(), hr = a.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), e = n.querySelector('.avd-hora');
-  if (e.textContent !== hr) { e.textContent = hr; n.querySelector('.avd-data').textContent = dataLonga(hojeISO()).toLowerCase(); } n.classList.toggle('noite', avNoite());
+  if (e && e.textContent !== hr) { e.textContent = hr; n.querySelector('.avd-data').textContent = dataLonga(hojeISO()).toLowerCase(); } n.classList.toggle('noite', avNoite());
   if (Date.now() - AV.desde > 12e3 && AV.lista.length > 20) { AV.desde = Date.now(); AV.pag++; avFila(true); }
 }
 function avAviso(uid, nome, rot, cor, qt){
@@ -12694,6 +12711,7 @@ function avAviso(uid, nome, rot, cor, qt){
   b.innerHTML = `<div class="avd-rf">${avFoto(uid, nome)}</div><b>${esc(nomeTv(uid, nome))}</b><em>${esc(rot)}${qt > 1 ? ' +' + qt : ''}</em>`; b.classList.add('on'); avAnima(b, [{ transform:'translateY(-60px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:480 });
   const p = [...n.querySelectorAll('.avd-p')].find(x => x.dataset.u === uid), i = AV.lista.findIndex(x => x.uid === uid);
   if (p) { p.classList.add('agora'); p.style.setProperty('--ev', cor); avAnima(p.querySelector('.avd-f'), [{ transform:'none' }, { transform:'translateY(-34px) scale(1.08)' }, { transform:'none' }, { transform:'translateY(-14px)' }, { transform:'none' }], { duration:1300, easing:'ease-in-out' }); }
+  else if (n.classList.contains('pe')) { const q = [...n.querySelectorAll('.avd-l')].find(x => x.dataset.u === uid); if (q) { q.classList.add('agora'); q.style.setProperty('--ev', cor); } }
   else if (i > 9) { AV.pag = Math.floor((i - 10) / 10); AV.desde = Date.now(); avFila(true); }
 }
 function avAvisoSai(){ const n = document.querySelector('#tvRank .avn'); if (!n) return; n.querySelector('.avd-aviso').classList.remove('on'); n.querySelectorAll('.agora').forEach(x => x.classList.remove('agora')); }
@@ -22759,7 +22777,7 @@ function mdLetreiroPulso(){
     return;
   }
   el.innerHTML = `<div class="md-let-in"><span class="md-let-tit">DESTAQUES</span><div class="md-let-vis">${it.map((x, i) => `<div class="md-let-msg ${i === _mdLetI ? 'on' : ''}" role="button" tabindex="0" onclick="setView('${x.ir}')" title="Abrir"><span class="ic" aria-hidden="true">${x.ic}</span><span>${x.h}</span></div>`).join('')}</div>${it.length > 1 ? `<div class="md-let-nav"><button type="button" onclick="mdLetVai(-1)" aria-label="Notícia anterior">‹</button><div class="md-let-pts">${it.map((_, i) => `<i class="${i === _mdLetI ? 'on' : ''}" role="button" tabindex="0" aria-label="Notícia ${i + 1}" onclick="mdLetVai(0, ${i})"></i>`).join('')}</div><button type="button" onclick="mdLetVai(1)" aria-label="Próxima notícia">›</button></div>` : ''}</div>`;
-  el.classList.add('on'); document.documentElement.classList.add('com-let');
+  const tinha = document.documentElement.classList.contains('com-let'); el.classList.add('on'); document.documentElement.classList.add('com-let'); if (!tinha && !AV.abre && avLigada()) renderTvRank(); // a faixa entrou: a avenida desce na hora
   el.onmouseenter = () => mdLetPausa(true); el.onmouseleave = () => mdLetPausa(false);
   clearInterval(_mdLetT); _mdLetT = it.length > 1 ? setInterval(mdLetTroca, 7000) : null;
 }
@@ -25720,6 +25738,21 @@ html.v2.v2.v2:not([data-theme="dark"]) body:has(#app:not(.hide)) #rankLista .rk-
 .avd-ctl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:40px;background:rgba(2,20,34,.9);opacity:0;pointer-events:none;transition:opacity .35s;z-index:30}.mexe .avd-ctl{opacity:1;pointer-events:auto}
 .avd-ctl .tvr-bts button{opacity:1}
 .avd-j.mini{grid-template-columns:repeat(7,1fr);gap:6px 5px}.avd-j.mini i{height:14px}
+.avn.pe{overflow-y:auto;overscroll-behavior:contain;cursor:auto;background:#4A4B52}.avn.pe.noite{background:#212C3B}html:has(.avn.pe) .md-let{display:none!important}
+.avn.pe:before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:rgba(3,22,38,.9);z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}.avn.pe.rolou:before{opacity:1}html:has(.avn.pe) .tvr,html:has(.avn.pe) body{background:#1D4C6C!important}html:has(.avn.pe.noite) .tvr,html:has(.avn.pe.noite) body{background:#03121F!important}.pe .avd-cena{position:relative;overflow:hidden}.pe .avd-ceu{width:130%;background:linear-gradient(180deg,rgba(2,44,69,.72),rgba(2,44,69,0) 46%),url(fundos/ceu-dia.jpg) center top/auto 100% no-repeat #CFE0E4}.pe .avd-palco{width:1080px}
+.pe .avd-est{width:1080px;height:1000px}.pe .avd-astro{right:64px;top:calc(env(safe-area-inset-top,0px)*2.75 + 345px);width:112px;height:112px}.pe .avd-cid{width:1080px;height:402px;top:calc(var(--ch) - 400px)}.pe .avd-pr{width:1080px}
+.pe .avd-topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}.pe .avd-topo img{width:46px;height:46px;border-radius:12px;background:#0A3553;padding:5px;object-fit:contain}.pe .avd-topo>div{flex:1;min-width:0}.pe .avd-topo b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.pe .avd-nome{display:block;font-size:14.5px;line-height:1.3;color:#DCE8F1}
+.pe .avd-nome select{max-width:100%;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;min-height:0;height:auto;box-shadow:none}.pe .avd-topo button{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(2,20,34,.45);color:#fff;padding:0}.pe .avd-topo button svg{width:22px;height:22px}
+.pe .avd-meta{position:absolute;left:16px;right:16px;width:auto;top:calc(env(safe-area-inset-top,0px) + 72px)}.pe .avd-meta div span,.pe .avd-meta div{font-size:15px}.pe .avd-meta>i{height:7px;margin-top:7px}
+.pe .avd-p{width:188px;--d:150px}.pe .avd-p.top{--d:168px}.pe .avd-p.p1{--d:200px}.pe .avd-f{border-width:9px}.pe .avd-f span{font-size:70px}.pe .avd-co{width:104px;margin-left:-52px}
+.pe .avd-pl{top:30px;left:14px;right:14px}.pe .avd-pl b{font-size:62px}.pe .p1 .avd-pl b{font-size:70px}.pe .avd-p.mil .avd-pl b{font-size:56px!important}.pe .avd-p.mil.p1 .avd-pl b{font-size:61px!important}.pe .avd-pl span{font-size:40px;letter-spacing:-.03em;line-height:1.15;margin-top:8px}
+.pe .avd-d{width:92px;height:84px;margin-left:-46px;font-size:48px;border-radius:8px 8px 0 0}.pe .avd-j{bottom:108px;left:26px;right:26px}.pe .avd-calc{height:40px}
+.pe .avd-aviso{left:40px;right:40px;top:calc(env(safe-area-inset-top,0px)*2.7 + 330px);min-width:0;height:132px;border-radius:70px;gap:26px;padding:0 44px 0 16px}.pe .avd-aviso .avd-rf{width:104px;height:104px}.pe .avd-aviso b{font-size:46px;overflow:hidden;text-overflow:ellipsis}.pe .avd-aviso em{font-size:42px;padding-left:10px}
+.pe .avd-fila{position:static;display:block;padding:10px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.avd-l{display:grid;grid-template-columns:36px 44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid rgba(255,255,255,.1)}.avd-l:last-child{border:0}.avd-l em{font-style:normal;font-size:16px;font-weight:700;color:#C9D6E0}.pe .avd-l .avd-rf{width:44px;height:44px}.pe .avd-l .avd-rf img,.pe .avd-l .avd-rf>span{border-width:2px;font-size:18px}.avd-l b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.avd-l>span{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.avd-l.agora{background:color-mix(in srgb,var(--ev,#FFC24B) 26%,transparent);border-radius:14px}
+.pe .avd-ctl{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;opacity:1;pointer-events:auto;padding:5px;background:#04141F;box-shadow:0 14px 34px -10px rgba(0,0,0,.6)}.pe .avd-ctl .tvr-seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:2px;padding:0;border:0;background:none}.pe .avd-ctl .tvr-modo{min-width:0;min-height:44px;height:44px;border:0;border-radius:99px;background:none;color:#D5E3EE;font:600 15px/1 'Figtree',system-ui,sans-serif;padding:0}.pe .avd-ctl .tvr-modo.on{background:#E8510C;color:#fff}
+@media(prefers-reduced-motion:reduce){.pe *{transition:none!important}}
 .avd-r>div:last-child{min-width:0;max-width:104px}.avd-r>div:last-child span{overflow:hidden;text-overflow:ellipsis}
 .rk-vh small{display:block;font-size:9.5px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.75;margin-top:2px;white-space:nowrap}.rk-vp{white-space:nowrap}
 
