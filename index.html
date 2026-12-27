@@ -4579,7 +4579,7 @@ window.__natalResto = function(){
   if(l2) window.__natalNoel().then(function(d){ if(!d) return; var n=0; (function noelLogin(){ /* v567: espera a tela de login aparecer; antes, se ela abrisse depois, o Noel não entrava */ var ab=document.getElementById('frAbre'); if(!l2.getClientRects().length || l2.offsetWidth<10){ if(++n<240) setTimeout(noelLogin,500); return; } var v=l2.querySelector('.nt-lo svg'); if(!v){ l2.querySelectorAll('.nt-nw,.nt-tel').forEach(function(e){ e.remove(); }); __noelPoe(l2, null, true, d); } if(++n<240) setTimeout(noelLogin, ab ? 300 : 1500); })(); }); }
 };
 if (window.NATAL) document.addEventListener('DOMContentLoaded', function(){ try { __natalResto(); } catch(e) {} });
-document.addEventListener('DOMContentLoaded', function(){ var c=document.getElementById('cfgNatal'); if (c) { try { c.value = localStorage.getItem('natalTema') || ''; } catch(e) {} } });
+document.addEventListener('DOMContentLoaded', function(){ var q=document.getElementById('cfgSomLead'); if (q) { try { q.checked = localStorage.getItem('somLead') !== '0'; } catch(e) { q.checked = true; } } var c=document.getElementById('cfgNatal'); if (c) { try { c.value = localStorage.getItem('natalTema') || ''; } catch(e) {} } });
 function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else localStorage.removeItem('natalTema'); sessionStorage.removeItem('frAbriu'); } catch(e) {} location.reload(); }
 </script>
 <script>
@@ -5501,6 +5501,8 @@ function natalTema(v){ try { if (v) localStorage.setItem('natalTema', v); else l
               <select id="cfgNatal" style="width:auto" onchange="natalTema(this.value)"><option value="">Automático</option><option value="on">Ligado</option><option value="off">Desligado</option></select></div>
                         <div class="set-row"><div><b>Tema</b><span>Claro, escuro ou igual ao aparelho</span></div>
               <div class="seg" id="segTema"></div></div>
+            <div class="set-row"><div><b>Som de lead novo no bolsão</b><span>Vale só para este aparelho</span></div>
+              <label class="toggle"><input type="checkbox" id="cfgSomLead" onchange="somLeadTroca(this.checked)"><span></span></label></div>
             <div class="set-row"><div><b>Lembretes</b><span>Aviso antes das tarefas com horário (com o app aberto)</span></div>
               <label class="toggle"><input type="checkbox" id="cfgNotifChk" onchange="alternarNotif(this.checked)"><span></span></label></div>
             <div class="set-row"><div><b>Avisar com antecedência de</b><span>Minutos antes do horário</span></div>
@@ -9814,7 +9816,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 587;
+const APP_VERSAO = 588;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11035,13 +11037,22 @@ function posicoes(lista){ let pos = 0; return lista.map((x,i) => { if (i && x.po
 
 // fechamento automático do mês (feito pelo primeiro gerente que abrir o app no mês novo)
 let fechando = new Set();
+/* o banco não aceita lista dentro de lista: a tabela de datas de cada regra ia junto em cada linha e o mês nunca era guardado.
+   Vai só o valor que cada regra tinha no mês */
+const MES_FECHA_DESDE = '2026-12'; let _fechaT = null;
+function mesFechado(m, linhas){
+  const simples = v => Object.fromEntries(Object.entries(v || {}).filter(([, x]) => x === null || typeof x !== 'object')), fim = fimDoMes(m), val = { ...appCfg.pontos, degraus:juntaDegraus(DEGRAUS_GERAL, appCfg.pontos.degraus) };
+  const limpas = JSON.parse(JSON.stringify(linhas)).map(({ _pres, _abo, _chk, ...x }) => ({ ...x, ...(x._segs ? { _segs:x._segs.map(q => { const { _pres:a, _abo:b, _chk:c, _segs:d, ...y } = q.x || {}; return { v:simples(q.v), x:y }; }) } : {}) }));
+  return { mes:m, valores:{ ...simples(appCfg.pontos), ...Object.fromEntries(PONTOS_ITENS.map(([k]) => [k, valorNoDia(val, k, fim)])) }, linhas:limpas, fechadoEm:Date.now(), fechadoPor:perfil?.nome || '' };
+}
+window.mesFechado = mesFechado;
 async function fecharMes(m, forcar){
   if (!souGerente() || fechando.has(m)) return;
   fechando.add(m);
   try {
     const linhas = pontosDoMes(m);
     if (!linhas.length && !forcar) return;
-    await gravar(setDoc(doc(db,'pontos_meses',m), { mes:m, valores:{ ...appCfg.pontos }, linhas: JSON.parse(JSON.stringify(linhas)), fechadoEm:Date.now(), fechadoPor:perfil?.nome || '' }));
+    await gravar(setDoc(doc(db,'pontos_meses',m), mesFechado(m, linhas)));
     if (forcar) toast('Fechamento de ' + nomeMes(m) + ' refeito');
   } catch(e) { console.warn('Fechamento do mês:', e.message); }
   finally { fechando.delete(m); }
@@ -11049,8 +11060,11 @@ async function fecharMes(m, forcar){
 function fecharMesesPendentes(){
   if (souCeo()) return; // o CEO só acompanha
   if (!souGerente() || !carregado.ranking || !carregado.rc || !carregado.pm || !carregado.cfg) return;
+  if (!window._rvOk || !window._rkpOk || !window._ativOk || !window._presOk || !perfisTodos.length) return; /* só fecha com vendas, presenças e equipe carregadas */
   const limite = inicioJanela().slice(0,7);
-  [1, 2].map(mesAnterior).forEach(m => { if (!pontosMeses[m] && m > limite) fecharMes(m); });
+  const m = mesAnterior(1); if (m < MES_FECHA_DESDE || pontosMeses[m] || m < limite || _fechaT) return;
+  /* espera o que ainda está chegando assentar e confere na nuvem antes de guardar */
+  _fechaT = setTimeout(async () => { try { if (mesAnterior(1) === m && !pontosMeses[m] && !(await getDocFromServer(doc(db,'pontos_meses',m))).exists()) await fecharMes(m); } catch(e) { console.warn('Fechamento do mês:', e.message); } finally { setTimeout(() => { _fechaT = null; }, 60e3); } }, 30e3);
 }
 window.recalcularMes = () => {
   const m = ptMesSel;
@@ -12546,6 +12560,8 @@ function conferirEventosTv(){
 }
 
 // v108: sons gerados no próprio app (sem arquivos): comemoração da TV e alerta do bolsão
+const somLeadOff = () => { try { return localStorage.getItem('somLead') === '0'; } catch(e) { return false; } };
+window.somLeadTroca = on => { try { if (on) localStorage.removeItem('somLead'); else localStorage.setItem('somLead', '0'); } catch(e) {} if (on) Som.bolsao(); toast(on ? 'Som ligado neste aparelho' : 'Som desligado neste aparelho'); };
 const Som = (() => {
   let ctx = null;
   const c = () => { try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch(e) {} return ctx; };
@@ -12573,7 +12589,7 @@ const Som = (() => {
     // ligação: moedinha curta
     moeda(){ nota(988, 0, .08, { vol:.35 }); nota(1319, .08, .35, { vol:.35 }); },
     // bolsão: sirene de alerta "uiu-uiu" + três bipes, bem diferente de qualquer aviso do celular
-    bolsao(){ [0, .32].forEach(t => nota(520, t, .3, { tipo:'sawtooth', vol:.4, ate:1180 }));
+    bolsao(){ if (somLeadOff()) return; [0, .32].forEach(t => nota(520, t, .3, { tipo:'sawtooth', vol:.4, ate:1180 }));
       [.72, .86, 1.0].forEach(t => nota(1760, t, .09, { vol:.38 })); nota(2349, 1.14, .32, { vol:.4 });
       try { navigator.vibrate && navigator.vibrate([400, 120, 400, 120, 700]); } catch(e) {} },
     // v456: sons da Black Friday
@@ -14087,7 +14103,7 @@ window.leadsDiaSel = '';
 window.presDia = ''; window.painelMes = 'atual'; window.painelAba = 'equipes';
 function assinarEtapa3(){
   const silencio = e => console.warn('Painel:', e.code || e.message);
-  if (podeGerir()) subsPapel.push(onSnapshot(query(collection(db,'presenca'), where('dia','>=',inicioJanela())), s => { presencas = {}; s.docs.forEach(d => presencas[d.id] = d.data()); render(); sincPresencaRanking(); }, silencio));
+  if (podeGerir()) subsPapel.push(onSnapshot(query(collection(db,'presenca'), where('dia','>=',inicioJanela())), s => { presencas = {}; s.docs.forEach(d => presencas[d.id] = d.data()); window._presOk = true; render(); sincPresencaRanking(); fecharMesesPendentes(); }, silencio));
   if (souGerente()) subsPapel.push(onSnapshot(query(collection(db,'leads_ev'), where('dia','>=',hojeISO())), s => { leadsHoje = s.docs.map(d => d.data()); render(); }, silencio));
   if (podeGerir()) subsPapel.push(onSnapshot(query(collection(db,'leads_ajuste'), where('dia','>=',inicioJanela())), s => { leadsAjustes = {}; s.docs.forEach(d => leadsAjustes[d.id] = d.data()); render(); }, silencio));
   let qp;
@@ -14119,9 +14135,9 @@ const ligaConta = () => ligaPontua() || gerenteEquipe();
 window.ligaConta = ligaConta;
 function assinarEtapa4(){
   try { assinarMkt(); } catch(e) { console.warn('mkt', e.message); }
-  rankingAtiv = []; meusLeadsHoje = []; minhasLigHoje = []; _presSinc = false;
+  rankingAtiv = []; window._ativOk = window._presOk = false; meusLeadsHoje = []; minhasLigHoje = []; _presSinc = false;
   const silencio = e => console.warn('Etapa 4:', e.code || e.message);
-  subsPapel.push(onSnapshot(query(collection(db,'ranking_ativ'), where('mes','>=', mesAnterior(1))), s => { rankingAtiv = s.docs.map(d => ({ id:d.id, ...d.data() })); sincPresencaRanking(); render(); }, silencio));
+  subsPapel.push(onSnapshot(query(collection(db,'ranking_ativ'), where('mes','>=', mesAnterior(1))), s => { rankingAtiv = s.docs.map(d => ({ id:d.id, ...d.data() })); window._ativOk = true; sincPresencaRanking(); render(); fecharMesesPendentes(); }, silencio));
   if (ligaConta()) {
     subsPapel.push(onSnapshot(query(collection(db,'leads_ev'), where('corretorUid','==',uidAtual), where('dia','==',hojeISO())), s => { meusLeadsHoje = s.docs.map(d => ({ id:d.id, ...d.data() })); render(); }, silencio));
     subsPapel.push(onSnapshot(query(collection(db,'ligacoes'), where('uid','==',uidAtual), where('dia','==',hojeISO())), s => { minhasLigHoje = s.docs.map(d => ({ id:d.id, ...d.data() })); render(); }, silencio));
@@ -14875,14 +14891,15 @@ const nomeCurto = n => { const p = String(n || '').trim().split(/\s+/); return p
 const ML_PADRAO = { ativo:true, dias:[1,2,3,4,5,6], horarios:[{ h:'10:30', qtd:50 }, { h:'14:30', qtd:50 }], lote:10, intervalo:2, titulo:'MOMENTO LIGAÇÃO', msg:'O bolsão abriu agora. Pegue seus contatos e ligue!' };
 const mlCfg = () => ({ ...ML_PADRAO, ...(appCfg.momentoLigacao || {}) });
 const mlMin = h => { const m = String(h || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : -1; };
-function mlAgora(){ const c = mlCfg(); if (c.ativo === false) return null; const d = new Date(), wd = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
+const mlFeriado = () => feriados(new Date().getFullYear()).has(hojeISO());
+function mlAgora(){ const c = mlCfg(); if (c.ativo === false || mlFeriado()) return null; const d = new Date(), wd = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
   if (!(c.dias || []).map(Number).includes(wd)) return null; const lote = Math.max(1, Number(c.lote) || 10), passo = Math.max(1, Number(c.intervalo) || 2);
   return (c.horarios || []).find(x => { const i = mlMin(x.h), q = Number(x.qtd) || 0; return i >= 0 && q && min >= i && min <= i + Math.ceil(q / lote) * passo; }) || null; }
-function mlProximo(){ const c = mlCfg(); if (c.ativo === false) return null; const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
+function mlProximo(){ const c = mlCfg(); if (c.ativo === false || mlFeriado()) return null; const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
   if (!(c.dias || []).map(Number).includes(d.getDay())) return null; return (c.horarios || []).filter(x => mlMin(x.h) > min).sort((a, b) => mlMin(a.h) - mlMin(b.h))[0] || null; }
 function htmlMlCard(){ const c = mlCfg(), ger = souGerente() && !souCeo(); if (c.ativo === false && !ger) return '';
   const ag = mlAgora(), px = mlProximo(), hs = (c.horarios || []).slice().sort((a, b) => mlMin(a.h) - mlMin(b.h));
-  const sub = c.ativo === false ? 'Desligado' : ag ? `Agora: o bolsão está soltando ${c.lote} contatos a cada ${c.intervalo} min (até ${ag.qtd})` : px ? `Próximo às ${px.h} · ${px.qtd} contatos, ${c.lote} a cada ${c.intervalo} min` : 'Os horários de hoje já passaram';
+  const sub = c.ativo === false ? 'Desligado' : mlFeriado() ? 'Feriado: hoje não toca' : ag ? `Agora: o bolsão está soltando ${c.lote} contatos a cada ${c.intervalo} min (até ${ag.qtd})` : px ? `Próximo às ${px.h} · ${px.qtd} contatos, ${c.lote} a cada ${c.intervalo} min` : 'Os horários de hoje já passaram';
   return `<div class="ml-card ${ag ? 'on' : ''}"><span class="ml-ic">📞</span><div class="ml-tx"><b>${esc(c.titulo || 'MOMENTO LIGAÇÃO')}</b><small>${esc(sub)}</small></div><div class="ml-hs">${hs.map(x => `<span class="${ag && ag.h === x.h ? 'ag' : ''}">${esc(x.h)} · ${Number(x.qtd) || 0}</span>`).join('')}</div>${ger ? '<button onclick="abrirMl()">Editar</button>' : ''}</div>`; }
 window.abrirMl = () => { if (!(souGerente() && !souCeo())) return; const c = mlCfg(); window._mlH = (c.horarios || []).map(x => ({ ...x })); pintarMl(c); abrir('mlModal'); };
 function pintarMl(c){ c = c || mlCfg(); const D = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -25301,8 +25318,8 @@ html.v2.v2.v2 body:has(#app:not(.hide)) .topbar{background:var(--nv)!important;-
 html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .brand-name{color:#fff!important;white-space:nowrap}
 html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .brand-name span{color:#FF8A2B!important}
 html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .brand-mark.marca{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
-html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .top-actions button{background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;box-shadow:none!important}
-html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .top-actions button svg{color:#fff!important}
+html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .top-actions button:not(.sino-painel button){background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;box-shadow:none!important}
+html.v2.v2.v2 body:has(#app:not(.hide)) .topbar .top-actions button:not(.sino-painel button) svg{color:#fff!important}
 html.v2.v2.v2 body:has(#app:not(.hide)) .content>.view{position:relative;isolation:isolate}
 html.v2.v2.v2 body:has(#app:not(.hide)) #v-hoje::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-visitas::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-ranking::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-empreendimentos::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-bolsao::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-bvisitas::before,html.v2.v2.v2 body:has(#app:not(.hide)) #v-roteiro::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:-18px;height:var(--fx,112px);background:radial-gradient(420px 200px at 100% 0,rgba(255,138,43,.20),transparent 70%),linear-gradient(180deg,var(--nv),var(--nv2));border-radius:0 0 30px 30px;pointer-events:none}
 html.v2.v2.v2 body:has(#app:not(.hide)) .view>.page-head h1,html.v2.v2.v2 body:has(#app:not(.hide)) .an-topo h1{color:#fff!important;font-size:32px!important;font-weight:800!important;letter-spacing:-.035em!important;line-height:1.05!important}
@@ -26268,5 +26285,37 @@ button.aul-pr{cursor:pointer;padding:8px 0 4px;-webkit-tap-highlight-color:trans
 .aul-c{flex-direction:row;align-items:center;border-radius:0;box-shadow:none;background:none;padding:6px 14px 6px 10px}.aul-c>.aul-capa{width:132px;border-radius:12px}.aul-c .aul-tx{flex:1;min-width:0;padding:0 0 0 12px;gap:2px 8px}.aul-tx>b{font-size:15px;line-height:1.22}
 .org .aul-c{padding:8px 10px}.org .aul-c>.aul-capa{width:84px}.aul-mv{gap:4px}
 }
-</style></body>
+</style><style id="v588">
+@media (max-width:700px) and (orientation:portrait){
+html.modo-tvr #tvRank .tvr-grade{display:flex;flex-direction:column;gap:14px;overflow:visible;flex:none}
+html.modo-tvr #tvRank .tvr-c{flex:none;border-radius:18px;padding:16px 12px 12px;overflow:hidden}html.modo-tvr #tvRank .tvr-c:before{height:4px}
+html.modo-tvr #tvRank .tvr-c header{min-height:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}html.modo-tvr #tvRank .tvr-c header h2{font-size:26px}html.modo-tvr #tvRank .tvr-c header span{font-size:13px;margin:0}
+html.modo-tvr #tvRank .tvr-l{gap:7px;margin-top:12px;flex:none}
+html.modo-tvr #tvRank .tvr-r{grid-template-columns:26px minmax(0,1fr) auto;gap:10px;padding:10px 12px;border-radius:12px;min-height:48px}
+html.modo-tvr #tvRank .tvr-pos{font-size:17px}html.modo-tvr #tvRank .tvr-n b{font-size:16px}html.modo-tvr #tvRank .tvr-n small{font-size:12.5px;margin-top:2px}html.modo-tvr #tvRank .tvr-r .tvr-v{font-size:22px}
+html.modo-tvr #tvRank .tvr-r.p1{padding:18px 12px 16px;gap:3px;border-radius:16px}html.modo-tvr #tvRank .tvr-r.p1 .tvr-av{width:64px;height:64px;font-size:26px;box-shadow:0 0 0 4px rgba(245,197,66,.3)}
+html.modo-tvr #tvRank .tvr-coroa{right:-14px;top:-6px;font-size:14px;padding:1px 7px}html.modo-tvr #tvRank .tvr-1n{font-size:20px;margin-top:8px}html.modo-tvr #tvRank .tvr-r.p1 small{font-size:13px}html.modo-tvr #tvRank .tvr-r.p1 .tvr-v{font-size:42px;margin-top:6px}html.modo-tvr #tvRank .tvr-vazio{font-size:15px;padding:26px 0}
+html.modo-tvr #tvRank .tvm{display:flex!important;flex-direction:column;gap:14px;flex:none;min-height:0}
+html.modo-tvr #tvRank .tvm-col{flex:none;min-height:0;border-radius:18px;padding:16px 12px 12px;gap:14px}
+html.modo-tvr #tvRank .tvm-col header{flex-wrap:wrap;gap:2px 10px}html.modo-tvr #tvRank .tvm-col header h2{font-size:28px;line-height:1}html.modo-tvr #tvRank .tvm-col header .tva-sub{font-size:13px;margin:0;flex:1 1 100%;order:3;line-height:1.35}html.modo-tvr #tvRank .tvm-maxbt{display:none}
+html.modo-tvr #tvRank .tva-ap .tva-topo{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+html.modo-tvr #tvRank .tva-ap .tvp-pod{gap:8px;padding-top:6px}html.modo-tvr #tvRank .tva-ap .tvp-p b{font-size:16px;max-width:100%}html.modo-tvr #tvRank .tva-ap .tvp-p.p1 b{font-size:18px}html.modo-tvr #tvRank .tva-ap .tvp-p small{font-size:13px}
+html.modo-tvr #tvRank .tva-ap .tvp-av{width:48px;height:48px;font-size:20px}html.modo-tvr #tvRank .tva-ap .tvp-p.p1 .tvp-av{width:62px;height:62px;font-size:26px}
+html.modo-tvr #tvRank .tva-ap .tvp-deg{border-radius:10px 10px 0 0}html.modo-tvr #tvRank .tva-ap .tvp-deg span{width:26px;height:26px;font-size:15px}
+html.modo-tvr #tvRank .tva-ap .tvp-p.p1 .tvp-deg{height:52px}html.modo-tvr #tvRank .tva-ap .tvp-p.p2 .tvp-deg{height:40px}html.modo-tvr #tvRank .tva-ap .tvp-p.p3 .tvp-deg{height:32px}
+html.modo-tvr #tvRank .tva-ap .tva-topo .tvp-eqs{gap:8px}html.modo-tvr #tvRank .tva-ap .tvp-eq{padding:12px 14px;border-radius:12px;border-width:1px}html.modo-tvr #tvRank .tva-ap .tvp-eq span{font-size:14px}html.modo-tvr #tvRank .tva-ap .tvp-eq b{font-size:28px}html.modo-tvr #tvRank .tva-ap .tvp-eq small{font-size:12.5px}
+html.modo-tvr #tvRank .tva-rol{flex:none;overflow:visible}html.modo-tvr #tvRank .tva-ap .tvp-tab{border-spacing:0 5px}
+html.modo-tvr #tvRank .tva-ap .tvp-tab th{font-size:12px;padding:2px 3px;letter-spacing:0;text-transform:none}
+html.modo-tvr #tvRank .tva-ap .tvp-tab td{padding:8px 3px}html.modo-tvr #tvRank .tva-ap .tvp-tab td b{font-size:16px}html.modo-tvr #tvRank .tva-ap .tvp-tab td.tvp-nm b{font-size:15px}html.modo-tvr #tvRank .tva-ap .tvp-nm small{font-size:12px}
+html.modo-tvr #tvRank .tva-ap .tvp-tab td.ckc b small{font-size:12px}html.modo-tvr #tvRank .tva-ap .tvp-tab td.ckc i{display:none!important}
+html.modo-tvr #tvRank .tva-ap .tvp-pos{width:26px;height:26px;font-size:14px}html.modo-tvr #tvRank .tva-mini2{width:32px;height:32px;margin-right:8px;font-size:14px}html.modo-tvr #tvRank .tva-pag{display:none}
+html.modo-tvr #tvRank .tvr-c header{align-items:center}html.modo-tvr #tvRank .tvr-c header h2{margin:0;padding:0}
+html.modo-tvr #tvRank .tva-ap .tvp-pod{display:flex;justify-content:center;align-items:flex-end}html.modo-tvr #tvRank .tva-ap .tvp-p{flex:1 1 0;min-width:0;max-width:112px;width:auto}html.modo-tvr #tvRank .tva-ap .tvp-p b,html.modo-tvr #tvRank .tva-ap .tvp-p small{display:block;width:100%;text-align:center}html.modo-tvr #tvRank .tva-ap .tvp-p .tvp-deg{width:100%}
+html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(1){width:32px!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(2){width:auto!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(3){width:46px!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(4){width:40px!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(5){width:34px!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(6){width:42px!important}html.modo-tvr #tvRank .tva-ap .tvp-tab col:nth-child(7){width:46px!important}
+html.modo-tvr #tvRank .tva-ap .tvp-tab th:nth-child(4),html.modo-tvr #tvRank .tva-ap .tvp-tab th:nth-child(6){font-size:0}html.modo-tvr #tvRank .tva-ap .tvp-tab th:nth-child(4)::after{content:'Check';font-size:12px}html.modo-tvr #tvRank .tva-ap .tvp-tab th:nth-child(6)::after{content:'Visitas';font-size:12px}
+html.modo-tvr #tvRank .tva-ap .tvp-tab th:nth-child(n+3),html.modo-tvr #tvRank .tva-ap .tvp-tab td:nth-child(n+3){text-align:center;padding-left:0;padding-right:0}html.modo-tvr #tvRank .tva-mini2{width:28px;height:28px;min-width:28px;margin-right:7px}
+html.modo-tvr .md-let .md-let-in,html.modo-tvr .md-let .md-let-vis{height:34px!important}html.modo-tvr .md-let .md-let-tit{font-size:11.5px!important;padding:0 10px 0 12px!important}html.modo-tvr .md-let .md-let-msg,html.modo-tvr .md-let .md-let-msg span,html.modo-tvr .md-let .md-let-msg b{font-size:13px!important}html.modo-tvr .md-let .md-let-msg .ic{width:20px!important;height:20px!important;font-size:11px!important}
+}
+</style>
+</body>
 </html>
