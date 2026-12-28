@@ -19,7 +19,7 @@ try {
   firebase.messaging(); // mostra sozinho as notificações que chegam com o app fechado
 } catch(e) {}
 
-// minha-agenda-v593 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v594 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda'; // o nome do cofre não muda, para não perder o app já guardado nos aparelhos
