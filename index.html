@@ -9881,7 +9881,7 @@ addEventListener('appinstalled', () => { mostrarInstalar(false); window.fecharIn
 if (!jaInstalado && (ehIOS || /android/i.test(navigator.userAgent))) mostrarInstalar(true);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 // versão do app: aparece em Configurações e avisa quando sai uma versão nova
-const APP_VERSAO = 591;
+const APP_VERSAO = 592;
 (() => {
   const el = document.getElementById('verApp'); if (el) el.textContent = 'Versão do app: v' + APP_VERSAO;
   let avisado = false;
@@ -11601,7 +11601,7 @@ function assinarEtapa2(){
     })();
   }
   if (souDono()) subsPapel.push(onSnapshot(doc(db,'config','integracao'), s => { integ = s.exists() ? s.data() : {}; window._intOk = true; render(); }, silencio));
-  if (podeGerir()) subsPapel.push(onSnapshot(query(collection(db,'leads_dia'), where('dia','>=',inicioJanela())), s => { leadsDias = s.docs.map(d => d.data()); if (!s.metadata.fromCache) window._ldOk = true; render(); }, silencio));
+  if (podeGerir()) subsPapel.push(onSnapshot(query(collection(db,'leads_dia'), where('dia','>=',inicioJanela())), { includeMetadataChanges:true }, s => { const antes = window._ldOk; if (!s.metadata.fromCache) window._ldOk = true; if (window._ldOk && antes && !s.docChanges().length) return; leadsDias = s.docs.map(d => d.data()); render(); }, silencio)); /* v592: com tudo já guardado no aparelho, o Firebase só confirma pelo aviso de metadados; sem ele o painel esperava 25 s à toa */
 }
 Object.defineProperty(window, 'avaliacoes', { get: () => avaliacoes });
 
