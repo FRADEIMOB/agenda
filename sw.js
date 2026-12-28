@@ -1,4 +1,17 @@
-// Service worker da Minha Agenda: permite instalar como aplicativo, abrir sem internet e receber notificações
+// Service worker do Sistema Frade: permite instalar como aplicativo, abrir sem internet e receber notificações
+// v589: ao tocar na notificação, o app abre direto no assunto dela. Este clique precisa vir ANTES do Firebase,
+// que parava os outros e só trazia o app para frente, sem ir a lugar nenhum
+self.addEventListener('notificationclick', e => {
+  e.stopImmediatePropagation(); e.notification.close();
+  const d = e.notification.data || {}, x = (d.FCM_MSG && d.FCM_MSG.data) || {}, link = x.link || d.link || './';
+  const toque = { tipo:'abrir-aba', link, titulo:x.titulo || e.notification.title || '', texto:x.texto || e.notification.body || '', em:Date.now() };
+  e.waitUntil((async () => {
+    try { const c = await caches.open('minha-agenda'); await c.put('./_toque', new Response(JSON.stringify(toque), { headers:{ 'Content-Type':'application/json' } })); } catch (er) {}
+    const ws = await clients.matchAll({ type:'window', includeUncontrolled:true });
+    for (const w of ws) if (w.url.startsWith(self.registration.scope) && 'focus' in w) { try { w.postMessage(toque); } catch (er) {} return w.focus(); }
+    return clients.openWindow(link);
+  })());
+});
 try {
   importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
   firebase.initializeApp({ apiKey:'AIzaSyA6o_z10mWoncQVnCjTRkTAp5PPQVwnC5g', authDomain:'agenda-37236.firebaseapp.com', projectId:'agenda-37236',
@@ -6,23 +19,12 @@ try {
   firebase.messaging(); // mostra sozinho as notificações que chegam com o app fechado
 } catch(e) {}
 
-// Ao tocar na notificação, abre (ou traz para frente) o app
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  const d = e.notification.data || {}, link = (d.FCM_MSG && d.FCM_MSG.data && d.FCM_MSG.data.link) || d.link || './';
-  e.waitUntil(clients.matchAll({ type:'window', includeUncontrolled:true }).then(ws => {
-    for (const w of ws) if (w.url.startsWith(self.registration.scope) && 'focus' in w) { // v510: vale para o link novo também
-      // v420: app já aberto -> vai para a aba da notificação (ex.: #bolsao) sem recarregar
-      try { w.postMessage({ tipo:'abrir-aba', link }); } catch (er) {}
-      return w.focus();
-    }
-    return clients.openWindow(link);
-  }));
-});
-// minha-agenda-v588 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v591 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
-const CACHE = 'minha-agenda';
+const CACHE = 'minha-agenda'; // o nome do cofre não muda, para não perder o app já guardado nos aparelhos
+const FICAM = [CACHE, 'minha-agenda-leitor', 'minha-agenda-artes']; // v591: leitor de contrato e motores das edições não são baixados de novo a cada versão
+const EDICOES = 'edicoes-v591.js';
 const ARQUIVOS = ['./index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
 
 self.addEventListener('install', e => {
@@ -31,8 +33,8 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => caches.open(CACHE)).then(c => Promise.all([c.delete('./natal-noel.json'), c.keys().then(rs => Promise.all(rs.filter(r => /natal-noel\.json/.test(r.url)).map(r => c.delete(r))))])).catch(() => {})); // v563: tira o Noel guardado
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !FICAM.includes(k)).map(k => caches.delete(k))))
+    .then(() => caches.open(CACHE)).then(c => Promise.all([c.delete('./natal-noel.json'), c.keys().then(rs => Promise.all(rs.filter(r => /natal-noel\.json/.test(r.url) || (/\/edicoes-v\d+\.js/.test(r.url) && !r.url.endsWith(EDICOES))).map(r => c.delete(r))))])).catch(() => {})); // v563: tira o Noel guardado
   self.clients.claim();
 });
 
