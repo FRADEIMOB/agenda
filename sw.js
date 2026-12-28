@@ -19,12 +19,12 @@ try {
   firebase.messaging(); // mostra sozinho as notificações que chegam com o app fechado
 } catch(e) {}
 
-// minha-agenda-v594 (o app confere esta marca para saber se saiu versão nova)
+// minha-agenda-v595 (o app confere esta marca para saber se saiu versão nova)
 // v522: abertura rápida. A página guardada no celular abre na hora; a versão nova chega por trás e entra na próxima abertura
 // (ou na hora, pelo aviso "Saiu uma versão nova"). O cofre tem nome fixo: trocar de versão não apaga mais o app guardado.
 const CACHE = 'minha-agenda'; // o nome do cofre não muda, para não perder o app já guardado nos aparelhos
 const FICAM = [CACHE, 'minha-agenda-leitor', 'minha-agenda-artes']; // v591: leitor de contrato e motores das edições não são baixados de novo a cada versão
-const EDICOES = 'edicoes-v591.js';
+const EDICOES = 'edicoes-v595.js';
 const ARQUIVOS = ['./index.html', './manifest.json', './frade-icone-192.png', './frade-icone-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './frade-icone-180.png', './logo-frade.png', './logo-frade-claro.png'];
 
 self.addEventListener('install', e => {
